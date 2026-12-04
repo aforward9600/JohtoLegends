@@ -576,18 +576,57 @@ INCLUDE "maps/DahliaScene.asm"
 INCLUDE "maps/HoOhTowerScene.asm"
 INCLUDE "maps/SilphCo1F.asm"
 INCLUDE "maps/Route36VioletGate.asm"
+
+SECTION "Berry Cafe", ROMX
+
 INCLUDE "maps/BerryCafe.asm"
+
+SECTION "Infant Grove", ROMX
+
 INCLUDE "maps/InfantGrove.asm"
+
+SECTION "One Island", ROMX
+
 INCLUDE "maps/OneIsland.asm"
+
+SECTION "Treasure Beach", ROMX
+
 INCLUDE "maps/TreasureBeach.asm"
+
+SECTION "Kindle Road", ROMX
+
 INCLUDE "maps/KindleRoad.asm"
+
+SECTION "Mt Ember Outside", ROMX
+
 INCLUDE "maps/MtEmberOutside.asm"
+
+SECTION "One Island Pokecenter", ROMX
+
 INCLUDE "maps/OneIslandPokecenter.asm"
+
+SECTION "Two Island", ROMX
+
 INCLUDE "maps/TwoIsland.asm"
+
+SECTION "Cape Brink", ROMX
+
 INCLUDE "maps/CapeBrink.asm"
+
+SECTION "Three Island", ROMX
+
 INCLUDE "maps/ThreeIsland.asm"
+
+SECTION "Bond Bridge", ROMX
+
 INCLUDE "maps/BondBridge.asm"
+
+SECTION "Berry Forest", ROMX
+
 INCLUDE "maps/BerryForest.asm"
+
+SECTION "Four Island", ROMX
+
 INCLUDE "maps/FourIsland.asm"
 
 SECTION "Iecfall Cave Entrance", ROMX
