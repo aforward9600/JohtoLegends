@@ -12,9 +12,7 @@ ElmsWife:
 	jumptextfaceplayer ElmsWifeText
 
 ElmsPichu:
-	refreshscreen
 	pokepic PICHU
-	cry PICHU
 	waitbutton
 	closepokepic
 	jumptext ElmsPichuText

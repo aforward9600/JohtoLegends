@@ -16,13 +16,10 @@ Route39_MapScripts:
 	db 0 ; callbacks
 
 Route39Miltank:
-	refreshscreen
 	pokepic MILTANK
-	cry MILTANK
 	waitbutton
 	closepokepic
-	opentext
-	writetextend Route39MiltankText
+	jumptext Route39MiltankText
 
 TrainerPokefanmDevon:
 	trainer POKEFANM, DEREK1, EVENT_BEAT_POKEFANM_DEREK, PokefanmDevonSeenText, PokefanmDevonBeatenText, 0, .Script

@@ -25,9 +25,7 @@ CopycatsHouse1FPokefanFScript:
 	jumptextfaceplayer CopycatsHouse1FPokefanFText2
 
 CopycatsHouse1FBlisseyScript:
-	refreshscreen
 	pokepic CHANSEY
-	cry CHANSEY
 	waitbutton
 	closepokepic
 	jumptext CopycatsHouse1FBlisseyText

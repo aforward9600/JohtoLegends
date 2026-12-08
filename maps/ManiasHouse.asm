@@ -16,17 +16,13 @@ ManiaMotherScript:
 	jumptextfaceplayer MyHusbandText
 
 SneaselScript:
-	refreshscreen
 	pokepic SNEASEL
-	cry SNEASEL
 	waitbutton
 	closepokepic
 	jumptext SneaselText
 
 ShuckleScript:
-	refreshscreen
 	pokepic SHUCKLE
-	cry SHUCKLE
 	waitbutton
 	closepokepic
 	jumptext ShuckleText

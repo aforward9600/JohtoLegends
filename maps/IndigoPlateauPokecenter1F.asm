@@ -63,9 +63,7 @@ IndigoPlateauPokeCenter1FCooltrainerFScript:
 	end
 
 AbraScript:
-	refreshscreen
 	pokepic ABRA
-	cry ABRA
 	waitbutton
 	closepokepic
 	jumptext AbraText

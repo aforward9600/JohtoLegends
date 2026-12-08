@@ -83,9 +83,7 @@ KurtsHouseYoungster:
 	writetextend KurtsHouseHowUnfortunateText
 
 KurtsHouseSlowpoke:
-	refreshscreen
 	pokepic SLOWPOKE
-	cry SLOWPOKE
 	waitbutton
 	closepokepic
 	jumptext KurtsHouseSlowpokeText

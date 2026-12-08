@@ -1,4 +1,5 @@
 Pokepic::
+	call RefreshScreen
 	ld hl, PokepicMenuHeader
 	call CopyMenuHeader
 	call MenuBox
@@ -25,7 +26,13 @@ Pokepic::
 	ldh [hGraphicStartTile], a
 	lb bc, 7, 7
 	predef PlaceGraphic
-	jp WaitBGMap
+	call WaitBGMap
+	ld a, [wCurSpecies]
+	call GetCryIndex
+	ld e, c
+	ld d, b
+	farcall PlayCry
+	ret
 
 StarterPokepic::
 	ld hl, PokepicMenuHeader

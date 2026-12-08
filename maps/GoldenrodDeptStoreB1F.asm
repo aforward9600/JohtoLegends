@@ -45,13 +45,10 @@ GoldenrodDeptStoreB1FBlackBelt3Script:
 	jumptextfaceplayer GoldenrodDeptStoreB1FBlackBelt3Text
 
 GoldenrodDeptStoreB1FMachopScript:
-	refreshscreen
 	pokepic MACHOKE
-	cry MACHOKE
 	waitbutton
 	closepokepic
-	opentext
-	writetextend GoldenrodDeptStoreB1FMachokeText
+	jumptext GoldenrodDeptStoreB1FMachokeText
 
 GoldenrodDeptStoreB1FEther:
 	itemball ETHER

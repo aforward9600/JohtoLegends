@@ -85,9 +85,7 @@ DanceTheaterSurfGuy:
 	writetextend SurfGuyWildChargeExplanationText
 
 DanceTheaterRhydon:
-	refreshscreen
 	pokepic RHYDON
-	cry RHYDON
 	waitbutton
 	closepokepic
 	jumptext RhydonText

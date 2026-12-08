@@ -28,13 +28,10 @@ SootheBellHouseTeacherScript:
 	end
 
 SootheBellHouseClefairyScript:
-	refreshscreen
 	pokepic CLEFAIRY
-	cry CLEFAIRY
 	waitbutton
 	closepokepic
-	opentext
-	writetextend SootheBellHouseClefairyText
+	jumptext SootheBellHouseClefairyText
 
 SootheBellHouseBlackBeltText:
 	text "My Cleffa evolved"

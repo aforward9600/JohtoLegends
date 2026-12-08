@@ -18,25 +18,19 @@ CeladonMansionManager:
 	jumptextfaceplayer CeladonMansionManagerText2
 
 CeladonMansion1FMeowth:
-	refreshscreen
 	pokepic MEOWTH
-	cry MEOWTH
 	waitbutton
 	closepokepic
 	jumptext CeladonMansion1FMeowthText
 
 CeladonMansion1FClefairy:
-	refreshscreen
 	pokepic CLEFAIRY
-	cry CLEFAIRY
 	waitbutton
 	closepokepic
 	jumptext CeladonMansion1FClefairyText
 
 CeladonMansion1FNidoranF:
-	refreshscreen
 	pokepic NIDORAN_F
-	cry NIDORAN_F
 	waitbutton
 	closepokepic
 	jumptext CeladonMansion1FNidoranFText

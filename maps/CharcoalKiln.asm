@@ -55,9 +55,7 @@ CharcoalKilnApprentice:
 	writetextend CharcoalKilnApprenticeText1
 
 CharcoalKilnFarfetchd:
-	refreshscreen
 	pokepic FARFETCH_D
-	cry FARFETCH_D
 	waitbutton
 	closepokepic
 	jumptext FarfetchdText

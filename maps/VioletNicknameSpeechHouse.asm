@@ -79,13 +79,10 @@ VioletNicknameSpeechHouseLassScript:
 	jumptextfaceplayer VioletNicknameSpeechHouseLassText
 
 VioletNicknameSpeechHouseRaichuScript:
-	refreshscreen
 	pokepic RAICHU
-	cry RAICHU
 	waitbutton
 	closepokepic
-	opentext
-	writetextend VioletNicknameSpeechHouseRaichuText
+	jumptext VioletNicknameSpeechHouseRaichuText
 
 VioletNicknameSpeechHouseTeacherText:
 	text "She uses the names"

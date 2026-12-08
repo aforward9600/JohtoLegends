@@ -16,7 +16,7 @@ OakRatings:
 	dw 260, SFX_DEX_FANFARE_170_199,      OakRating13
 	dw 280, SFX_DEX_FANFARE_170_199,      OakRating15
 	dw 300, SFX_DEX_FANFARE_200_229,      OakRating14
-	dw 320, SFX_DEX_FANFARE_200_229,      OakRating16
-	dw 340, SFX_DEX_FANFARE_230_PLUS,     OakRating17
-	dw 360, SFX_DEX_FANFARE_230_PLUS,     OakRating18
-	dw 380, SFX_DEX_FANFARE_230_PLUS,     OakRating19
+	dw 335, SFX_DEX_FANFARE_200_229,      OakRating16
+	dw 370, SFX_DEX_FANFARE_230_PLUS,     OakRating17
+	dw 399, SFX_DEX_FANFARE_230_PLUS,     OakRating18
+	dw 400, SFX_DEX_FANFARE_230_PLUS,     OakRating19

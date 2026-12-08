@@ -42,7 +42,6 @@ BlackthornDragonSpeechHouseGrannyScript:
 BlackthornDragonSpeechHouseDratiniScript:
 	refreshscreen
 	pokepic DRATINI
-	cry DRATINI
 	waitbutton
 	closepokepic
 	jumptext BlackthornDragonSpeechHouseDratiniText

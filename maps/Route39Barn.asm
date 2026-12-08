@@ -26,9 +26,7 @@ Route39Barn_MapScripts:
 	return
 
 MoomooScript:
-	refreshscreen
 	pokepic MILTANK
-	cry MILTANK
 	waitbutton
 	closepokepic
 	opentext

@@ -61,25 +61,19 @@ PleaseDontShowAgain:
 	writetextend MrFujisHouseMrFujiText5
 
 MrFujisEkans:
-	refreshscreen
 	pokepic EKANS
-	cry EKANS
 	waitbutton
 	closepokepic
 	jumptext MrFujisEkansText
 
 MrFujisMarowak:
-	refreshscreen
 	pokepic MAROWAK
-	cry MAROWAK
 	waitbutton
 	closepokepic
 	jumptext MrFujisMarowakText
 
 MrFujisTogepi:
-	refreshscreen
 	pokepic TOGEPI
-	cry TOGEPI
 	waitbutton
 	closepokepic
 	jumptext MrFujisTogepiText

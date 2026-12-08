@@ -213,22 +213,16 @@ RadioTower1FBlackBeltScript:
 	jumptextfaceplayer RadioTower1FBlackBeltText
 
 RadioTower1FSylveonScript:
-	refreshscreen
 	pokepic SYLVEON
-	cry SYLVEON
 	waitbutton
 	closepokepic
-	opentext
-	writetextend TowerSylveonText
+	jumptext TowerSylveonText
 
 RadioTower1FWobbuffetScript:
-	refreshscreen
 	pokepic WOBBUFFET
-	cry WOBBUFFET
 	waitbutton
 	closepokepic
-	opentext
-	writetextend WobbuffetText
+	jumptext WobbuffetText
 
 PlayerTowerMovement1:
 	step DOWN

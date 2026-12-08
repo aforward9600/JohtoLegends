@@ -81,13 +81,10 @@ BillsGrandpa:
 	end
 
 BillsHouseAbra:
-	refreshscreen
 	pokepic ABRA
-	cry ABRA
 	waitbutton
 	closepokepic
-	opentext
-	writetextend BillsHouseAbraText
+	jumptext BillsHouseAbraText
 
 BillsGrandpaIntroText:
 	text "Hm? You're <PLAYER>,"

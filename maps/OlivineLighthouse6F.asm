@@ -207,9 +207,7 @@ OlivineLighthouse6F_MapScripts:
 
 OlivineLighthouseAmphy:
 	faceplayer
-	refreshscreen
 	pokepic AMPHAROS
-	cry AMPHAROS
 	waitbutton
 	closepokepic
 	opentext

@@ -65,13 +65,10 @@ Route34IlexForestGateTeacherScript:
 	writetextend Route34IlexForestGateTeacher_ForestIsRestless
 
 Route34IlexForestGateButterfreeScript:
-	refreshscreen
 	pokepic BUTTERFREE
-	cry BUTTERFREE
 	waitbutton
 	closepokepic
-	opentext
-	writetextend Route34IlexForestGateButterfreeText
+	jumptext Route34IlexForestGateButterfreeText
 
 Route34IlexForestGateLassScript:
 	jumptextfaceplayer Route34IlexForestGateLassText

@@ -80,9 +80,7 @@ AzaleaTownYoungsterScript:
 	jumptextfaceplayer AzaleaTownYoungsterText
 
 AzaleaTownSlowpokeScript:
-	refreshscreen
 	pokepic SLOWPOKE
-	cry SLOWPOKE
 	waitbutton
 	closepokepic
 	opentext

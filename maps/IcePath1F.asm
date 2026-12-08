@@ -63,9 +63,7 @@ TrainerPicnickerHaylee:
 	jumptext PicnickerHayleeAfterText
 
 IcePath1FSmoochumScript:
-	refreshscreen
 	pokepic SMOOCHUM
-	cry SMOOCHUM
 	waitbutton
 	closepokepic
 	jumptext IcePath1FSmoochumText

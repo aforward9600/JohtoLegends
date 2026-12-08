@@ -16,17 +16,13 @@ CeruleanTradeSpeechHouseGrampsScript:
 	jumptextfaceplayer CeruleanTradeSpeechHouseGrampsText
 
 CeruleanTradeSpeechHouseJynxScript:
-	refreshscreen
 	pokepic JYNX
-	cry JYNX
 	waitbutton
 	closepokepic
 	jumptext CeruleanTradeSpeechHouseJynxText
 
 CeruleanTradeSpeechHouseBulbasaurScript:
-	refreshscreen
 	pokepic BULBASAUR
-	cry BULBASAUR
 	waitbutton
 	closepokepic
 	jumptext CeruleanTradeSpeechHouseBulbasaurText

@@ -24,13 +24,10 @@ VermilionMachopOwner:
 	jumptextfaceplayer VermilionMachopOwnerText
 
 VermilionMachop:
-	refreshscreen
 	pokepic MACHOP
-	cry MACHOP
 	waitbutton
 	closepokepic
-	opentext
-	writetextend VermilionMachopText1
+	jumptext VermilionMachopText1
 
 VermilionCitySuperNerdScript:
 	jumptextfaceplayer VermilionCitySuperNerdText

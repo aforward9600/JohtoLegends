@@ -65,22 +65,16 @@ TinTower1FSage6Script:
 	jumptextfaceplayer TinTower1FSage6Text1
 
 TinTower1FPoliwrathScript:
-	refreshscreen
 	pokepic POLIWRATH
-	cry POLIWRATH
 	waitbutton
 	closepokepic
-	opentext
-	writetextend TinTower1FPoliwrathText
+	jumptext TinTower1FPoliwrathText
 
 TinTower1FPersianScript:
-	refreshscreen
 	pokepic PERSIAN
-	cry PERSIAN
 	waitbutton
 	closepokepic
-	opentext
-	writetextend TinTower1FPersianText
+	jumptext TinTower1FPersianText
 
 TinTowerEusine:
 	faceplayer

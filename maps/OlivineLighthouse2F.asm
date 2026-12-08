@@ -57,17 +57,13 @@ Lighthouse2FRivalScript:
 	end
 
 LighthouseSwinubScript:
-	refreshscreen
 	pokepic SWINUB
-	cry SWINUB
 	waitbutton
 	closepokepic
 	jumptext LighthouseSwinubText
 
 LighthouseRaticateScript:
-	refreshscreen
 	pokepic RATICATE
-	cry RATICATE
 	waitbutton
 	closepokepic
 	jumptext LighthouseRaticateText

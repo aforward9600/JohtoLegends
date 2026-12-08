@@ -17,13 +17,10 @@ PewterPokecenter1FTeacherScript:
 	jumptextfaceplayer PewterPokecenter1FTeacherText
 
 PewterJigglypuff:
-	refreshscreen
 	pokepic IGGLYBUFF
-	cry IGGLYBUFF
 	waitbutton
 	closepokepic
-	opentext
-	writetextend PewterJigglypuffText
+	jumptext PewterJigglypuffText
 
 Chris:
 	faceplayer

@@ -70,14 +70,10 @@ NationalParkGrampsScript:
 	jumptextfaceplayer NationalParkGrampsText
 
 NationalParkPersian:
-	refreshscreen
 	pokepic MEOWTH
-	cry MEOWTH
 	waitbutton
 	closepokepic
-	faceplayer
-	opentext
-	writetextend NationalParkPersianText
+	jumptext NationalParkPersianText
 
 NationalParkEngineerScript:
 	jumptextfaceplayer NationalParkEngineerText

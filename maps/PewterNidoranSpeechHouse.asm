@@ -11,13 +11,10 @@ PewterNidoranSpeechHouseSuperNerdScript:
 	jumptextfaceplayer PewterNidoranSpeechHouseSuperNerdText
 
 PewterNidoran:
-	refreshscreen
 	pokepic GROWLITHE
-	cry GROWLITHE
 	waitbutton
 	closepokepic
-	opentext
-	writetextend PewterNidoranText
+	jumptext PewterNidoranText
 
 PewterNidoranSpeechHouseSuperNerdText:
 	text "Growlithe will"

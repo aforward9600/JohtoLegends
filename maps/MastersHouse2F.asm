@@ -245,9 +245,7 @@ Rival2:
 	end
 
 MastersHouseDratiniScript:
-	refreshscreen
 	pokepic DRATINI
-	cry DRATINI
 	waitbutton
 	closepokepic
 	jumptext MastersHouseDratiniText

@@ -25,13 +25,10 @@ ViridianNicknameSpeechHouseLassScript:
 	jumptextfaceplayer ViridianNicknameSpeechHouseLassText2
 
 Speary:
-	refreshscreen
 	pokepic SPEAROW
-	cry SPEAROW
 	waitbutton
 	closepokepic
-	opentext
-	writetextend SpearyText
+	jumptext SpearyText
 
 ViridianNicknameSpeechHousePokefanMText:
 	text "I love my Spearow,"

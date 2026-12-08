@@ -50,22 +50,16 @@ PokemonFanClubTeacherScript:
 	jumptextfaceplayer PokemonFanClubTeacherText
 
 PokemonFanClubClefairyDollScript:
-	refreshscreen
 	pokepic ZUBAT
-	cry ZUBAT
 	waitbutton
 	closepokepic
-	opentext
-	writetextend PokemonFanClubClefairyDollText
+	jumptext PokemonFanClubClefairyDollText
 
 PokemonFanClubBayleefScript:
-	refreshscreen
 	pokepic POLIWAG
-	cry POLIWAG
 	waitbutton
 	closepokepic
-	opentext
-	writetextend PokemonFanClubBayleefText
+	jumptext PokemonFanClubBayleefText
 
 PokemonFanClubListenSign:
 	jumptext PokemonFanClubListenSignText

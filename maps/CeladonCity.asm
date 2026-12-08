@@ -45,9 +45,7 @@ CeladonCityYoungster1Script:
 	jumptextfaceplayer CeladonCityYoungster1Text
 
 CeladonCityPoliwrath:
-	refreshscreen
 	pokepic POLIWAG
-	cry POLIWAG
 	waitbutton
 	closepokepic
 	jumptext CeladonCityPoliwrathText

@@ -29,9 +29,7 @@ MahoganyRedGyaradosSpeechHouseTeacherScript:
 	end
 
 MahoganyRedGyaradosSpeechHouseHeracrossScript:
-	refreshscreen
 	pokepic HERACROSS
-	cry HERACROSS
 	waitbutton
 	closepokepic
 	jumptext MahoganyRedGyaradosSpeechHouseHeracrossText

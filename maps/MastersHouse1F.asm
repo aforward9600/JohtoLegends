@@ -98,7 +98,6 @@ MastersHouseRivalScript:
 	jumptextfaceplayer MastersHouseRivalText
 
 DratiniPokeballScript:
-	refreshscreen
 	checkevent EVENT_PASSWORD_PSEUDOSWAP
 	iftrue ChooseBagon
 	checkevent EVENT_PASSWORD_MYTHICAL
@@ -114,7 +113,6 @@ DratiniPokeballScript:
 	checkevent EVENT_PASSWORD_EXTINCT
 	iftrue ChooseOmanyte
 	pokepic DRATINI
-	cry DRATINI
 	waitbutton
 	closepokepic
 	opentext
@@ -136,7 +134,6 @@ DratiniPokeballScript:
 
 ChooseBagon:
 	pokepic BAGON
-	cry BAGON
 	waitbutton
 	closepokepic
 	opentext
@@ -158,7 +155,6 @@ ChooseBagon:
 
 ChooseMew:
 	pokepic MEW
-	cry MEW
 	waitbutton
 	closepokepic
 	opentext
@@ -180,7 +176,6 @@ ChooseMew:
 
 ChooseEevee:
 	pokepic EEVEE
-	cry EEVEE
 	waitbutton
 	closepokepic
 	opentext
@@ -202,7 +197,6 @@ ChooseEevee:
 
 ChooseMagikarp:
 	pokepic MAGIKARP
-	cry MAGIKARP
 	waitbutton
 	closepokepic
 	opentext
@@ -224,7 +218,6 @@ ChooseMagikarp:
 
 ChooseElekid:
 	pokepic ELEKID
-	cry ELEKID
 	waitbutton
 	closepokepic
 	opentext
@@ -246,7 +239,6 @@ ChooseElekid:
 
 ChooseMewtwo:
 	pokepic MEWTWO
-	cry MEWTWO
 	waitbutton
 	closepokepic
 	opentext
@@ -268,7 +260,6 @@ ChooseMewtwo:
 
 ChooseOmanyte:
 	pokepic OMANYTE
-	cry OMANYTE
 	waitbutton
 	closepokepic
 	opentext
@@ -289,7 +280,6 @@ ChooseOmanyte:
 	sjump RivalLarvitarScript
 
 LarvitarPokeballScript:
-	refreshscreen
 	checkevent EVENT_PASSWORD_PSEUDOSWAP
 	iftrue ChooseGible
 	checkevent EVENT_PASSWORD_MYTHICAL
@@ -305,7 +295,6 @@ LarvitarPokeballScript:
 	checkevent EVENT_PASSWORD_EXTINCT
 	iftrue ChooseKabuto
 	pokepic LARVITAR
-	cry LARVITAR
 	waitbutton
 	closepokepic
 	opentext
@@ -327,7 +316,6 @@ LarvitarPokeballScript:
 
 ChooseCelebi:
 	pokepic CELEBI
-	cry CELEBI
 	waitbutton
 	closepokepic
 	opentext
@@ -349,7 +337,6 @@ ChooseCelebi:
 
 ChooseGible:
 	pokepic BELDUM
-	cry BELDUM
 	waitbutton
 	closepokepic
 	opentext
@@ -371,7 +358,6 @@ ChooseGible:
 
 ChooseMissingno:
 	pokepic MISSINGNO
-	cry MISSINGNO
 	waitbutton
 	closepokepic
 	opentext
@@ -393,7 +379,6 @@ ChooseMissingno:
 
 ChooseMagby:
 	pokepic MAGBY
-	cry MAGBY
 	waitbutton
 	closepokepic
 	opentext
@@ -415,7 +400,6 @@ ChooseMagby:
 
 ChoosePikachu:
 	pokepic PIKACHU
-	cry PIKACHU
 	waitbutton
 	closepokepic
 	opentext
@@ -437,7 +421,6 @@ ChoosePikachu:
 
 ChooseMagikarp2:
 	pokepic MAGIKARP
-	cry MAGIKARP
 	waitbutton
 	closepokepic
 	opentext
@@ -459,7 +442,6 @@ ChooseMagikarp2:
 
 ChooseKabuto:
 	pokepic KABUTO
-	cry KABUTO
 	waitbutton
 	closepokepic
 	opentext
