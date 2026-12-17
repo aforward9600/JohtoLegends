@@ -10,7 +10,7 @@ BattleTowerMons1:
 
 	dw 0 ; OT ID
 	dt 1000 ; Exp
-	db 0, 0, 0, 252, 252, 0 ; EVs
+	db 0, 0, 0, 0, 0, 0 ; EVs
 	db 0, 0, 0, 0 ; padding second one is ability
 	dn 13, 13, 11, 13 ; DVs
 	db 15, 5, 15, 20 ; PP
@@ -22,8 +22,8 @@ BattleTowerMons1:
 	bigdw 36 ; Max HP
 	bigdw 20 ; Atk
 	bigdw 19 ; Def
-	bigdw 37 ; Spd
-	bigdw 35 ; SAtk
+	bigdw 33 ; Spd
+	bigdw 29 ; SAtk
 	bigdw 26 ; SDef
 	db "SANDA-SU@@@"
 
@@ -33,8 +33,8 @@ BattleTowerMons1:
 
 	dw 0 ; OT ID
 	dt 1000 ; Exp
-	db 0, 0, 0, 252, 252, 0 ; EVs
-	db 0, 2, 0, 0 ; padding
+	db 0, 0, 0, 0, 0, 0 ; EVs
+	db 0, 0, 0, 0 ; padding
 	dn 14, 13, 15, 11 ; DVs
 	db 15, 10, 5, 10 ; PP
 	db 100 ; Happiness
@@ -45,8 +45,8 @@ BattleTowerMons1:
 	bigdw 34 ; Max HP
 	bigdw 20 ; Atk
 	bigdw 19 ; Def
-	bigdw 36 ; Spd
-	bigdw 39 ; SAtk
+	bigdw 30 ; Spd
+	bigdw 33 ; SAtk
 	bigdw 26 ; SDef
 	db "E-HUi@@@@@@"
 
@@ -56,7 +56,7 @@ BattleTowerMons1:
 
 	dw 0 ; OT ID
 	dt 1000 ; Exp
-	db 252, 0, 252, 0, 0, 0 ; EVs
+	db 0, 0, 0, 0, 0, 0 ; EVs
 	db 0, 0, 0, 0 ; padding
 	dn 13, 11, 14, 15 ; DVs
 	db 20, 15, 10, 10 ; PP
@@ -64,10 +64,10 @@ BattleTowerMons1:
 	db 0, 0, 0 ; Pokerus, Caught data
 	db 10 ; Level
 	db 0, 0 ; Status
-	bigdw 47 ; HP
-	bigdw 47 ; Max HP
+	bigdw 41 ; HP
+	bigdw 41 ; Max HP
 	bigdw 20 ; Atk
-	bigdw 35 ; Def
+	bigdw 29 ; Def
 	bigdw 20 ; Spd
 	bigdw 20 ; SAtk
 	bigdw 34 ; SDef
@@ -79,7 +79,7 @@ BattleTowerMons1:
 
 	dw 0 ; OT ID
 	dt 1000 ; Exp
-	db 252, 0, 128, 0, 0, 128 ; EVs
+	db 0, 0, 0, 0, 0, 0 ; EVs
 	db 0, 0, 0, 0 ; padding
 	dn 7, 15, 13, 7 ; DVs
 	db 20, 20, 25, 5 ; PP
@@ -87,13 +87,13 @@ BattleTowerMons1:
 	db 0, 0, 0 ; Pokerus, Caught data
 	db 10 ; Level
 	db 0, 0 ; Status
-	bigdw 79 ; HP
-	bigdw 79 ; Max HP
+	bigdw 73 ; HP
+	bigdw 73 ; Max HP
 	bigdw 13 ; Atk
-	bigdw 22 ; Def
+	bigdw 19 ; Def
 	bigdw 14 ; Spd
 	bigdw 13 ; SAtk
-	bigdw 21 ; SDef
+	bigdw 18 ; SDef
 	db "SO-NANSU@@@"
 
 	dw KANGASKHAN
@@ -102,7 +102,7 @@ BattleTowerMons1:
 
 	dw 0 ; OT ID
 	dt 1000 ; Exp
-	db 0, 252, 0, 252, 0, 0 ; EVs
+	db 0, 0, 0, 0, 0, 0 ; EVs
 	db 0, 1, 0, 0 ; padding
 	dn 14, 15, 12, 15 ; DVs
 	db 15, 20, 10, 15 ; PP
@@ -112,9 +112,9 @@ BattleTowerMons1:
 	db 0, 0 ; Status
 	bigdw 42 ; HP
 	bigdw 42 ; Max HP
-	bigdw 33 ; Atk
+	bigdw 26 ; Atk
 	bigdw 24 ; Def
-	bigdw 31 ; Spd
+	bigdw 25 ; Spd
 	bigdw 16 ; SAtk
 	bigdw 24 ; SDef
 	db "GARU-RA@@@@"
@@ -125,7 +125,7 @@ BattleTowerMons1:
 
 	dw 0 ; OT ID
 	dt 1000 ; Exp
-	db 252, 0, 252, 0, 0, 0 ; EVs
+	db 0, 0, 0, 0, 0, 0 ; EVs
 	db 0, 2, 0, 0 ; padding
 	dn 15, 14, 15, 13 ; DVs
 	db 15, 15, 10, 10 ; PP
@@ -133,13 +133,13 @@ BattleTowerMons1:
 	db 0, 0, 0 ; Pokerus, Caught data
 	db 10 ; Level
 	db 0, 0 ; Status
-	bigdw 41 ; HP
-	bigdw 41 ; Max HP
+	bigdw 34 ; HP
+	bigdw 34 ; Max HP
 	bigdw 16 ; Atk
-	bigdw 34 ; Def
+	bigdw 27 ; Def
 	bigdw 14 ; Spd
-	bigdw 28 ; SAtk
-	bigdw 21 ; SDef
+	bigdw 20 ; SAtk
+	bigdw 27 ; SDef
 	db "SANI-GO@@@@"
 
 	dw MILTANK
@@ -148,7 +148,7 @@ BattleTowerMons1:
 
 	dw 0 ; OT ID
 	dt 1000 ; Exp
-	db 0, 252, 0, 252, 0, 0 ; EVs
+	db 0, 0, 0, 0, 0, 0 ; EVs
 	db 0, 1, 0, 0 ; padding
 	dn 11, 11, 13, 15 ; DVs
 	db 5, 10, 5, 10 ; PP
@@ -158,9 +158,9 @@ BattleTowerMons1:
 	db 0, 0 ; Status
 	bigdw 42 ; HP
 	bigdw 42 ; Max HP
-	bigdw 29 ; Atk
+	bigdw 23 ; Atk
 	bigdw 28 ; Def
-	bigdw 33 ; Spd
+	bigdw 27 ; Spd
 	bigdw 16 ; SAtk
 	bigdw 22 ; SDef
 	db "MIRUTANKU@@"
@@ -171,7 +171,7 @@ BattleTowerMons1:
 
 	dw 0 ; OT ID
 	dt 1000 ; Exp
-	db 0, 252, 0, 252, 0, 0 ; EVs
+	db 0, 0, 0, 0, 0, 0 ; EVs
 	db 0, 2, 0, 0 ; padding
 	dn 13, 11, 15, 11 ; DVs
 	db 15, 20, 10, 25 ; PP
@@ -181,9 +181,9 @@ BattleTowerMons1:
 	db 0, 0 ; Status
 	bigdw 39 ; HP
 	bigdw 39 ; Max HP
-	bigdw 34 ; Atk
+	bigdw 28 ; Atk
 	bigdw 20 ; Def
-	bigdw 40 ; Spd
+	bigdw 34 ; Spd
 	bigdw 19 ; SAtk
 	bigdw 22 ; SDef
 	db "PUTERA@@@@@"
@@ -194,7 +194,7 @@ BattleTowerMons1:
 
 	dw 0 ; OT ID
 	dt 1000 ; Exp
-	db 252, 0, 0, 0, 252, 0 ; EVs
+	db 0, 0, 0, 0, 0, 0 ; EVs
 	db 0, 0, 0, 0 ; padding
 	dn 15, 13, 14, 11 ; DVs
 	db 5, 15, 15, 10 ; PP
@@ -202,12 +202,12 @@ BattleTowerMons1:
 	db 0, 0, 0 ; Pokerus, Caught data
 	db 10 ; Level
 	db 0, 0 ; Status
-	bigdw 54 ; HP
-	bigdw 54 ; Max HP
+	bigdw 48 ; HP
+	bigdw 48 ; Max HP
 	bigdw 25 ; Atk
 	bigdw 23 ; Def
 	bigdw 19 ; Spd
-	bigdw 30 ; SAtk
+	bigdw 24 ; SAtk
 	bigdw 26 ; SDef
 	db "RAPURASU@@@"
 
@@ -217,7 +217,7 @@ BattleTowerMons1:
 
 	dw 0 ; OT ID
 	dt 1000 ; Exp
-	db 0, 252, 0, 252, 0, 0 ; EVs
+	db 0, 0, 0, 0, 0, 0 ; EVs
 	db 0, 0, 0, 0 ; padding
 	dn 15, 11, 11, 15 ; DVs
 	db 20, 20, 15, 15 ; PP
@@ -227,9 +227,9 @@ BattleTowerMons1:
 	db 0, 0 ; Status
 	bigdw 34 ; HP
 	bigdw 34 ; Max HP
-	bigdw 33 ; Atk
+	bigdw 27 ; Atk
 	bigdw 18 ; Def
-	bigdw 36 ; Spd
+	bigdw 30 ; Spd
 	bigdw 15 ; SAtk
 	bigdw 23 ; SDef
 	db "NIyu-RA@@@@"
@@ -240,21 +240,21 @@ BattleTowerMons1:
 
 	dw 0 ; OT ID
 	dt 1000 ; Exp
-	db 252, 0, 128, 0, 0, 128 ; EVs
-	db 0, 1, 0, 0 ; padding
+	db 0, 0, 0, 0, 0, 0 ; EVs
+	db 0, 0, 0, 0 ; padding
 	dn 15, 11, 13, 14 ; DVs
 	db 10, 10, 20, 15 ; PP
 	db 100 ; Happiness
 	db 0, 0, 0 ; Pokerus, Caught data
 	db 10 ; Level
 	db 0, 0 ; Status
-	bigdw 46 ; HP
-	bigdw 46 ; Max HP
+	bigdw 39 ; HP
+	bigdw 39 ; Max HP
 	bigdw 24 ; Atk
-	bigdw 28 ; Def
+	bigdw 25 ; Def
 	bigdw 19 ; Spd
 	bigdw 28 ; SAtk
-	bigdw 30 ; SDef
+	bigdw 26 ; SDef
 	db "PORIGON2@@@"
 
 	dw MISDREAVUS
@@ -263,7 +263,7 @@ BattleTowerMons1:
 
 	dw 0 ; OT ID
 	dt 1000 ; Exp
-	db 0, 0, 0, 170, 170, 170 ; EVs
+	db 0, 0, 0, 0, 0, 0 ; EVs
 	db 0, 0, 0, 0 ; padding
 	dn 14, 15, 13, 15 ; DVs
 	db 5, 5, 20, 15 ; PP
@@ -275,9 +275,9 @@ BattleTowerMons1:
 	bigdw 33 ; Max HP
 	bigdw 19 ; Atk
 	bigdw 20 ; Def
-	bigdw 28 ; Spd
-	bigdw 29 ; SAtk
-	bigdw 29 ; SDef
+	bigdw 24 ; Spd
+	bigdw 25 ; SAtk
+	bigdw 25 ; SDef
 	db "MUUMA@@@@@@"
 
 	dw HOUNDOUR
@@ -286,7 +286,7 @@ BattleTowerMons1:
 
 	dw 0 ; OT ID
 	dt 1000 ; Exp
-	db 0, 0, 0, 252, 252, 0 ; EVs
+	db 0, 0, 0, 0, 0, 0 ; EVs
 	db 0, 0, 0, 0 ; padding
 	dn 15, 13, 15, 14 ; DVs
 	db 15, 10, 15, 5 ; PP
@@ -298,8 +298,8 @@ BattleTowerMons1:
 	bigdw 31 ; Max HP
 	bigdw 20 ; Atk
 	bigdw 13 ; Def
-	bigdw 27 ; Spd
-	bigdw 30 ; SAtk
+	bigdw 21 ; Spd
+	bigdw 23 ; SAtk
 	bigdw 17 ; SDef
 	db "DERUBIRU@@@"
 
@@ -309,8 +309,8 @@ BattleTowerMons1:
 
 	dw 0 ; OT ID
 	dt 1000 ; Exp
-	db 0, 128, 0, 252, 128, 0 ; EVs
-	db 0, 2, 0, 0 ; padding
+	db 0, 0, 0, 0, 0, 0 ; EVs
+	db 0, 0, 0, 0 ; padding
 	dn 13, 13, 15, 13 ; DVs
 	db 20, 20, 15, 30 ; PP
 	db 255 ; Happiness
@@ -319,10 +319,10 @@ BattleTowerMons1:
 	db 0, 0 ; Status
 	bigdw 36 ; HP
 	bigdw 36 ; Max HP
-	bigdw 26 ; Atk
+	bigdw 23 ; Atk
 	bigdw 20 ; Def
-	bigdw 31 ; Spd
-	bigdw 28 ; SAtk
+	bigdw 25 ; Spd
+	bigdw 25 ; SAtk
 	bigdw 20 ; SDef
 	db "KIRINRIKI@@"
 
@@ -332,7 +332,7 @@ BattleTowerMons1:
 
 	dw 0 ; OT ID
 	dt 1000 ; Exp
-	db 252, 0, 0, 0, 0, 252 ; EVs
+	db 0, 0, 0, 0, 0, 0 ; EVs
 	db 0, 0, 0, 0 ; padding
 	dn 13, 15, 12, 14 ; DVs
 	db 15, 10, 20, 10 ; PP
@@ -340,13 +340,13 @@ BattleTowerMons1:
 	db 0, 0, 0 ; Pokerus, Caught data
 	db 10 ; Level
 	db 0, 0 ; Status
-	bigdw 79 ; HP
-	bigdw 79 ; Max HP
+	bigdw 73 ; HP
+	bigdw 73 ; Max HP
 	bigdw 9 ; Atk
 	bigdw 10 ; Def
 	bigdw 18 ; Spd
 	bigdw 22 ; SAtk
-	bigdw 41 ; SDef
+	bigdw 34 ; SDef
 	db "HAPINASU@@@"
 
 	dw SNORLAX
@@ -355,7 +355,7 @@ BattleTowerMons1:
 
 	dw 0 ; OT ID
 	dt 1000 ; Exp
-	db 252, 252, 0, 0, 0, 0 ; EVs
+	db 0, 0, 0, 0, 0, 0 ; EVs
 	db 0, 0, 0, 0 ; padding
 	dn 14, 15, 15, 7 ; DVs
 	db 15, 10, 15, 15 ; PP
@@ -363,9 +363,9 @@ BattleTowerMons1:
 	db 0, 0, 0 ; Pokerus, Caught data
 	db 10 ; Level
 	db 0, 0 ; Status
-	bigdw 59 ; HP
-	bigdw 59 ; Max HP
-	bigdw 36 ; Atk
+	bigdw 53 ; HP
+	bigdw 53 ; Max HP
+	bigdw 29 ; Atk
 	bigdw 21 ; Def
 	bigdw 14 ; Spd
 	bigdw 19 ; SAtk
@@ -378,7 +378,7 @@ BattleTowerMons1:
 
 	dw 0 ; OT ID
 	dt 1000 ; Exp
-	db 252, 0, 0, 0, 252, 0 ; EVs
+	db 0, 0, 0, 0, 0, 0 ; EVs
 	db 0, 0, 0, 0 ; padding
 	dn 15, 14, 15, 14 ; DVs
 	db 10, 10, 10, 25 ; PP
@@ -386,12 +386,12 @@ BattleTowerMons1:
 	db 0, 0, 0 ; Pokerus, Caught data
 	db 10 ; Level
 	db 0, 0 ; Status
-	bigdw 47 ; HP
-	bigdw 47 ; Max HP
+	bigdw 41 ; HP
+	bigdw 41 ; Max HP
 	bigdw 27 ; Atk
 	bigdw 24 ; Def
 	bigdw 19 ; Spd
-	bigdw 39 ; SAtk
+	bigdw 32 ; SAtk
 	bigdw 22 ; SDef
 	db "NAtuSI-@@@@"
 
@@ -401,8 +401,8 @@ BattleTowerMons1:
 
 	dw 0 ; OT ID
 	dt 1000 ; Exp
-	db 0, 252, 0, 252, 0, 0 ; EVs
-	db 1, 1, 1, 1 ; padding
+	db 0, 0, 0, 0, 0, 0 ; EVs
+	db 0, 0, 0, 0 ; padding
 	dn 15, 7, 15, 7 ; DVs
 	db 20, 10, 25, 15 ; PP
 	db 100 ; Happiness
@@ -411,9 +411,9 @@ BattleTowerMons1:
 	db 0, 0 ; Status
 	bigdw 39 ; HP
 	bigdw 39 ; Max HP
-	bigdw 39 ; Atk
+	bigdw 33 ; Atk
 	bigdw 21 ; Def
-	bigdw 31 ; Spd
+	bigdw 25 ; Spd
 	bigdw 14 ; SAtk
 	bigdw 25 ; SDef
 	db "HERAKUROSU@"
@@ -424,7 +424,7 @@ BattleTowerMons1:
 
 	dw 0 ; OT ID
 	dt 1000 ; Exp
-	db 0, 0, 0, 252, 252, 0 ; EVs
+	db 0, 0, 0, 0, 0, 0 ; EVs
 	db 0, 0, 0, 0 ; padding
 	dn 15, 15, 15, 15 ; DVs
 	db 15, 0, 0, 0 ; PP
@@ -436,8 +436,8 @@ BattleTowerMons1:
 	bigdw 32 ; Max HP
 	bigdw 22 ; Atk
 	bigdw 17 ; Def
-	bigdw 23 ; Spd
-	bigdw 28 ; SAtk
+	bigdw 17 ; Spd
+	bigdw 22 ; SAtk
 	bigdw 17 ; SDef
 	db "ANNO-N@@@@@"
 
@@ -447,7 +447,7 @@ BattleTowerMons1:
 
 	dw 0 ; OT ID
 	dt 1000 ; Exp
-	db 0, 252, 0, 252, 0, 0 ; EVs
+	db 0, 0, 0, 0, 0, 0 ; EVs
 	db 0, 0, 0, 0 ; padding
 	dn 6, 5, 5, 7 ; DVs
 	db 15, 15, 30, 20 ; PP
@@ -457,9 +457,9 @@ BattleTowerMons1:
 	db 0, 0 ; Status
 	bigdw 36 ; HP
 	bigdw 36 ; Max HP
-	bigdw 32 ; Atk
+	bigdw 26 ; Atk
 	bigdw 25 ; Def
-	bigdw 34 ; Spd
+	bigdw 28 ; Spd
 	bigdw 14 ; SAtk
 	bigdw 20 ; SDef
 	db "KENTAROSU@@"
@@ -470,7 +470,7 @@ BattleTowerMons1:
 
 	dw 0 ; OT ID
 	dt 1000 ; Exp
-	db 0, 0, 0, 252, 252, 0 ; EVs
+	db 0, 0, 0, 0, 0, 0 ; EVs
 	db 0, 0, 0, 0 ; padding
 	dn 7, 3, 6, 7 ; DVs
 	db 10, 10, 20, 25 ; PP
@@ -482,8 +482,8 @@ BattleTowerMons1:
 	bigdw 26 ; Max HP
 	bigdw 11 ; Atk
 	bigdw 14 ; Def
-	bigdw 24 ; Spd
-	bigdw 26 ; SAtk
+	bigdw 18 ; Spd
+	bigdw 20 ; SAtk
 	bigdw 24 ; SDef
 	db "BARIYA-DO@@"
 
@@ -496,7 +496,7 @@ BattleTowerMons2:
 
 	dw 0 ; OT ID
 	dt 8000 ; Exp
-	db 252, 0, 252, 0, 0, 0 ; EVs
+	db 0, 0, 0, 0, 0, 0 ; EVs
 	db 0, 0, 0, 0 ; padding
 	dn 12, 15, 11, 12 ; DVs
 	db 10, 10, 20, 15 ; PP
@@ -504,10 +504,10 @@ BattleTowerMons2:
 	db 0, 0, 0 ; Pokerus, Caught data
 	db 20 ; Level
 	db 0, 0 ; Status
-	bigdw 83 ; HP
-	bigdw 83 ; Max HP
+	bigdw 70 ; HP
+	bigdw 70 ; Max HP
 	bigdw 35 ; Atk
-	bigdw 67 ; Def
+	bigdw 53 ; Def
 	bigdw 35 ; Spd
 	bigdw 33 ; SAtk
 	bigdw 61 ; SDef
@@ -519,7 +519,7 @@ BattleTowerMons2:
 
 	dw 0 ; OT ID
 	dt 8000 ; Exp
-	db 0, 0, 0, 252, 252, 0 ; EVs
+	db 0, 0, 0, 0, 0, 0 ; EVs
 	db 0, 0, 0, 0 ; padding
 	dn 13, 11, 13, 11 ; DVs
 	db 20, 10, 15, 10 ; PP
@@ -531,8 +531,8 @@ BattleTowerMons2:
 	bigdw 48 ; Max HP
 	bigdw 28 ; Atk
 	bigdw 31 ; Def
-	bigdw 56 ; Spd
-	bigdw 50 ; SAtk
+	bigdw 44 ; Spd
+	bigdw 37 ; SAtk
 	bigdw 31 ; SDef
 	db "SUTA-MI-@@@"
 
@@ -542,7 +542,7 @@ BattleTowerMons2:
 
 	dw 0 ; OT ID
 	dt 8000 ; Exp
-	db 0, 0, 0, 252, 252, 0 ; EVs
+	db 0, 0, 0, 0, 0, 0 ; EVs
 	db 0, 0, 0, 0 ; padding
 	dn 15, 10, 15, 13 ; DVs
 	db 5, 10, 15, 5 ; PP
@@ -554,8 +554,8 @@ BattleTowerMons2:
 	bigdw 72 ; Max HP
 	bigdw 93 ; Atk
 	bigdw 40 ; Def
-	bigdw 56 ; Spd
-	bigdw 46 ; SAtk
+	bigdw 43 ; Spd
+	bigdw 34 ; SAtk
 	bigdw 50 ; SDef
 	db "GIyaRADOSU@"
 
@@ -565,7 +565,7 @@ BattleTowerMons2:
 
 	dw 0 ; OT ID
 	dt 8000 ; Exp
-	db 252, 0, 252, 0, 0, 0 ; EVs
+	db 0, 0, 0, 0, 0, 0 ; EVs
 	db 0, 0, 0, 0 ; padding
 	dn 15, 15, 15, 15 ; DVs
 	db 20, 15, 15, 10 ; PP
@@ -573,8 +573,8 @@ BattleTowerMons2:
 	db 0, 0, 0 ; Pokerus, Caught data
 	db 20 ; Level
 	db 0, 0 ; Status
-	bigdw 78 ; HP
-	bigdw 78 ; Max HP
+	bigdw 66 ; HP
+	bigdw 66 ; Max HP
 	bigdw 45 ; Atk
 	bigdw 91 ; Def
 	bigdw 23 ; Spd
@@ -588,7 +588,7 @@ BattleTowerMons2:
 
 	dw 0 ; OT ID
 	dt 8000 ; Exp
-	db 0, 0, 0, 252, 252, 0 ; EVs
+	db 0, 0, 0, 0, 0, 0 ; EVs
 	db 0, 0, 0, 0 ; padding
 	dn 15, 13, 14, 15 ; DVs
 	db 10, 10, 10, 10 ; PP
@@ -600,8 +600,8 @@ BattleTowerMons2:
 	bigdw 51 ; Max HP
 	bigdw 25 ; Atk
 	bigdw 22 ; Def
-	bigdw 65 ; Spd
-	bigdw 71 ; SAtk
+	bigdw 52 ; Spd
+	bigdw 59 ; SAtk
 	bigdw 39 ; SDef
 	db "HU-DEiN@@@@"
 
@@ -611,7 +611,7 @@ BattleTowerMons2:
 
 	dw 0 ; OT ID
 	dt 8000 ; Exp
-	db 0, 252, 0, 252, 0, 0 ; EVs
+	db 0, 0, 0, 0, 0, 0 ; EVs
 	db 0, 0, 0, 0 ; padding
 	dn 13, 11, 15, 11 ; DVs
 	db 15, 20, 5, 10 ; PP
@@ -621,9 +621,9 @@ BattleTowerMons2:
 	db 0, 0 ; Status
 	bigdw 72 ; HP
 	bigdw 72 ; Max HP
-	bigdw 66 ; Atk
+	bigdw 54 ; Atk
 	bigdw 41 ; Def
-	bigdw 61 ; Spd
+	bigdw 49 ; Spd
 	bigdw 49 ; SAtk
 	bigdw 41 ; SDef
 	db "UINDEi@@@@@"
@@ -634,8 +634,8 @@ BattleTowerMons2:
 
 	dw 0 ; OT ID
 	dt 8000 ; Exp
-	db 0, 252, 0, 252, 0, 0 ; EVs
-	db 0, 1, 0, 0 ; padding
+	db 0, 0, 0, 0, 0, 0 ; EVs
+	db 0, 0, 0, 0 ; padding
 	dn 13, 15, 13, 14 ; DVs
 	db 10, 15, 10, 10 ; PP
 	db 100 ; Happiness
@@ -644,9 +644,9 @@ BattleTowerMons2:
 	db 0, 0 ; Status
 	bigdw 67 ; HP
 	bigdw 67 ; Max HP
-	bigdw 72 ; Atk
+	bigdw 60 ; Atk
 	bigdw 41 ; Def
-	bigdw 56 ; Spd
+	bigdw 44 ; Spd
 	bigdw 26 ; SAtk
 	bigdw 48 ; SDef
 	db "HERAKUROSU@"
@@ -657,7 +657,7 @@ BattleTowerMons2:
 
 	dw 0 ; OT ID
 	dt 8000 ; Exp
-	db 252, 0, 0, 0, 252, 0 ; EVs
+	db 0, 0, 0, 0, 0, 0 ; EVs
 	db 0, 0, 0, 0 ; padding
 	dn 15, 13, 14, 11 ; DVs
 	db 5, 10, 15, 15 ; PP
@@ -665,12 +665,12 @@ BattleTowerMons2:
 	db 0, 0, 0 ; Pokerus, Caught data
 	db 20 ; Level
 	db 0, 0 ; Status
-	bigdw 85 ; HP
-	bigdw 85 ; Max HP
+	bigdw 73 ; HP
+	bigdw 73 ; Max HP
 	bigdw 49 ; Atk
 	bigdw 44 ; Def
 	bigdw 32 ; Spd
-	bigdw 72 ; SAtk
+	bigdw 59 ; SAtk
 	bigdw 39 ; SDef
 	db "NAtuSI-@@@@"
 
@@ -680,8 +680,8 @@ BattleTowerMons2:
 
 	dw 0 ; OT ID
 	dt 8000 ; Exp
-	db 0, 252, 0, 252, 0, 0 ; EVs
-	db 0, 2, 0, 0 ; padding
+	db 0, 0, 0, 0, 0, 0 ; EVs
+	db 0, 0, 0, 0 ; padding
 	dn 15, 11, 11, 11 ; DVs
 	db 10, 15, 10, 20 ; PP
 	db 100 ; Happiness
@@ -690,9 +690,9 @@ BattleTowerMons2:
 	db 0, 0 ; Status
 	bigdw 68 ; HP
 	bigdw 68 ; Max HP
-	bigdw 65 ; Atk
+	bigdw 53 ; Atk
 	bigdw 35 ; Def
-	bigdw 74 ; Spd
+	bigdw 61 ; Spd
 	bigdw 33 ; SAtk
 	bigdw 39 ; SDef
 	db "PUTERA@@@@@"
@@ -703,7 +703,7 @@ BattleTowerMons2:
 
 	dw 0 ; OT ID
 	dt 8000 ; Exp
-	db 252, 0, 0, 0, 0, 252 ; EVs
+	db 0, 0, 0, 0, 0, 0 ; EVs
 	db 0, 0, 0, 0 ; padding
 	dn 11, 13, 15, 14 ; DVs
 	db 10, 25, 10, 20 ; PP
@@ -711,13 +711,13 @@ BattleTowerMons2:
 	db 0, 0, 0 ; Pokerus, Caught data
 	db 20 ; Level
 	db 0, 0 ; Status
-	bigdw 150 ; HP
-	bigdw 150 ; Max HP
+	bigdw 137 ; HP
+	bigdw 137 ; Max HP
 	bigdw 13 ; Atk
 	bigdw 14 ; Def
 	bigdw 33 ; Spd
 	bigdw 40 ; SAtk
-	bigdw 77 ; SDef
+	bigdw 64 ; SDef
 	db "HAPINASU@@@"
 
 	dw LAPRAS
@@ -726,7 +726,7 @@ BattleTowerMons2:
 
 	dw 0 ; OT ID
 	dt 8000 ; Exp
-	db 252, 0, 0, 0, 252, 0 ; EVs
+	db 0, 0, 0, 0, 0, 0 ; EVs
 	db 0, 0, 0, 0 ; padding
 	dn 15, 14, 13, 7 ; DVs
 	db 10, 15, 5, 10 ; PP
@@ -734,12 +734,12 @@ BattleTowerMons2:
 	db 0, 0, 0 ; Pokerus, Caught data
 	db 20 ; Level
 	db 0, 0 ; Status
-	bigdw 99 ; HP
-	bigdw 99 ; Max HP
+	bigdw 86 ; HP
+	bigdw 86 ; Max HP
 	bigdw 45 ; Atk
 	bigdw 42 ; Def
 	bigdw 34 ; Spd
-	bigdw 54 ; SAtk
+	bigdw 41 ; SAtk
 	bigdw 45 ; SDef
 	db "RAPURASU@@@"
 
@@ -749,7 +749,7 @@ BattleTowerMons2:
 
 	dw 0 ; OT ID
 	dt 8000 ; Exp
-	db 0, 0, 0, 252, 252, 0 ; EVs
+	db 0, 0, 0, 0, 0, 0 ; EVs
 	db 0, 0, 0, 0 ; padding
 	dn 15, 13, 15, 14 ; DVs
 	db 15, 20, 20, 10 ; PP
@@ -761,8 +761,8 @@ BattleTowerMons2:
 	bigdw 49 ; Max HP
 	bigdw 33 ; Atk
 	bigdw 26 ; Def
-	bigdw 59 ; Spd
-	bigdw 43 ; SAtk
+	bigdw 47 ; Spd
+	bigdw 30 ; SAtk
 	bigdw 30 ; SDef
 	db "PIKATIyuU@@"
 
@@ -772,7 +772,7 @@ BattleTowerMons2:
 
 	dw 0 ; OT ID
 	dt 8000 ; Exp
-	db 252, 252, 0, 0, 0, 0 ; EVs
+	db 0, 0, 0, 0, 0, 0 ; EVs
 	db 0, 0, 0, 0 ; padding
 	dn 15, 13, 15, 14 ; DVs
 	db 25, 15, 10, 10 ; PP
@@ -780,9 +780,9 @@ BattleTowerMons2:
 	db 0, 0, 0 ; Pokerus, Caught data
 	db 20 ; Level
 	db 0, 0 ; Status
-	bigdw 76 ; HP
-	bigdw 76 ; Max HP
-	bigdw 75 ; Atk
+	bigdw 63 ; HP
+	bigdw 63 ; Max HP
+	bigdw 63 ; Atk
 	bigdw 50 ; Def
 	bigdw 37 ; Spd
 	bigdw 32 ; SAtk
@@ -795,8 +795,8 @@ BattleTowerMons2:
 
 	dw 0 ; OT ID
 	dt 8000 ; Exp
-	db 0, 252, 0, 252, 0, 0 ; EVs
-	db 0, 1, 0, 0 ; padding
+	db 0, 0, 0, 0, 0, 0 ; EVs
+	db 0, 0, 0, 0 ; padding
 	dn 15, 11, 15, 13 ; DVs
 	db 15, 15, 15, 20 ; PP
 	db 100 ; Happiness
@@ -805,9 +805,9 @@ BattleTowerMons2:
 	db 0, 0 ; Status
 	bigdw 64 ; HP
 	bigdw 64 ; Max HP
-	bigdw 65 ; Atk
+	bigdw 53 ; Atk
 	bigdw 41 ; Def
-	bigdw 54 ; Spd
+	bigdw 41 ; Spd
 	bigdw 24 ; SAtk
 	bigdw 54 ; SDef
 	db "EBIWARA-@@@"
@@ -818,7 +818,7 @@ BattleTowerMons2:
 
 	dw 0 ; OT ID
 	dt 8000 ; Exp
-	db 0, 252, 0, 252, 0, 0 ; EVs
+	db 0, 0, 0, 0, 0, 0 ; EVs
 	db 0, 0, 0, 0 ; padding
 	dn 15, 11, 14, 15 ; DVs
 	db 15, 10, 5, 5 ; PP
@@ -828,9 +828,9 @@ BattleTowerMons2:
 	db 0, 0 ; Status
 	bigdw 65 ; HP
 	bigdw 65 ; Max HP
-	bigdw 63 ; Atk
+	bigdw 51 ; Atk
 	bigdw 47 ; Def
-	bigdw 67 ; Spd
+	bigdw 54 ; Spd
 	bigdw 27 ; SAtk
 	bigdw 39 ; SDef
 	db "KENTAROSU@@"
@@ -841,7 +841,7 @@ BattleTowerMons2:
 
 	dw 0 ; OT ID
 	dt 8000 ; Exp
-	db 252, 252, 0, 0, 0, 0 ; EVs
+	db 0, 0, 0, 0, 0, 0 ; EVs
 	db 0, 0, 0, 0 ; padding
 	dn 13, 13, 15, 7 ; DVs
 	db 15, 15, 15, 5 ; PP
@@ -849,9 +849,9 @@ BattleTowerMons2:
 	db 0, 0, 0 ; Pokerus, Caught data
 	db 20 ; Level
 	db 0, 0 ; Status
-	bigdw 88 ; HP
-	bigdw 88 ; Max HP
-	bigdw 62 ; Atk
+	bigdw 76 ; HP
+	bigdw 76 ; Max HP
+	bigdw 30 ; Atk
 	bigdw 42 ; Def
 	bigdw 31 ; Spd
 	bigdw 35 ; SAtk
@@ -864,7 +864,7 @@ BattleTowerMons2:
 
 	dw 0 ; OT ID
 	dt 8000 ; Exp
-	db 0, 252, 0, 252, 0, 0 ; EVs
+	db 0, 0, 0, 0, 0, 0 ; EVs
 	db 0, 1, 0, 0 ; padding
 	dn 13, 15, 15, 14 ; DVs
 	db 10, 10, 15, 20 ; PP
@@ -874,9 +874,9 @@ BattleTowerMons2:
 	db 0, 0 ; Status
 	bigdw 73 ; HP
 	bigdw 73 ; Max HP
-	bigdw 54 ; Atk
+	bigdw 48 ; Atk
 	bigdw 53 ; Def
-	bigdw 63 ; Spd
+	bigdw 51 ; Spd
 	bigdw 26 ; SAtk
 	bigdw 38 ; SDef
 	db "MIRUTANKU@@"
@@ -887,7 +887,7 @@ BattleTowerMons2:
 
 	dw 0 ; OT ID
 	dt 8000 ; Exp
-	db 252, 0, 0, 0, 252, 0 ; EVs
+	db 0, 0, 0, 0, 0, 0 ; EVs
 	db 0, 0, 0, 0 ; padding
 	dn 13, 7, 15, 14 ; DVs
 	db 5, 15, 5, 15 ; PP
@@ -895,12 +895,12 @@ BattleTowerMons2:
 	db 0, 0, 0 ; Pokerus, Caught data
 	db 20 ; Level
 	db 0, 0 ; Status
-	bigdw 104 ; HP
-	bigdw 104 ; Max HP
+	bigdw 91 ; HP
+	bigdw 91 ; Max HP
 	bigdw 40 ; Atk
 	bigdw 35 ; Def
 	bigdw 29 ; Spd
-	bigdw 57 ; SAtk
+	bigdw 44 ; SAtk
 	bigdw 38 ; SDef
 	db "PUKURIN@@@@"
 
@@ -910,7 +910,7 @@ BattleTowerMons2:
 
 	dw 0 ; OT ID
 	dt 8000 ; Exp
-	db 252, 0, 0, 0, 252, 0 ; EVs
+	db 0, 0, 0, 0, 0, 0 ; EVs
 	db 0, 0, 0, 0 ; padding
 	dn 11, 7, 7, 7 ; DVs
 	db 10, 15, 10, 5 ; PP
@@ -918,12 +918,12 @@ BattleTowerMons2:
 	db 0, 0, 0 ; Pokerus, Caught data
 	db 20 ; Level
 	db 0, 0 ; Status
-	bigdw 104 ; HP
-	bigdw 104 ; Max HP
+	bigdw 92 ; HP
+	bigdw 92 ; Max HP
 	bigdw 39 ; Atk
 	bigdw 35 ; Def
 	bigdw 25 ; Spd
-	bigdw 54 ; SAtk
+	bigdw 41 ; SAtk
 	bigdw 35 ; SDef
 	db "PUKURIN@@@@"
 
@@ -933,7 +933,7 @@ BattleTowerMons2:
 
 	dw 0 ; OT ID
 	dt 8000 ; Exp
-	db 0, 252, 0, 252, 0, 0 ; EVs
+	db 0, 0, 0, 0, 0, 0 ; EVs
 	db 0, 0, 0, 0 ; padding
 	dn 5, 6, 4, 6 ; DVs
 	db 20, 10, 15, 15 ; PP
@@ -943,9 +943,9 @@ BattleTowerMons2:
 	db 0, 0 ; Status
 	bigdw 65 ; HP
 	bigdw 65 ; Max HP
-	bigdw 60 ; Atk
+	bigdw 47 ; Atk
 	bigdw 38 ; Def
-	bigdw 53 ; Spd
+	bigdw 40 ; Spd
 	bigdw 41 ; SAtk
 	bigdw 37 ; SDef
 	db "NIDOKINGU@@"
@@ -956,7 +956,7 @@ BattleTowerMons2:
 
 	dw 0 ; OT ID
 	dt 8000 ; Exp
-	db 252, 252, 0, 0, 0, 0 ; EVs
+	db 0, 0, 0, 0, 0, 0 ; EVs
 	db 0, 0, 0, 0 ; padding
 	dn 5, 5, 4, 7 ; DVs
 	db 20, 10, 15, 5 ; PP
@@ -964,9 +964,9 @@ BattleTowerMons2:
 	db 0, 0, 0 ; Pokerus, Caught data
 	db 20 ; Level
 	db 0, 0 ; Status
-	bigdw 87 ; HP
-	bigdw 87 ; Max HP
-	bigdw 57 ; Atk
+	bigdw 75 ; HP
+	bigdw 75 ; Max HP
+	bigdw 45 ; Atk
 	bigdw 45 ; Def
 	bigdw 24 ; Spd
 	bigdw 37 ; SAtk
@@ -982,7 +982,7 @@ BattleTowerMons3:
 
 	dw 0 ; OT ID
 	dt 27000 ; Exp
-	db 0, 0, 0, 252, 252, 0 ; EVs
+	db 0, 0, 0, 0, 0, 0 ; EVs
 	db 0, 0, 0, 0 ; padding
 	dn 13, 11, 14, 13 ; DVs
 	db 15, 20, 20, 15 ; PP
@@ -994,8 +994,8 @@ BattleTowerMons3:
 	bigdw 86 ; Max HP
 	bigdw 51 ; Atk
 	bigdw 47 ; Def
-	bigdw 110 ; Spd
-	bigdw 97 ; SAtk
+	bigdw 91 ; Spd
+	bigdw 78 ; SAtk
 	bigdw 69 ; SDef
 	db "SANDA-SU@@@"
 
@@ -1005,7 +1005,7 @@ BattleTowerMons3:
 
 	dw 0 ; OT ID
 	dt 27000 ; Exp
-	db 252, 252, 0, 0, 0, 0 ; EVs
+	db 0, 0, 0, 0, 0, 0 ; EVs
 	db 0, 0, 0, 0 ; padding
 	dn 13, 13, 15, 11 ; DVs
 	db 15, 15, 15, 15 ; PP
@@ -1013,9 +1013,9 @@ BattleTowerMons3:
 	db 0, 0, 0 ; Pokerus, Caught data
 	db 30 ; Level
 	db 0, 0 ; Status
-	bigdw 121 ; HP
-	bigdw 121 ; Max HP
-	bigdw 88 ; Atk
+	bigdw 103 ; HP
+	bigdw 103 ; Max HP
+	bigdw 69 ; Atk
 	bigdw 69 ; Def
 	bigdw 56 ; Spd
 	bigdw 53 ; SAtk
@@ -1028,7 +1028,7 @@ BattleTowerMons3:
 
 	dw 0 ; OT ID
 	dt 27000 ; Exp
-	db 0, 0, 0, 252, 252, 0 ; EVs
+	db 0, 0, 0, 0, 0, 0 ; EVs
 	db 0, 0, 0, 0 ; padding
 	dn 15, 15, 15, 15 ; DVs
 	db 10, 10, 20, 15 ; PP
@@ -1040,8 +1040,8 @@ BattleTowerMons3:
 	bigdw 85 ; Max HP
 	bigdw 59 ; Atk
 	bigdw 65 ; Def
-	bigdw 101 ; Spd
-	bigdw 92 ; SAtk
+	bigdw 83 ; Spd
+	bigdw 74 ; SAtk
 	bigdw 65 ; SDef
 	db "SUTA-MI-@@@"
 
@@ -1051,7 +1051,7 @@ BattleTowerMons3:
 
 	dw 0 ; OT ID
 	dt 27000 ; Exp
-	db 0, 0, 0, 252, 252, 0 ; EVs
+	db 0, 0, 0, 0, 0, 0 ; EVs
 	db 0, 0, 0, 0 ; padding
 	dn 15, 11, 14, 14 ; DVs
 	db 5, 10, 15, 15 ; PP
@@ -1063,8 +1063,8 @@ BattleTowerMons3:
 	bigdw 98 ; Max HP
 	bigdw 56 ; Atk
 	bigdw 39 ; Def
-	bigdw 89 ; Spd
-	bigdw 107 ; SAtk
+	bigdw 70 ; Spd
+	bigdw 88 ; SAtk
 	bigdw 73 ; SDef
 	db "RU-ZIyuRA@@"
 
@@ -1074,7 +1074,7 @@ BattleTowerMons3:
 
 	dw 0 ; OT ID
 	dt 27000 ; Exp
-	db 0, 252, 0, 252, 0, 0 ; EVs
+	db 0, 0, 0, 0, 0, 0 ; EVs
 	db 0, 0, 0, 0 ; padding
 	dn 14, 15, 15, 15 ; DVs
 	db 10, 10, 20, 10 ; PP
@@ -1084,9 +1084,9 @@ BattleTowerMons3:
 	db 0, 0 ; Status
 	bigdw 65 ; HP
 	bigdw 65 ; Max HP
-	bigdw 95 ; Atk
+	bigdw 77 ; Atk
 	bigdw 44 ; Def
-	bigdw 111 ; Spd
+	bigdw 92 ; Spd
 	bigdw 44 ; SAtk
 	bigdw 56 ; SDef
 	db "DAGUTORIO@@"
@@ -1097,7 +1097,7 @@ BattleTowerMons3:
 
 	dw 0 ; OT ID
 	dt 27000 ; Exp
-	db 252, 0, 0, 0, 252, 0 ; EVs
+	db 0, 0, 0, 0, 0, 0 ; EVs
 	db 0, 0, 0, 0 ; padding
 	dn 13, 15, 13, 11 ; DVs
 	db 10, 10, 15, 15 ; PP
@@ -1105,12 +1105,12 @@ BattleTowerMons3:
 	db 0, 0, 0 ; Pokerus, Caught data
 	db 30 ; Level
 	db 0, 0 ; Status
-	bigdw 115 ; HP
-	bigdw 115 ; Max HP
+	bigdw 97 ; HP
+	bigdw 97 ; Max HP
 	bigdw 57 ; Atk
 	bigdw 71 ; Def
 	bigdw 42 ; Spd
-	bigdw 84 ; SAtk
+	bigdw 65 ; SAtk
 	bigdw 71 ; SDef
 	db "KIREIHANA@@"
 
@@ -1120,7 +1120,7 @@ BattleTowerMons3:
 
 	dw 0 ; OT ID
 	dt 27000 ; Exp
-	db 252, 0, 0, 0, 0, 252 ; EVs
+	db 0, 0, 0, 0, 0, 0 ; EVs
 	db 0, 0, 0, 0 ; padding
 	dn 15, 11, 14, 13 ; DVs
 	db 10, 20, 10, 10 ; PP
@@ -1128,13 +1128,13 @@ BattleTowerMons3:
 	db 0, 0, 0 ; Pokerus, Caught data
 	db 30 ; Level
 	db 0, 0 ; Status
-	bigdw 219 ; HP
-	bigdw 219 ; Max HP
+	bigdw 200 ; HP
+	bigdw 200 ; Max HP
 	bigdw 20 ; Atk
 	bigdw 17 ; Def
 	bigdw 46 ; Spd
 	bigdw 57 ; SAtk
-	bigdw 112 ; SDef
+	bigdw 93 ; SDef
 	db "HAPINASU@@@"
 
 	dw HOUNDOOM
@@ -1143,7 +1143,7 @@ BattleTowerMons3:
 
 	dw 0 ; OT ID
 	dt 27000 ; Exp
-	db 0, 0, 0, 252, 252, 0 ; EVs
+	db 0, 0, 0, 0, 0, 0 ; EVs
 	db 0, 0, 0, 0 ; padding
 	dn 15, 13, 14, 13 ; DVs
 	db 15, 15, 15, 30 ; PP
@@ -1155,8 +1155,8 @@ BattleTowerMons3:
 	bigdw 92 ; Max HP
 	bigdw 68 ; Atk
 	bigdw 42 ; Def
-	bigdw 89 ; Spd
-	bigdw 97 ; SAtk
+	bigdw 70 ; Spd
+	bigdw 78 ; SAtk
 	bigdw 60 ; SDef
 	db "HERUGA-@@@@"
 
@@ -1166,7 +1166,7 @@ BattleTowerMons3:
 
 	dw 0 ; OT ID
 	dt 27000 ; Exp
-	db 252, 252, 0, 0, 0, 0 ; EVs
+	db 0, 0, 0, 0, 0, 0 ; EVs
 	db 0, 0, 0, 0 ; padding
 	dn 15, 13, 11, 14 ; DVs
 	db 5, 15, 10, 5 ; PP
@@ -1174,9 +1174,9 @@ BattleTowerMons3:
 	db 0, 0, 0 ; Pokerus, Caught data
 	db 30 ; Level
 	db 0, 0 ; Status
-	bigdw 121 ; HP
-	bigdw 121 ; Max HP
-	bigdw 110 ; Atk
+	bigdw 102 ; HP
+	bigdw 102 ; Max HP
+	bigdw 92 ; Atk
 	bigdw 60 ; Def
 	bigdw 44 ; Spd
 	bigdw 52 ; SAtk
@@ -1189,7 +1189,7 @@ BattleTowerMons3:
 
 	dw 0 ; OT ID
 	dt 27000 ; Exp
-	db 0, 252, 0, 252, 0, 0 ; EVs
+	db 0, 0, 0, 0, 0, 0 ; EVs
 	db 0, 0, 0, 0 ; padding
 	dn 14, 15, 13, 12 ; DVs
 	db 15, 10, 10, 35 ; PP
@@ -1199,9 +1199,9 @@ BattleTowerMons3:
 	db 0, 0 ; Status
 	bigdw 94 ; HP
 	bigdw 94 ; Max HP
-	bigdw 86 ; Atk
+	bigdw 67 ; Atk
 	bigdw 62 ; Def
-	bigdw 109 ; Spd
+	bigdw 90 ; Spd
 	bigdw 54 ; SAtk
 	bigdw 60 ; SDef
 	db "KUROBAtuTO@"
@@ -1212,7 +1212,7 @@ BattleTowerMons3:
 
 	dw 0 ; OT ID
 	dt 27000 ; Exp
-	db 252, 0, 128, 0, 0, 128 ; EVs
+	db 0, 0, 0, 0, 0, 0 ; EVs
 	db 0, 0, 0, 0 ; padding
 	dn 13, 15, 13, 11 ; DVs
 	db 10, 20, 15, 10 ; PP
@@ -1220,22 +1220,22 @@ BattleTowerMons3:
 	db 0, 0, 0 ; Pokerus, Caught data
 	db 30 ; Level
 	db 0, 0 ; Status
-	bigdw 118 ; HP
-	bigdw 118 ; Max HP
+	bigdw 100 ; HP
+	bigdw 100 ; Max HP
 	bigdw 60 ; Atk
-	bigdw 77 ; Def
+	bigdw 68 ; Def
 	bigdw 48 ; Spd
 	bigdw 74 ; SAtk
-	bigdw 78 ; SDef
+	bigdw 68 ; SDef
 	db "PORIGON2@@@"
 
-	dw MAROWAK
+	dw MAROWAK_A
 	db THICK_CLUB
-	dw EARTHQUAKE, RETURN, SWORDS_DANCE, ROCK_SLIDE
+	dw FIRE_PUNCH, RETURN, SWORDS_DANCE, SHADOW_BONE
 
 	dw 0 ; OT ID
 	dt 27000 ; Exp
-	db 252, 252, 0, 0, 0, 0 ; EVs
+	db 0, 0, 0, 0, 0, 0 ; EVs
 	db 0, 0, 0, 0 ; padding
 	dn 13, 13, 14, 11 ; DVs
 	db 10, 20, 20, 10 ; PP
@@ -1243,9 +1243,9 @@ BattleTowerMons3:
 	db 0, 0, 0 ; Pokerus, Caught data
 	db 30 ; Level
 	db 0, 0 ; Status
-	bigdw 109 ; HP
-	bigdw 109 ; Max HP
-	bigdw 79 ; Atk
+	bigdw 98 ; HP
+	bigdw 98 ; Max HP
+	bigdw 60 ; Atk
 	bigdw 78 ; Def
 	bigdw 46 ; Spd
 	bigdw 41 ; SAtk
@@ -1258,7 +1258,7 @@ BattleTowerMons3:
 
 	dw 0 ; OT ID
 	dt 27000 ; Exp
-	db 0, 252, 0, 0, 252, 0 ; EVs
+	db 0, 0, 0, 0, 0, 0 ; EVs
 	db 0, 0, 0, 0 ; padding
 	dn 11, 13, 14, 15 ; DVs
 	db 5, 15, 10, 15 ; PP
@@ -1268,10 +1268,10 @@ BattleTowerMons3:
 	db 0, 0 ; Status
 	bigdw 83 ; HP
 	bigdw 83 ; Max HP
-	bigdw 78 ; Atk
+	bigdw 59 ; Atk
 	bigdw 54 ; Def
 	bigdw 97 ; Spd
-	bigdw 80 ; SAtk
+	bigdw 61 ; SAtk
 	bigdw 62 ; SDef
 	db "MARUMAIN@@@"
 
@@ -1281,7 +1281,7 @@ BattleTowerMons3:
 
 	dw 0 ; OT ID
 	dt 27000 ; Exp
-	db 252, 0, 0, 0, 252, 0 ; EVs
+	db 0, 0, 0, 0, 0, 0 ; EVs
 	db 0, 0, 0, 0 ; padding
 	dn 15, 13, 14, 11 ; DVs
 	db 5, 15, 10, 15 ; PP
@@ -1289,12 +1289,12 @@ BattleTowerMons3:
 	db 0, 0, 0 ; Pokerus, Caught data
 	db 30 ; Level
 	db 0, 0 ; Status
-	bigdw 144 ; HP
-	bigdw 144 ; Max HP
+	bigdw 125 ; HP
+	bigdw 125 ; Max HP
 	bigdw 65 ; Atk
 	bigdw 60 ; Def
 	bigdw 49 ; Spd
-	bigdw 81 ; SAtk
+	bigdw 62 ; SAtk
 	bigdw 68 ; SDef
 	db "RAPURASU@@@"
 
@@ -1304,7 +1304,7 @@ BattleTowerMons3:
 
 	dw 0 ; OT ID
 	dt 27000 ; Exp
-	db 252, 0, 0, 0, 252, 0 ; EVs
+	db 0, 0, 0, 0, 0, 0 ; EVs
 	db 0, 0, 0, 0 ; padding
 	dn 13, 13, 14, 11 ; DVs
 	db 5, 10, 15, 10 ; PP
@@ -1312,12 +1312,12 @@ BattleTowerMons3:
 	db 0, 0, 0 ; Pokerus, Caught data
 	db 30 ; Level
 	db 0, 0 ; Status
-	bigdw 141 ; HP
-	bigdw 141 ; Max HP
+	bigdw 122 ; HP
+	bigdw 122 ; Max HP
 	bigdw 47 ; Atk
 	bigdw 47 ; Def
 	bigdw 53 ; Spd
-	bigdw 82 ; SAtk
+	bigdw 63 ; SAtk
 	bigdw 63 ; SDef
 	db "RANTA-N@@@@"
 
@@ -1327,7 +1327,7 @@ BattleTowerMons3:
 
 	dw 0 ; OT ID
 	dt 27000 ; Exp
-	db 0, 0, 0, 252, 252, 0 ; EVs
+	db 0, 0, 0, 0, 0, 0 ; EVs
 	db 0, 2, 0, 0 ; padding
 	dn 14, 15, 15, 7 ; DVs
 	db 10, 20, 10, 15 ; PP
@@ -1339,8 +1339,8 @@ BattleTowerMons3:
 	bigdw 83 ; Max HP
 	bigdw 52 ; Atk
 	bigdw 50 ; Def
-	bigdw 98 ; Spd
-	bigdw 106 ; SAtk
+	bigdw 90 ; Spd
+	bigdw 87 ; SAtk
 	bigdw 66 ; SDef
 	db "E-HUi@@@@@@"
 
@@ -1350,7 +1350,7 @@ BattleTowerMons3:
 
 	dw 0 ; OT ID
 	dt 27000 ; Exp
-	db 252, 0, 0, 0, 252, 0 ; EVs
+	db 0, 0, 0, 0, 0, 0 ; EVs
 	db 0, 0, 0, 0 ; padding
 	dn 15, 14, 15, 14 ; DVs
 	db 10, 10, 10, 15 ; PP
@@ -1358,12 +1358,12 @@ BattleTowerMons3:
 	db 0, 0, 0 ; Pokerus, Caught data
 	db 30 ; Level
 	db 0, 0 ; Status
-	bigdw 112 ; HP
-	bigdw 112 ; Max HP
+	bigdw 97 ; HP
+	bigdw 97 ; Max HP
 	bigdw 56 ; Atk
 	bigdw 52 ; Def
 	bigdw 74 ; Spd
-	bigdw 80 ; SAtk
+	bigdw 61 ; SAtk
 	bigdw 85 ; SDef
 	db "DOKUKURAGE@"
 
@@ -1373,7 +1373,7 @@ BattleTowerMons3:
 
 	dw 0 ; OT ID
 	dt 27000 ; Exp
-	db 0, 0, 0, 252, 252, 0 ; EVs
+	db 0, 0, 0, 0, 0, 0 ; EVs
 	db 0, 0, 0, 0 ; padding
 	dn 15, 7, 15, 7 ; DVs
 	db 15, 10, 15, 10 ; PP
@@ -1385,8 +1385,8 @@ BattleTowerMons3:
 	bigdw 85 ; Max HP
 	bigdw 53 ; Atk
 	bigdw 45 ; Def
-	bigdw 98 ; Spd
-	bigdw 106 ; SAtk
+	bigdw 80 ; Spd
+	bigdw 87 ; SAtk
 	bigdw 54 ; SDef
 	db "GENGA-@@@@@"
 
@@ -1396,7 +1396,7 @@ BattleTowerMons3:
 
 	dw 0 ; OT ID
 	dt 27000 ; Exp
-	db 252, 252, 0, 0, 0, 0 ; EVs
+	db 0, 0, 0, 0, 0, 0 ; EVs
 	db 0, 0, 0, 0 ; padding
 	dn 7, 7, 4, 7 ; DVs
 	db 20, 10, 20, 15 ; PP
@@ -1404,9 +1404,9 @@ BattleTowerMons3:
 	db 0, 0, 0 ; Pokerus, Caught data
 	db 30 ; Level
 	db 0, 0 ; Status
-	bigdw 120 ; HP
-	bigdw 120 ; Max HP
-	bigdw 106 ; Atk
+	bigdw 101 ; HP
+	bigdw 101 ; Max HP
+	bigdw 87 ; Atk
 	bigdw 54 ; Def
 	bigdw 40 ; Spd
 	bigdw 54 ; SAtk
@@ -1419,7 +1419,7 @@ BattleTowerMons3:
 
 	dw 0 ; OT ID
 	dt 27000 ; Exp
-	db 0, 252, 0, 252, 0, 0 ; EVs
+	db 0, 0, 0, 0, 0, 0 ; EVs
 	db 0, 0, 0, 0 ; padding
 	dn 7, 7, 7, 7 ; DVs
 	db 20, 10, 20, 10 ; PP
@@ -1429,9 +1429,9 @@ BattleTowerMons3:
 	db 0, 0 ; Status
 	bigdw 94 ; HP
 	bigdw 94 ; Max HP
-	bigdw 88 ; Atk
+	bigdw 69 ; Atk
 	bigdw 48 ; Def
-	bigdw 92 ; Spd
+	bigdw 74 ; Spd
 	bigdw 45 ; SAtk
 	bigdw 45 ; SDef
 	db "ONIDORIRU@@"
@@ -1442,7 +1442,7 @@ BattleTowerMons3:
 
 	dw 0 ; OT ID
 	dt 27000 ; Exp
-	db 0, 252, 0, 252, 0, 0 ; EVs
+	db 0, 0, 0, 0, 0, 0 ; EVs
 	db 0, 0, 0, 0 ; padding
 	dn 7, 7, 6, 7 ; DVs
 	db 20, 5, 15, 10 ; PP
@@ -1452,9 +1452,9 @@ BattleTowerMons3:
 	db 0, 0 ; Status
 	bigdw 86 ; HP
 	bigdw 86 ; Max HP
-	bigdw 91 ; Atk
+	bigdw 72 ; Atk
 	bigdw 45 ; Def
-	bigdw 84 ; Spd
+	bigdw 65 ; Spd
 	bigdw 45 ; SAtk
 	bigdw 51 ; SDef
 	db "OKORIZARU@@"
@@ -1468,7 +1468,7 @@ BattleTowerMons4:
 
 	dw 0 ; OT ID
 	dt 64000 ; Exp
-	db 0, 252, 0, 252, 0, 0 ; EVs
+	db 0, 0, 0, 0, 0, 0 ; EVs
 	db 0, 0, 0, 0 ; padding
 	dn 15, 13, 15, 14 ; DVs
 	db 20, 5, 10, 15 ; PP
@@ -1478,9 +1478,9 @@ BattleTowerMons4:
 	db 0, 0 ; Status
 	bigdw 121 ; HP
 	bigdw 121 ; Max HP
-	bigdw 122 ; Atk
+	bigdw 97 ; Atk
 	bigdw 91 ; Def
-	bigdw 130 ; Spd
+	bigdw 105 ; Spd
 	bigdw 48 ; SAtk
 	bigdw 72 ; SDef
 	db "KENTAROSU@@"
@@ -1491,7 +1491,7 @@ BattleTowerMons4:
 
 	dw 0 ; OT ID
 	dt 64000 ; Exp
-	db 0, 0, 0, 252, 252, 0 ; EVs
+	db 0, 0, 0, 0, 0, 0 ; EVs
 	db 0, 0, 0, 0 ; padding
 	dn 13, 13, 13, 13 ; DVs
 	db 15, 15, 5, 10 ; PP
@@ -1503,8 +1503,8 @@ BattleTowerMons4:
 	bigdw 122 ; Max HP
 	bigdw 91 ; Atk
 	bigdw 91 ; Def
-	bigdw 108 ; Spd
-	bigdw 116 ; SAtk
+	bigdw 83 ; Spd
+	bigdw 91 ; SAtk
 	bigdw 91 ; SDef
 	db "KINGUDORA@@"
 
@@ -1514,7 +1514,7 @@ BattleTowerMons4:
 
 	dw 0 ; OT ID
 	dt 64000 ; Exp
-	db 252, 252, 0, 0, 0, 0 ; EVs
+	db 0, 0, 0, 0, 0, 0 ; EVs
 	db 0, 0, 0, 0 ; padding
 	dn 14, 13, 13, 13 ; DVs
 	db 15, 15, 20, 10 ; PP
@@ -1522,9 +1522,9 @@ BattleTowerMons4:
 	db 0, 0, 0 ; Pokerus, Caught data
 	db 40 ; Level
 	db 0, 0 ; Status
-	bigdw 208 ; HP
-	bigdw 208 ; Max HP
-	bigdw 129 ; Atk
+	bigdw 183 ; HP
+	bigdw 183 ; Max HP
+	bigdw 104 ; Atk
 	bigdw 67 ; Def
 	bigdw 39 ; Spd
 	bigdw 57 ; SAtk
@@ -1537,7 +1537,7 @@ BattleTowerMons4:
 
 	dw 0 ; OT ID
 	dt 64000 ; Exp
-	db 252, 0, 0, 0, 252, 0 ; EVs
+	db 0, 0, 0, 0, 0, 0 ; EVs
 	db 0, 0, 0, 0 ; padding
 	dn 15, 13, 14, 11 ; DVs
 	db 15, 10, 10, 15 ; PP
@@ -1545,12 +1545,12 @@ BattleTowerMons4:
 	db 0, 0, 0 ; Pokerus, Caught data
 	db 40 ; Level
 	db 0, 0 ; Status
-	bigdw 189 ; HP
-	bigdw 189 ; Max HP
+	bigdw 164 ; HP
+	bigdw 164 ; Max HP
 	bigdw 85 ; Atk
 	bigdw 79 ; Def
 	bigdw 64 ; Spd
-	bigdw 107 ; SAtk
+	bigdw 81 ; SAtk
 	bigdw 89 ; SDef
 	db "RAPURASU@@@"
 
@@ -1560,7 +1560,7 @@ BattleTowerMons4:
 
 	dw 0 ; OT ID
 	dt 64000 ; Exp
-	db 252, 0, 252, 0, 0, 0 ; EVs
+	db 0, 0, 0, 0, 0, 0 ; EVs
 	db 0, 0, 0, 0 ; padding
 	dn 14, 15, 13, 11 ; DVs
 	db 10, 15, 10, 10 ; PP
@@ -1568,10 +1568,10 @@ BattleTowerMons4:
 	db 0, 0, 0 ; Pokerus, Caught data
 	db 40 ; Level
 	db 0, 0 ; Status
-	bigdw 141 ; HP
-	bigdw 141 ; Max HP
+	bigdw 115 ; HP
+	bigdw 115 ; Max HP
 	bigdw 84 ; Atk
-	bigdw 202 ; Def
+	bigdw 177 ; Def
 	bigdw 39 ; Spd
 	bigdw 57 ; SAtk
 	bigdw 65 ; SDef
@@ -1579,26 +1579,14 @@ BattleTowerMons4:
 
 	dw ALAKAZAM
 	db KINGS_ROCK
-if DEF(_FAITHFUL)
-	dw PSYCHIC_M, THUNDERPUNCH, RECOVER, FIRE_PUNCH
-elif DEF(_NOPSS)
-	dw PSYCHIC_M, THUNDERPUNCH, RECOVER, FIRE_PUNCH
-else
 	dw PSYCHIC_M, MOONBLAST, RECOVER, SHADOW_BALL
-endc
 
 	dw 0 ; OT ID
 	dt 64000 ; Exp
-	db 0, 0, 0, 252, 252, 0 ; EVs
+	db 0, 0, 0, 0, 0, 0 ; EVs
 	db 0, 0, 0, 0 ; padding
 	dn 13, 13, 14, 15 ; DVs
-if DEF(_FAITHFUL)
-	db 10, 15, 20, 15 ; PP
-elif DEF(_NOPSS)
-	db 10, 15, 20, 15 ; PP
-else
 	db 10, 15, 20, 20
-endc
 	db 100 ; Happiness
 	db 0, 0, 0 ; Pokerus, Caught data
 	db 40 ; Level
@@ -1607,8 +1595,8 @@ endc
 	bigdw 104 ; Max HP
 	bigdw 55 ; Atk
 	bigdw 51 ; Def
-	bigdw 137 ; Spd
-	bigdw 150 ; SAtk
+	bigdw 112 ; Spd
+	bigdw 125 ; SAtk
 	bigdw 93 ; SDef
 	db "HU-DEiN@@@@"
 
@@ -1618,7 +1606,7 @@ endc
 
 	dw 0 ; OT ID
 	dt 64000 ; Exp
-	db 0, 0, 0, 252, 252, 0 ; EVs
+	db 0, 0, 0, 0, 0, 0 ; EVs
 	db 0, 0, 0, 0 ; padding
 	dn 15, 13, 11, 14 ; DVs
 	db 5, 15, 15, 10 ; PP
@@ -1630,8 +1618,8 @@ endc
 	bigdw 109 ; Max HP
 	bigdw 77 ; Atk
 	bigdw 83 ; Def
-	bigdw 131 ; Spd
-	bigdw 121 ; SAtk
+	bigdw 105 ; Spd
+	bigdw 96 ; SAtk
 	bigdw 84 ; SDef
 	db "SUTA-MI-@@@"
 
@@ -1641,7 +1629,7 @@ endc
 
 	dw 0 ; OT ID
 	dt 64000 ; Exp
-	db 252, 0, 128, 0, 0, 128 ; EVs
+	db 0, 0, 0, 0, 0, 0 ; EVs
 	db 0, 0, 0, 0 ; padding
 	dn 11, 15, 14, 7 ; DVs
 	db 20, 20, 25, 5 ; PP
@@ -1649,13 +1637,13 @@ endc
 	db 0, 0, 0 ; Pokerus, Caught data
 	db 40 ; Level
 	db 0, 0 ; Status
-	bigdw 285 ; HP
-	bigdw 285 ; Max HP
+	bigdw 260 ; HP
+	bigdw 260 ; Max HP
 	bigdw 40 ; Atk
-	bigdw 76 ; Def
+	bigdw 63 ; Def
 	bigdw 42 ; Spd
 	bigdw 37 ; SAtk
-	bigdw 69 ; SDef
+	bigdw 57 ; SDef
 	db "SO-NANSU@@@"
 
 	dw GOLEM
@@ -1664,7 +1652,7 @@ endc
 
 	dw 0 ; OT ID
 	dt 64000 ; Exp
-	db 0, 252, 252, 0, 0, 0 ; EVs
+	db 0, 0, 0, 0, 0, 0 ; EVs
 	db 0, 0, 0, 0 ; padding
 	dn 13, 13, 14, 13 ; DVs
 	db 5, 10, 5, 10 ; PP
@@ -1674,8 +1662,8 @@ endc
 	db 0, 0 ; Status
 	bigdw 124 ; HP
 	bigdw 124 ; Max HP
-	bigdw 136 ; Atk
-	bigdw 144 ; Def
+	bigdw 111 ; Atk
+	bigdw 119 ; Def
 	bigdw 60 ; Spd
 	bigdw 59 ; SAtk
 	bigdw 67 ; SDef
@@ -1687,7 +1675,7 @@ endc
 
 	dw 0 ; OT ID
 	dt 64000 ; Exp
-	db 252, 252, 0, 0, 0, 0 ; EVs
+	db 0, 0, 0, 0, 0, 0 ; EVs
 	db 0, 0, 0, 0 ; padding
 	dn 11, 13, 15, 14 ; DVs
 	db 20, 25, 20, 15 ; PP
@@ -1695,9 +1683,9 @@ endc
 	db 0, 0, 0 ; Pokerus, Caught data
 	db 40 ; Level
 	db 0, 0 ; Status
-	bigdw 142 ; HP
-	bigdw 142 ; Max HP
-	bigdw 143 ; Atk
+	bigdw 117 ; HP
+	bigdw 117 ; Max HP
+	bigdw 117 ; Atk
 	bigdw 95 ; Def
 	bigdw 69 ; Spd
 	bigdw 60 ; SAtk
@@ -1710,7 +1698,7 @@ endc
 
 	dw 0 ; OT ID
 	dt 64000 ; Exp
-	db 0, 252, 0, 252, 0, 0 ; EVs
+	db 0, 0, 0, 0, 0, 0 ; EVs
 	db 0, 0, 0, 0 ; padding
 	dn 15, 14, 11, 11 ; DVs
 	db 10, 5, 10, 10 ; PP
@@ -1720,9 +1708,9 @@ endc
 	db 0, 0 ; Status
 	bigdw 86 ; HP
 	bigdw 86 ; Max HP
-	bigdw 127 ; Atk
+	bigdw 101 ; Atk
 	bigdw 56 ; Def
-	bigdw 143 ; Spd
+	bigdw 118 ; Spd
 	bigdw 53 ; SAtk
 	bigdw 69 ; SDef
 	db "DAGUTORIO@@"
@@ -1733,7 +1721,7 @@ endc
 
 	dw 0 ; OT ID
 	dt 64000 ; Exp
-	db 0, 0, 252, 0, 252, 0 ; EVs
+	db 0, 0, 0, 0, 0, 0 ; EVs
 	db 0, 0, 0, 0 ; padding
 	dn 11, 15, 12, 15 ; DVs
 	db 15, 10, 20, 5 ; PP
@@ -1744,9 +1732,9 @@ endc
 	bigdw 136 ; HP
 	bigdw 136 ; Max HP
 	bigdw 73 ; Atk
-	bigdw 130 ; Def
+	bigdw 105 ; Def
 	bigdw 38 ; Spd
-	bigdw 122 ; SAtk
+	bigdw 97 ; SAtk
 	bigdw 81 ; SDef
 	db "YADORAN@@@@"
 
@@ -1756,7 +1744,7 @@ endc
 
 	dw 0 ; OT ID
 	dt 64000 ; Exp
-	db 252, 0, 128, 0, 0, 128 ; EVs
+	db 0, 0, 0, 0, 0, 0 ; EVs
 	db 0, 0, 0, 0 ; padding
 	dn 11, 12, 14, 15 ; DVs
 	db 30, 30, 10, 15 ; PP
@@ -1764,13 +1752,13 @@ endc
 	db 0, 0, 0 ; Pokerus, Caught data
 	db 40 ; Level
 	db 0, 0 ; Status
-	bigdw 150 ; HP
-	bigdw 150 ; Max HP
+	bigdw 125 ; HP
+	bigdw 125 ; Max HP
 	bigdw 77 ; Atk
-	bigdw 99 ; Def
+	bigdw 86 ; Def
 	bigdw 64 ; Spd
 	bigdw 101 ; SAtk
-	bigdw 105 ; SDef
+	bigdw 93 ; SDef
 	db "PORIGON2@@@"
 
 	dw ARCANINE
@@ -1779,7 +1767,7 @@ endc
 
 	dw 0 ; OT ID
 	dt 64000 ; Exp
-	db 0, 252, 0, 252, 0, 0 ; EVs
+	db 0, 0, 0, 0, 0, 0 ; EVs
 	db 0, 0, 0, 0 ; padding
 	dn 15, 14, 11, 11 ; DVs
 	db 25, 10, 5, 20 ; PP
@@ -1789,9 +1777,9 @@ endc
 	db 0, 0 ; Status
 	bigdw 130 ; HP
 	bigdw 130 ; Max HP
-	bigdw 130 ; Atk
+	bigdw 105 ; Atk
 	bigdw 80 ; Def
-	bigdw 115 ; Spd
+	bigdw 89 ; Spd
 	bigdw 93 ; SAtk
 	bigdw 77 ; SDef
 	db "UINDEi@@@@@"
@@ -1802,7 +1790,7 @@ endc
 
 	dw 0 ; OT ID
 	dt 64000 ; Exp
-	db 252, 0, 0, 0, 0, 252 ; EVs
+	db 0, 0, 0, 0, 0, 0 ; EVs
 	db 0, 0, 0, 0 ; padding
 	dn 15, 10, 7, 15 ; DVs
 	db 40, 10, 10, 10 ; PP
@@ -1810,13 +1798,13 @@ endc
 	db 0, 0, 0 ; Pokerus, Caught data
 	db 40 ; Level
 	db 0, 0 ; Status
-	bigdw 144 ; HP
-	bigdw 144 ; Max HP
+	bigdw 118 ; HP
+	bigdw 118 ; Max HP
 	bigdw 89 ; Atk
 	bigdw 125 ; Def
 	bigdw 58 ; Spd
 	bigdw 49 ; SAtk
-	bigdw 106 ; SDef
+	bigdw 81 ; SDef
 	db "HUoRETOSU@@"
 
 	dw OMASTAR
@@ -1825,7 +1813,7 @@ endc
 
 	dw 0 ; OT ID
 	dt 64000 ; Exp
-	db 252, 0, 0, 0, 252, 0 ; EVs
+	db 0, 0, 0, 0, 0, 0 ; EVs
 	db 0, 0, 0, 0 ; padding
 	dn 13, 15, 15, 7 ; DVs
 	db 10, 15, 5, 15 ; PP
@@ -1833,12 +1821,12 @@ endc
 	db 0, 0, 0 ; Pokerus, Caught data
 	db 40 ; Level
 	db 0, 0 ; Status
-	bigdw 155 ; HP
-	bigdw 155 ; Max HP
+	bigdw 130 ; HP
+	bigdw 130 ; Max HP
 	bigdw 63 ; Atk
 	bigdw 147 ; Def
 	bigdw 61 ; Spd
-	bigdw 127 ; SAtk
+	bigdw 102 ; SAtk
 	bigdw 66 ; SDef
 	db "OMUSUTA-@@@"
 
@@ -1848,7 +1836,7 @@ endc
 
 	dw 0 ; OT ID
 	dt 64000 ; Exp
-	db 0, 0, 0, 252, 252, 0 ; EVs
+	db 0, 0, 0, 0, 0, 0 ; EVs
 	db 0, 0, 0, 0 ; padding
 	dn 15, 14, 15, 14 ; DVs
 	db 15, 15, 15, 20 ; PP
@@ -1860,8 +1848,8 @@ endc
 	bigdw 120 ; Max HP
 	bigdw 84 ; Atk
 	bigdw 78 ; Def
-	bigdw 122 ; Spd
-	bigdw 128 ; SAtk
+	bigdw 97 ; Spd
+	bigdw 103 ; SAtk
 	bigdw 84 ; SDef
 	db "RIZA-DON@@@"
 
@@ -1871,7 +1859,7 @@ endc
 
 	dw 0 ; OT ID
 	dt 64000 ; Exp
-	db 252, 0, 0, 0, 252, 0 ; EVs
+	db 0, 0, 0, 0, 0, 0 ; EVs
 	db 0, 0, 0, 0 ; padding
 	dn 15, 7, 14, 7 ; DVs
 	db 15, 10, 10, 25 ; PP
@@ -1879,12 +1867,12 @@ endc
 	db 0, 0, 0 ; Pokerus, Caught data
 	db 40 ; Level
 	db 0, 0 ; Status
-	bigdw 161 ; HP
-	bigdw 161 ; Max HP
+	bigdw 136 ; HP
+	bigdw 136 ; Max HP
 	bigdw 93 ; Atk
 	bigdw 78 ; Def
 	bigdw 60 ; Spd
-	bigdw 135 ; SAtk
+	bigdw 110 ; SAtk
 	bigdw 70 ; SDef
 	db "NAtuSI-@@@@"
 
@@ -1894,7 +1882,7 @@ endc
 
 	dw 0 ; OT ID
 	dt 64000 ; Exp
-	db 252, 0, 0, 0, 252, 0 ; EVs
+	db 0, 0, 0, 0, 0, 0 ; EVs
 	db 0, 0, 0, 0 ; padding
 	dn 7, 7, 7, 10 ; DVs
 	db 10, 15, 30, 15 ; PP
@@ -1902,22 +1890,22 @@ endc
 	db 0, 0, 0 ; Pokerus, Caught data
 	db 40 ; Level
 	db 0, 0 ; Status
-	bigdw 154 ; HP
-	bigdw 154 ; Max HP
+	bigdw 129 ; HP
+	bigdw 129 ; Max HP
 	bigdw 73 ; Atk
 	bigdw 70 ; Def
 	bigdw 65 ; Spd
-	bigdw 100 ; SAtk
+	bigdw 75 ; SAtk
 	bigdw 105 ; SDef
 	db "SURI-PA-@@@"
 
-	dw MUK
+	dw MUK_A
 	db QUICK_CLAW
 	dw SCREECH, TOXIC, SLUDGE_BOMB, KNOCK_OFF
 
 	dw 0 ; OT ID
 	dt 64000 ; Exp
-	db 252, 252, 0, 0, 0, 0 ; EVs
+	db 0, 0, 0, 0, 0, 0 ; EVs
 	db 0, 0, 0, 0 ; padding
 	dn 7, 5, 6, 11 ; DVs
 	db 40, 10, 10, 20 ; PP
@@ -1925,9 +1913,9 @@ endc
 	db 0, 0, 0 ; Pokerus, Caught data
 	db 40 ; Level
 	db 0, 0 ; Status
-	bigdw 169 ; HP
-	bigdw 161 ; Max HP
-	bigdw 119 ; Atk
+	bigdw 144 ; HP
+	bigdw 144 ; Max HP
+	bigdw 94 ; Atk
 	bigdw 69 ; Def
 	bigdw 49 ; Spd
 	bigdw 65 ; SAtk
@@ -1940,7 +1928,7 @@ endc
 
 	dw 0 ; OT ID
 	dt 64000 ; Exp
-	db 0, 0, 0, 252, 252, 0 ; EVs
+	db 0, 0, 0, 0, 0, 0 ; EVs
 	db 0, 0, 0, 0 ; padding
 	dn 7, 5, 7, 7 ; DVs
 	db 30, 15, 10, 20 ; PP
@@ -1952,8 +1940,8 @@ endc
 	bigdw 114 ; Max HP
 	bigdw 77 ; Atk
 	bigdw 54 ; Def
-	bigdw 119 ; Spd
-	bigdw 111 ; SAtk
+	bigdw 95 ; Spd
+	bigdw 86 ; SAtk
 	bigdw 78 ; SDef
 	db "EREBU-@@@@@"
 
@@ -1966,7 +1954,7 @@ BattleTowerMons5:
 
 	dw 0 ; OT ID
 	dt 125000 ; Exp
-	db 0, 0, 0, 252, 252, 0 ; EVs
+	db 0, 0, 0, 0, 0, 0 ; EVs
 	db 0, 0, 0, 0 ; padding
 	dn 13, 13, 13, 13 ; DVs
 	db 15, 5, 5, 15 ; PP
@@ -1978,8 +1966,8 @@ BattleTowerMons5:
 	bigdw 150 ; Max HP
 	bigdw 113 ; Atk
 	bigdw 113 ; Def
-	bigdw 134 ; Spd
-	bigdw 144 ; SAtk
+	bigdw 103 ; Spd
+	bigdw 113 ; SAtk
 	bigdw 113 ; SDef
 	db "KINGUDORA@@"
 
@@ -1989,7 +1977,7 @@ BattleTowerMons5:
 
 	dw 0 ; OT ID
 	dt 125000 ; Exp
-	db 0, 0, 0, 252, 252, 0 ; EVs
+	db 0, 0, 0, 0, 0, 0 ; EVs
 	db 0, 0, 0, 0 ; padding
 	dn 13, 13, 15, 12 ; DVs
 	db 10, 15, 30, 15 ; PP
@@ -2001,8 +1989,8 @@ BattleTowerMons5:
 	bigdw 149 ; Max HP
 	bigdw 108 ; Atk
 	bigdw 68 ; Def
-	bigdw 146 ; Spd
-	bigdw 158 ; SAtk
+	bigdw 115 ; Spd
+	bigdw 127 ; SAtk
 	bigdw 97 ; SDef
 	db "HERUGA-@@@@"
 
@@ -2012,7 +2000,7 @@ BattleTowerMons5:
 
 	dw 0 ; OT ID
 	dt 125000 ; Exp
-	db 252, 0, 128, 0, 0, 128 ; EVs
+	db 0, 0, 0, 0, 0, 0 ; EVs
 	db 0, 0, 0, 0 ; padding
 	dn 15, 13, 13, 15 ; DVs
 	db 10, 10, 10, 20 ; PP
@@ -2020,13 +2008,13 @@ BattleTowerMons5:
 	db 0, 0, 0 ; Pokerus, Caught data
 	db 50 ; Level
 	db 0, 0 ; Status
-	bigdw 126 ; HP
-	bigdw 126 ; Max HP
+	bigdw 95 ; HP
+	bigdw 95 ; Max HP
 	bigdw 30 ; Atk
-	bigdw 264 ; Def
+	bigdw 248 ; Def
 	bigdw 23 ; Spd
 	bigdw 30 ; SAtk
-	bigdw 266 ; SDef
+	bigdw 250 ; SDef
 	db "TUBOTUBO@@@"
 
 	dw SNORLAX
@@ -2035,7 +2023,7 @@ BattleTowerMons5:
 
 	dw 0 ; OT ID
 	dt 125000 ; Exp
-	db 252, 252, 0, 0, 0, 0 ; EVs
+	db 0, 0, 0, 0, 0, 0 ; EVs
 	db 0, 0, 0, 0 ; padding
 	dn 15, 13, 14, 15 ; DVs
 	db 5, 10, 15, 10 ; PP
@@ -2043,9 +2031,9 @@ BattleTowerMons5:
 	db 0, 0, 0 ; Pokerus, Caught data
 	db 50 ; Level
 	db 0, 0 ; Status
-	bigdw 264 ; HP
-	bigdw 264 ; Max HP
-	bigdw 161 ; Atk
+	bigdw 233 ; HP
+	bigdw 233 ; Max HP
+	bigdw 130 ; Atk
 	bigdw 83 ; Def
 	bigdw 49 ; Spd
 	bigdw 85 ; SAtk
@@ -2058,7 +2046,7 @@ BattleTowerMons5:
 
 	dw 0 ; OT ID
 	dt 125000 ; Exp
-	db 252, 0, 0, 0, 252, 0 ; EVs
+	db 0, 0, 0, 0, 0, 0 ; EVs
 	db 0, 0, 0, 0 ; padding
 	dn 13, 13, 13, 13 ; DVs
 	db 15, 15, 10, 5 ; PP
@@ -2066,12 +2054,12 @@ BattleTowerMons5:
 	db 0, 0, 0 ; Pokerus, Caught data
 	db 50 ; Level
 	db 0, 0 ; Status
-	bigdw 236 ; HP
-	bigdw 236 ; Max HP
+	bigdw 205 ; HP
+	bigdw 205 ; Max HP
 	bigdw 103 ; Atk
 	bigdw 98 ; Def
 	bigdw 78 ; Spd
-	bigdw 134 ; SAtk
+	bigdw 103 ; SAtk
 	bigdw 113 ; SDef
 	db "RAPURASU@@@"
 
@@ -2081,7 +2069,7 @@ BattleTowerMons5:
 
 	dw 0 ; OT ID
 	dt 125000 ; Exp
-	db 0, 0, 0, 252, 252, 0 ; EVs
+	db 0, 0, 0, 0, 0, 0 ; EVs
 	db 0, 0, 0, 0 ; padding
 	dn 14, 13, 15, 15 ; DVs
 	db 15, 20, 15, 15 ; PP
@@ -2093,8 +2081,8 @@ BattleTowerMons5:
 	bigdw 132 ; Max HP
 	bigdw 84 ; Atk
 	bigdw 78 ; Def
-	bigdw 181 ; Spd
-	bigdw 161 ; SAtk
+	bigdw 150 ; Spd
+	bigdw 130 ; SAtk
 	bigdw 115 ; SDef
 	db "SANDA-SU@@@"
 
@@ -2104,7 +2092,7 @@ BattleTowerMons5:
 
 	dw 0 ; OT ID
 	dt 125000 ; Exp
-	db 252, 252, 0, 0, 0, 0 ; EVs
+	db 0, 0, 0, 0, 0, 0 ; EVs
 	db 0, 0, 0, 0 ; padding
 	dn 13, 15, 14, 13 ; DVs
 	db 15, 20, 30, 35 ; PP
@@ -2112,9 +2100,9 @@ BattleTowerMons5:
 	db 0, 0, 0 ; Pokerus, Caught data
 	db 50 ; Level
 	db 0, 0 ; Status
-	bigdw 174 ; HP
-	bigdw 174 ; Max HP
-	bigdw 179 ; Atk
+	bigdw 143 ; HP
+	bigdw 143 ; Max HP
+	bigdw 148 ; Atk
 	bigdw 120 ; Def
 	bigdw 84 ; Spd
 	bigdw 73 ; SAtk
@@ -2127,7 +2115,7 @@ BattleTowerMons5:
 
 	dw 0 ; OT ID
 	dt 125000 ; Exp
-	db 252, 0, 0, 0, 252, 0 ; EVs
+	db 0, 0, 0, 0, 0, 0 ; EVs
 	db 0, 0, 0, 0 ; padding
 	dn 13, 15, 13, 14 ; DVs
 	db 10, 15, 10, 30 ; PP
@@ -2135,12 +2123,12 @@ BattleTowerMons5:
 	db 0, 0, 0 ; Pokerus, Caught data
 	db 50 ; Level
 	db 0, 0 ; Status
-	bigdw 200 ; HP
-	bigdw 200 ; Max HP
+	bigdw 169 ; HP
+	bigdw 169 ; Max HP
 	bigdw 93 ; Atk
 	bigdw 100 ; Def
 	bigdw 48 ; Spd
-	bigdw 150 ; SAtk
+	bigdw 119 ; SAtk
 	bigdw 129 ; SDef
 	db "YADOKINGU@@"
 
@@ -2150,7 +2138,7 @@ BattleTowerMons5:
 
 	dw 0 ; OT ID
 	dt 125000 ; Exp
-	db 252, 252, 0, 0, 0, 0 ; EVs
+	db 0, 0, 0, 0, 0, 0 ; EVs
 	db 0, 0, 0, 0 ; padding
 	dn 15, 15, 14, 12 ; DVs
 	db 5, 10, 5, 15 ; PP
@@ -2158,9 +2146,9 @@ BattleTowerMons5:
 	db 0, 0, 0 ; Pokerus, Caught data
 	db 50 ; Level
 	db 0, 0 ; Status
-	bigdw 194 ; HP
-	bigdw 194 ; Max HP
-	bigdw 181 ; Atk
+	bigdw 163 ; HP
+	bigdw 163 ; Max HP
+	bigdw 150 ; Atk
 	bigdw 100 ; Def
 	bigdw 74 ; Spd
 	bigdw 82 ; SAtk
@@ -2173,7 +2161,7 @@ BattleTowerMons5:
 
 	dw 0 ; OT ID
 	dt 125000 ; Exp
-	db 0, 0, 0, 252, 252, 0 ; EVs
+	db 0, 0, 0, 0, 0, 0 ; EVs
 	db 0, 0, 0, 0 ; padding
 	dn 15, 15, 15, 15 ; DVs
 	db 10, 20, 15, 15 ; PP
@@ -2185,8 +2173,8 @@ BattleTowerMons5:
 	bigdw 135 ; Max HP
 	bigdw 95 ; Atk
 	bigdw 105 ; Def
-	bigdw 166 ; Spd
-	bigdw 151 ; SAtk
+	bigdw 135 ; Spd
+	bigdw 120 ; SAtk
 	bigdw 105 ; SDef
 	db "SUTA-MI-@@@"
 
@@ -2196,7 +2184,7 @@ BattleTowerMons5:
 
 	dw 0 ; OT ID
 	dt 125000 ; Exp
-	db 0, 252, 0, 252, 0, 0 ; EVs
+	db 0, 0, 0, 0, 0, 0 ; EVs
 	db 0, 0, 0, 0 ; padding
 	dn 15, 7, 15, 14 ; DVs
 	db 10, 20, 5, 10 ; PP
@@ -2206,9 +2194,9 @@ BattleTowerMons5:
 	db 0, 0 ; Status
 	bigdw 109 ; HP
 	bigdw 109 ; Max HP
-	bigdw 157 ; Atk
+	bigdw 126 ; Atk
 	bigdw 62 ; Def
-	bigdw 182 ; Spd
+	bigdw 151 ; Spd
 	bigdw 69 ; SAtk
 	bigdw 89 ; SDef
 	db "DAGUTORIO@@"
@@ -2219,7 +2207,7 @@ BattleTowerMons5:
 
 	dw 0 ; OT ID
 	dt 125000 ; Exp
-	db 0, 252, 0, 0, 252, 0 ; EVs
+	db 0, 0, 0, 0, 0, 0 ; EVs
 	db 0, 0, 0, 0 ; padding
 	dn 11, 13, 15, 11 ; DVs
 	db 15, 5, 5, 5 ; PP
@@ -2229,10 +2217,10 @@ BattleTowerMons5:
 	db 0, 0 ; Status
 	bigdw 135 ; HP
 	bigdw 135 ; Max HP
-	bigdw 127 ; Atk
+	bigdw 96 ; Atk
 	bigdw 88 ; Def
 	bigdw 160 ; Spd
-	bigdw 127 ; SAtk
+	bigdw 100 ; SAtk
 	bigdw 96 ; SDef
 	db "MARUMAIN@@@"
 
@@ -2242,7 +2230,7 @@ BattleTowerMons5:
 
 	dw 0 ; OT ID
 	dt 125000 ; Exp
-	db 0, 252, 0, 252, 0, 0 ; EVs
+	db 0, 0, 0, 0, 0, 0 ; EVs
 	db 0, 0, 0, 0 ; padding
 	dn 15, 13, 13, 13 ; DVs
 	db 15, 10, 20, 15 ; PP
@@ -2252,9 +2240,9 @@ BattleTowerMons5:
 	db 0, 0 ; Status
 	bigdw 155 ; HP
 	bigdw 155 ; Max HP
-	bigdw 156 ; Atk
+	bigdw 125 ; Atk
 	bigdw 83  ; Def
-	bigdw 179 ; Spd
+	bigdw 148 ; Spd
 	bigdw 78  ; SAtk
 	bigdw 93  ; SDef
 	db "PUTERA@@@@@"
@@ -2265,7 +2253,7 @@ BattleTowerMons5:
 
 	dw 0 ; OT ID
 	dt 125000 ; Exp
-	db 0, 0, 0, 252, 252, 0 ; EVs
+	db 0, 0, 0, 0, 0, 0 ; EVs
 	db 0, 0, 0, 0 ; padding
 	dn 14, 15, 15, 15 ; DVs
 	db 10, 10, 25, 10 ; PP
@@ -2277,8 +2265,8 @@ BattleTowerMons5:
 	bigdw 152 ; Max HP
 	bigdw 109 ; Atk
 	bigdw 100 ; Def
-	bigdw 181 ; Spd
-	bigdw 121 ; SAtk
+	bigdw 150 ; Spd
+	bigdw 90 ; SAtk
 	bigdw 100 ; SDef
 	db "KUROBAtuTO@"
 
@@ -2288,7 +2276,7 @@ BattleTowerMons5:
 
 	dw 0 ; OT ID
 	dt 125000 ; Exp
-	db 0, 0, 0, 252, 252, 0 ; EVs
+	db 0, 0, 0, 0, 0, 0 ; EVs
 	db 0, 0, 0, 0 ; padding
 	dn 15, 13, 13, 14 ; DVs
 	db 20, 15, 20, 10 ; PP
@@ -2300,8 +2288,8 @@ BattleTowerMons5:
 	bigdw 164 ; Max HP
 	bigdw 110 ; Atk
 	bigdw 103 ; Def
-	bigdw 149 ; Spd
-	bigdw 175 ; SAtk
+	bigdw 118 ; Spd
+	bigdw 144 ; SAtk
 	bigdw 109 ; SDef
 	db "SANDA-@@@@@"
 
@@ -2311,7 +2299,7 @@ BattleTowerMons5:
 
 	dw 0 ; OT ID
 	dt 125000 ; Exp
-	db 252, 0, 252, 0, 0, 0 ; EVs
+	db 0, 0, 0, 0, 0, 0 ; EVs
 	db 0, 0, 0, 0 ; padding
 	dn 13, 7, 14, 13 ; DVs
 	db 10, 20, 25, 10 ; PP
@@ -2319,10 +2307,10 @@ BattleTowerMons5:
 	db 0, 0, 0 ; Pokerus, Caught data
 	db 50 ; Level
 	db 0, 0 ; Status
-	bigdw 179 ; HP
-	bigdw 179 ; Max HP
+	bigdw 148 ; HP
+	bigdw 148 ; Max HP
 	bigdw 108 ; Atk
-	bigdw 183 ; Def
+	bigdw 152 ; Def
 	bigdw 89 ; Spd
 	bigdw 58 ; SAtk
 	bigdw 88 ; SDef
@@ -2334,7 +2322,7 @@ BattleTowerMons5:
 
 	dw 0 ; OT ID
 	dt 125000 ; Exp
-	db 252, 252, 0, 0, 0, 0 ; EVs
+	db 0, 0, 0, 0, 0, 0 ; EVs
 	db 0, 0, 0, 0 ; padding
 	dn 13, 15, 13, 13 ; DVs
 	db 10, 10, 5, 15 ; PP
@@ -2342,9 +2330,9 @@ BattleTowerMons5:
 	db 0, 0, 0 ; Pokerus, Caught data
 	db 50 ; Level
 	db 0, 0 ; Status
-	bigdw 181 ; HP
-	bigdw 181 ; Max HP
-	bigdw 139 ; Atk
+	bigdw 150 ; HP
+	bigdw 150 ; Max HP
+	bigdw 108 ; Atk
 	bigdw 160 ; Def
 	bigdw 78 ; Spd
 	bigdw 58 ; SAtk
@@ -2357,7 +2345,7 @@ BattleTowerMons5:
 
 	dw 0 ; OT ID
 	dt 125000 ; Exp
-	db 252, 0, 252, 0, 0, 0 ; EVs
+	db 0, 0, 0, 0, 0, 0 ; EVs
 	db 0, 0, 0, 0 ; padding
 	dn 13, 13, 13, 13 ; DVs
 	db 10, 15, 10, 10 ; PP
@@ -2365,10 +2353,10 @@ BattleTowerMons5:
 	db 0, 0, 0 ; Pokerus, Caught data
 	db 50 ; Level
 	db 0, 0 ; Status
-	bigdw 181 ; HP
-	bigdw 181 ; Max HP
+	bigdw 150 ; HP
+	bigdw 150 ; Max HP
 	bigdw 103 ; Atk
-	bigdw 249 ; Def
+	bigdw 218 ; Def
 	bigdw 48 ; Spd
 	bigdw 73 ; SAtk
 	bigdw 83 ; SDef
@@ -2380,7 +2368,7 @@ BattleTowerMons5:
 
 	dw 0 ; OT ID
 	dt 125000 ; Exp
-	db 252, 128, 0, 0, 128, 0 ; EVs
+	db 0, 0, 0, 0, 0, 0 ; EVs
 	db 0, 0, 0, 0 ; padding
 	dn 5, 5, 5, 6 ; DVs
 	db 20, 15, 10, 10 ; PP
@@ -2388,12 +2376,12 @@ BattleTowerMons5:
 	db 0, 0, 0 ; Pokerus, Caught data
 	db 50 ; Level
 	db 0, 0 ; Status
-	bigdw 225 ; HP
-	bigdw 225 ; Max HP
-	bigdw 116 ; Atk
+	bigdw 194 ; HP
+	bigdw 194 ; Max HP
+	bigdw 100 ; Atk
 	bigdw 80 ; Def
 	bigdw 70 ; Spd
-	bigdw 127 ; SAtk
+	bigdw 111 ; SAtk
 	bigdw 81 ; SDef
 	db "KIRINRIKI@@"
 
@@ -2403,7 +2391,7 @@ BattleTowerMons5:
 
 	dw 0 ; OT ID
 	dt 125000 ; Exp
-	db 0, 252, 0, 252, 0, 0 ; EVs
+	db 0, 0, 0, 0, 0, 0 ; EVs
 	db 0, 0, 0, 0 ; padding
 	dn 7, 5, 6, 5 ; DVs
 	db 5, 15, 5, 5 ; PP
@@ -2413,9 +2401,9 @@ BattleTowerMons5:
 	db 0, 0 ; Status
 	bigdw 168 ; HP
 	bigdw 168 ; Max HP
-	bigdw 168 ; Atk
+	bigdw 137 ; Atk
 	bigdw 89 ; Def
-	bigdw 123 ; Spd
+	bigdw 92 ; Spd
 	bigdw 70 ; SAtk
 	bigdw 110 ; SDef
 	db "GIyaRADOSU@"
@@ -2426,7 +2414,7 @@ BattleTowerMons5:
 
 	dw 0 ; OT ID
 	dt 125000 ; Exp
-	db 0, 0, 0, 252, 252, 0 ; EVs
+	db 0, 0, 0, 0, 0, 0 ; EVs
 	db 0, 0, 0, 0 ; padding
 	dn 5, 5, 5, 6 ; DVs
 	db 5, 10, 10, 10 ; PP
@@ -2438,8 +2426,8 @@ BattleTowerMons5:
 	bigdw 164 ; Max HP
 	bigdw 95 ; Atk
 	bigdw 110 ; Def
-	bigdw 126 ; Spd
-	bigdw 137 ; SAtk
+	bigdw 95 ; Spd
+	bigdw 106 ; SAtk
 	bigdw 136 ; SDef
 	db "HURI-ZA-@@@"
 
@@ -4325,7 +4313,7 @@ BattleTowerMons9:
 	dw 0 ; OT ID
 	dt 729000 ; Exp
 	db 0, 252, 0, 252, 0, 0 ; EVs
-	db 0, 1, 0, 0 ; padding
+	db 0, 0, 0, 0 ; padding
 	dn 4, 7, 5, 7 ; DVs
 	db 10, 10, 15, 15 ; PP
 	db 0 ; Happiness

@@ -30,6 +30,10 @@ SetEnemyAbility::
 	cp BATTLETYPE_SHINY
 	jr z, .HiddenAbility
 
+	ld a, [wInBattleTowerBattle]
+	bit 0, a
+	jr nz, .Ability1
+
 	ld a, [wBattleMode]
 	dec a
 	jr z, .WildAbilities
