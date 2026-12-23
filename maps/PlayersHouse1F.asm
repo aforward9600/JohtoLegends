@@ -114,7 +114,6 @@ MomScript:
 	iftrue .GaveMysteryEgg
 	checkevent EVENT_GOT_A_POKEMON_FROM_MASTER
 	iftrue .GotAPokemon
-;	setflag ENGINE_EARTHBADGE
 	jumptext HurryUpElmIsWaitingText
 
 .BeatLeague:
@@ -606,7 +605,7 @@ GrandmaCongratsText:
 
 PlayersHouse1F_MapEvents:
 	db 3 ; warp events
-;	warp_event  6,  7, OLIVINE_GYM_1F, 1
+;	warp_event  6,  7, BATTLE_TOWER_1F, 1
 	warp_event  6,  7, BLACKTHORN_CITY, 9
 	warp_event  7,  7, BLACKTHORN_CITY, 9
 	warp_event  9,  0, PLAYERS_HOUSE_2F, 1

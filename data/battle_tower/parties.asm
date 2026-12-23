@@ -396,7 +396,7 @@ BattleTowerMons1:
 	db "NAtuSI-@@@@"
 
 	dw HERACROSS
-	db FLAME_ORB
+	db LIFE_ORB
 	dw AERIAL_ACE, ENDURE, HORN_ATTACK, BRICK_BREAK
 
 	dw 0 ; OT ID

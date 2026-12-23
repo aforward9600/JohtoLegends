@@ -175,6 +175,7 @@ DoEntranceAbilities:
 	db -1
 
 .Intimidate:
+	ld b,b
 	xor a
 	ld [wEffectFailed], a
 	ld [wAttackMissed], a
