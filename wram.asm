@@ -596,7 +596,8 @@ wLinkBattleRNCount:: ; c6e5
 	db
 
 wEnemyItemState:: db ; c6e6
-	ds 2
+wSubstituteBroke:: db ; nonzero if the current hit broke the target's Substitute
+	ds 1
 wCurEnemyMoveNum:: db ; c6e9
 
 wEnemyHPAtTimeOfPlayerSwitch:: dw ; c6ea
@@ -3247,6 +3248,14 @@ wScratchAttrMap:: ds BG_MAP_WIDTH * BG_MAP_HEIGHT
 
 NEXTU ; d000
 wDecompressScratch:: ds $100 tiles
+
+NEXTU ; d000
+; ability banner
+	ds BG_MAP_WIDTH * BG_MAP_HEIGHT ; wScratchTileMap is used to copy the tiles
+wAbilityBannerTiles::  ds 23 tiles ; must be aligned to $10
+wAbilityBannerBackup:: ds 22 * 2 ; tile ids, attributes
+wAbilityBannerCells::  ds 22 * 2 ; tile ids, attributes
+wAbilityBannerName::   ds MON_NAME_LENGTH + 1
 ENDU ; e000
 
 

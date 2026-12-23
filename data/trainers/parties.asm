@@ -990,10 +990,13 @@ ChuckGroup:
 
 ClairGroup:
 	next_list_item ; CLAIR (1)
-	db "Clair@", TRAINERTYPE_MOVES
+	db "Clair@", TRAINERTYPE_MOVES | TRAINERTYPE_ABILITY
 	db 5
-	dw HORSEA
-	dw BUBBLE, LEER, NO_MOVE, NO_MOVE
+;	dw HORSEA
+;	dw BUBBLE, LEER, NO_MOVE, NO_MOVE
+	dw DUDUNSPARS
+	dw SPLASH, NO_MOVE, NO_MOVE, NO_MOVE
+	db 2
 	db -1 ; end
 
 	next_list_item ; CLAIR (2)

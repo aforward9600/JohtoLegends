@@ -175,7 +175,6 @@ DoEntranceAbilities:
 	db -1
 
 .Intimidate:
-	ld b,b
 	xor a
 	ld [wEffectFailed], a
 	ld [wAttackMissed], a
@@ -472,7 +471,27 @@ CheckContactAbilities:
 	call CheckNeutralGas
 	ret z
 	call CheckSubstituteOpp
-	ret z
+	ret nz
+; The hit that breaks a Substitute doesn't touch the target either
+	ld a, [wSubstituteBroke]
+	and a
+	ret nz
+; The move's own effect chance (e.g. Bite's flinch) mustn't block abilities,
+; but it's still needed afterwards
+	ld a, [wEffectFailed]
+	push af
+	xor a
+	ld [wEffectFailed], a
+	call .CheckAbilities
+	pop bc
+	ld a, b
+	ld [wEffectFailed], a
+; A stat that couldn't change isn't a miss. Don't use xor a, carry is returned
+	ld a, 0
+	ld [wAttackMissed], a
+	ret
+
+.CheckAbilities:
 	call GetTargetAbility
 	cp CURSED_BODY
 	jp z, .cursedbody
@@ -527,7 +546,7 @@ CheckContactAbilities:
 	cp SHIELD_DUST
 	jr z, .ReconveneContact
 	call CheckSubstituteOpp
-	jr z, .ReconveneContact
+	jr nz, .ReconveneContact
 	call BattleRandom
 	cp 30 percent + 1
 	jr nc, .ReconveneContact
@@ -570,6 +589,8 @@ CheckContactAbilities:
 	cp GHOST
 	jp nz, .AfterCursedBody
 .ActivateRattle
+	call CheckIfHPIsZeroAbilitiesFoe
+	jp z, .AfterCursedBody
 	call RattledAbility
 	jp .AfterCursedBody
 
@@ -577,6 +598,8 @@ CheckContactAbilities:
 	call CheckMoveTypeAbilities
 	cp DARK
 	jp nz, .AfterCursedBody
+	call CheckIfHPIsZeroAbilitiesFoe
+	jp z, .AfterCursedBody
 	call JustifiedAbility
 	jp .AfterCursedBody
 
@@ -818,28 +841,24 @@ CheckContactAbilities:
 	call CheckFaintTargetAbilities
 	ret z
 .ContinueWeakArmor
+	call AnimateOppAbility
+; LowerStatPop lowers the stat of whoever's turn it is
+	call BattleCommand_SwitchTurnAbilities
 	ld b, DEFENSE
 	farcall LowerStatPop
 	ld a, [wFailedMessage]
 	and a
 	jr nz, .TrySpeedUp
-	call BattleCommand_SwitchTurnAbilities
 	ld de, ANIM_PLAYER_STAT_DOWN
 	farcall Call_PlayBattleAnim
 	call BattleCommand_SwitchTurnAbilities
-	call AnimateOppAbility
 	ld hl, WeakArmorDefenseText
 	call StdBattleTextbox
-.TrySpeedUp
 	call BattleCommand_SwitchTurnAbilities
+.TrySpeedUp
 	farcall BattleCommand_SpeedUp2
 	farcall BattleCommand_StatUpMessage
-	call BattleCommand_SwitchTurnAbilities
-	ld a, [wAttackMissed]
-	and a
-	ret nz
-	ld hl, WeakArmorSpeedText
-	jp StdBattleTextbox
+	jp BattleCommand_SwitchTurnAbilities
 
 .Pickpocket:
 	call CheckFaintTargetAbilities

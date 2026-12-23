@@ -51,6 +51,8 @@ Cardboardbox: Battle Tower Prize List fix.
 
 Puddles and mid-battle quotes: Rangi
 
+Ability activation banner, font and sound: Polished Crystal team
+
 Better Move Menu: rodmcosta
 
 Damien: Surf sprite color correction, AI Improvements, max walking sprite increase.

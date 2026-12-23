@@ -2528,6 +2528,9 @@ BattleCommand_FailureText:
 BattleCommand_ApplyDamage:
 ; applydamage
 
+	xor a
+	ld [wSubstituteBroke], a
+
 	ld a, BATTLE_VARS_SUBSTATUS1_OPP
 	call GetBattleVar
 	bit SUBSTATUS_ENDURE, a
@@ -2906,11 +2909,11 @@ BattleCommand_CheckFaint:
 	jp z, EndMoveEffect
 	call GetUserAbility
 	cp MOXIE
-	jp nz, EndMoveEffect
+	jr nz, EndMoveEffect
 	farcall AnimateUserAbility
 	call BattleCommand_AttackUp
 	call BattleCommand_StatUpMessage
-	jp EndMoveEffect
+	jr EndMoveEffect
 
 BattleCommand_BuildOpponentRage:
 ; buildopponentrage
@@ -4256,6 +4259,8 @@ DoSubstituteDamage:
 	ld a, BATTLE_VARS_SUBSTATUS4_OPP
 	call GetBattleVarAddr
 	res SUBSTATUS_SUBSTITUTE, [hl]
+; a still has the Substitute bit set, so it's nonzero
+	ld [wSubstituteBroke], a
 
 	ld hl, SubFadedText
 	call StdBattleTextbox
@@ -5086,7 +5091,7 @@ RaiseStat::
 	jr nz, .not_already_max
 	ld a, [hl]
 	sbc HIGH(MAX_STAT_VALUE)
-	jp z, .stats_already_max
+	jr z, .stats_already_max
 .not_already_max
 	ldh a, [hBattleTurn]
 	and a
@@ -5503,7 +5508,7 @@ BattleCommand_StatDownMessage:
 	jr z, StatDownMessageSkipContrary
 	call GetTargetAbility
 	cp CONTRARY
-	jp z, StatUpMessageSkipContrary2
+	jr z, StatUpMessageSkipContrary2
 StatDownMessageSkipContrary:
 	call BattleCommand_SwitchTurn
 	xor a
@@ -5598,7 +5603,7 @@ BattleCommand_StatUpFailText:
 	jr z, StatUpFailSkipContrary
 	call GetUserAbility
 	cp CONTRARY
-	jp z, StatDownFailSkipContrary2
+	jr z, StatDownFailSkipContrary2
 StatUpFailSkipContrary:
 	ld a, [wFailedMessage]
 	and a
@@ -5627,7 +5632,7 @@ BattleCommand_StatDownFailText:
 	jr z, StatDownFailSkipContrary
 	call GetTargetAbility
 	cp CONTRARY
-	jp z, StatUpFailSkipContrary2
+	jr z, StatUpFailSkipContrary2
 StatDownFailSkipContrary:
 	ld a, [wFailedMessage]
 	and a
@@ -7449,7 +7454,7 @@ BattleCommand_Screen:
 .failed
 	pop af
 	call AnimateFailedMove
-	jp PrintButItFailed
+	jr PrintButItFailed
 
 PrintDoesntAffect:
 ; 'it doesn't affect'
@@ -7865,7 +7870,7 @@ PlayDamageAnim:
 .player
 	ld [wNumHits], a
 
-	jp PlayUserBattleAnim
+	jr PlayUserBattleAnim
 
 LoadMoveAnim:
 	xor a

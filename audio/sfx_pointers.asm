@@ -199,3 +199,4 @@ SFX:
 	dba Sfx_Puddle
 	dba Sfx_StatDown
 	dba Sfx_StatUp
+	dba Sfx_AbilitySlideout

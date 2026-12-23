@@ -201,3 +201,4 @@
 	const SFX_PUDDLE
 	const SFX_STAT_DOWN
 	const SFX_STAT_UP
+	const SFX_ABILITY_SLIDEOUT
