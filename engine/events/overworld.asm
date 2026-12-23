@@ -438,19 +438,8 @@ AlreadySurfingText:
 	text_end
 
 GetSurfType:
-; Surfing on Pikachu uses an alternate sprite.
-; This is done by using a separate movement type.
-
-	ld a, [wCurPartyMon]
-	ld e, a
-	ld d, 0
-	ld hl, PIKACHU
-	call GetPokemonIDFromIndex
-	ld hl, wPartySpecies
-	add hl, de
-	cp [hl]
-	ld a, PLAYER_SURF_PIKA
-	ret z
+; Always surf on Lapras. Don't check wCurPartyMon for Pikachu here:
+; Lapras Call doesn't set it, so it may hold a stale party slot.
 	ld a, PLAYER_SURF
 	ret
 
