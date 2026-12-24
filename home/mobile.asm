@@ -1,68 +1,9 @@
+; The Mobile Adapter GB SDK (lib/mobile) was removed to free ROM space.
+; Without it there is no adapter to talk to: mobile requests, serial
+; receives and timer ticks do nothing.
+
 Function3e32::
-; Mobile
-	cp $2
-	ld [$c988], a
-	ld a, l
-	ld [$c986], a
-	ld a, h
-	ld [$c987], a
-	jr nz, .okay
-
-	ld [$c982], a
-	ld a, l
-	ld [$c981], a
-	ld hl, $c983
-	ld a, c
-	ld [hli], a
-	ld a, b
-	ld [hl], a
-
-.okay
-	ld hl, $c822
-	set 6, [hl]
-	ldh a, [hROMBank]
-	push af
-	ld a, BANK(Function110030)
-	ld [$c981], a
-	rst Bankswitch
-
-	jp Function110030
-
-Function3e60::
-; Return from Function110030
-	ld [$c986], a
-	ld a, l
-	ld [$c987], a
-	ld a, h
-	ld [$c988], a
-
-	pop bc
-	ld a, b
-	ld [$c981], a
-	rst Bankswitch
-
-	ld hl, $c822
-	res 6, [hl]
-	ld hl, $c987
-	ld a, [hli]
-	ld h, [hl]
-	ld l, a
-	ld a, [$c986]
-	ret
-
 MobileReceive::
-	ldh a, [hROMBank]
-	push af
-	ld a, BANK(_MobileReceive)
-	ld [$c981], a
-	rst Bankswitch
-
-	call _MobileReceive
-	pop bc
-	ld a, b
-	ld [$c981], a
-	rst Bankswitch
-
 	ret
 
 Timer::
@@ -87,28 +28,6 @@ Timer::
 	or a
 	jr z, .pop_ret
 
-	ld a, [$c822]
-	bit 1, a
-	jr nz, .skip_Timer
-
-	ldh a, [rSC]
-	and 1 << rSC_ON
-	jr nz, .skip_Timer
-
-	ldh a, [hROMBank]
-	push af
-	ld a, BANK(_Timer)
-	ld [$c981], a
-	rst Bankswitch
-
-	call _Timer
-
-	pop bc
-	ld a, b
-	ld [$c981], a
-	rst Bankswitch
-
-.skip_Timer
 	ldh a, [rTMA]
 	ldh [rTIMA], a
 
