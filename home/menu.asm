@@ -12,10 +12,6 @@ CopyMenuHeader::
 	ld [wMenuDataBank], a
 	ret
 
-StoreTo_wMenuCursorBuffer::
-	ld [wMenuCursorBuffer], a
-	ret
-
 MenuTextbox::
 	push hl
 	call LoadMenuTextbox

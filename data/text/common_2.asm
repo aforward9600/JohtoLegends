@@ -804,38 +804,6 @@ Text_WasSentToBillsPC::
 	line "sent to ADS."
 	prompt
 
-UnknownText_0x1c1006::
-	text "You gotta have"
-	line "#mon to call!"
-	prompt
-
-UnknownText_0x1c1024::
-	text "What?"
-	done
-
-UnknownText_0x1c102b::
-	text "There is a #mon"
-	line "holding Mail."
-
-	para "Please remove the"
-	line "Mail."
-	prompt
-
-UnknownText_0x1c1062::
-	text "You don't have a"
-	line "single #mon!"
-	prompt
-
-UnknownText_0x1c1080::
-	text "You can't deposit"
-	line "your last #mon!"
-	prompt
-
-UnknownText_0x1c10a2::
-	text "You can't take any"
-	line "more #mon."
-	prompt
-
 UnknownText_0x1c1203::
 	text "Let me measure"
 	line "that Magikarp."

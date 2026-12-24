@@ -97,18 +97,6 @@ UnknownText_0x1c460d::
 	line "corrupted!"
 	prompt
 
-UnknownText_0x1c462a::
-	text "When you change a"
-	line "#mon Box, data"
-	cont "will be saved. OK?"
-	done
-
-UnknownText_0x1c465f::
-	text "Each time you move"
-	line "a #mon, data"
-	cont "will be saved. OK?"
-	done
-
 UnknownText_0x1c46b7::
 	text "No windows avail-"
 	line "able for popping."
@@ -1078,9 +1066,37 @@ UnknownText_0x1c5e1d::
 	prompt
 
 UnknownText_0x1c5e3a::
-	text "The #mon Box"
-	line "is full. That"
-	cont "can't be used now."
+	text "The PC is full."
+	line "That can't be used"
+	cont "now."
+	prompt
+
+Text_PCNeedsSave::
+if DEF(_FRENCH)
+	text "Le PC est saturé."
+	line "Sauvegardez avant"
+	cont "de capturer."
+else
+	text "The PC can't store"
+	line "more #mon until"
+	cont "the game is saved."
+endc
+	prompt
+
+Text_BoxFullSwitched::
+	text_ram wStringBuffer2
+if DEF(_FRENCH)
+	text " est pleine."
+	line "Envoyé dans @"
+	text_ram wStringBuffer1
+	text "."
+else
+	text " is full,"
+	line "so it went to"
+	cont "@"
+	text_ram wStringBuffer1
+	text "."
+endc
 	prompt
 
 UnknownText_0x1c5e68::

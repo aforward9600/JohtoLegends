@@ -38,11 +38,23 @@ BillPhoneGenericText:
 	line "<……>"
 	done
 
+BillPhonePlentyOfRoomText:
+	text "Thanks for"
+	line "waiting!"
+
+	para "<PLAY_G>, the PC"
+	line "has room for over"
+	cont "250 more #mon."
+
+	para "Get out there and"
+	line "fill it up!"
+	done
+
 BillPhoneNotFullText:
 	text "Thanks for"
 	line "waiting!"
 
-	para "<PLAY_G>, your Box"
+	para "<PLAY_G>, the PC"
 	line "has room for @"
 	text_ram wStringBuffer3
 	text_start
@@ -56,25 +68,25 @@ BillPhoneNearlyFullText:
 	text "Thanks for"
 	line "waiting!"
 
-	para "<PLAY_G>, your Box"
+	para "<PLAY_G>, the PC"
 	line "has room for only"
 	cont "@"
 	text_ram wStringBuffer3
 	text " more #mon."
 
 	para "Maybe you should"
-	line "switch your Box."
+	line "let some go."
 	done
 
 BillPhoneFullText:
 	text "Thanks for"
 	line "waiting!"
 
-	para "<PLAY_G>, your Box"
+	para "<PLAY_G>, the PC"
 	line "is full!"
 
-	para "You'll have to"
-	line "switch Boxes if"
+	para "You'll have to let"
+	line "some #mon go if"
 
 	para "you want to catch"
 	line "more #mon."
@@ -93,10 +105,10 @@ BillPhoneNewlyFullText:
 
 	para "That last #mon"
 	line "you sent filled"
-	cont "your Box up."
+	cont "the PC up."
 
-	para "You'll have to"
-	line "switch Boxes if"
+	para "You'll have to let"
+	line "some #mon go if"
 
 	para "you want to catch"
 	line "more #mon."

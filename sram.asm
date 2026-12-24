@@ -111,13 +111,6 @@ sChecksum:: dw
 sCheckValue2:: db ; loaded with SAVE_CHECK_VALUE_2, used to check save corruption
 
 
-SECTION "Active Box", SRAM
-
-; ad10
-sBox:: box sBox
-; b160
-
-
 SECTION "Link Battle Data", SRAM
 
 sLinkBattleResults:: ds $c
@@ -194,63 +187,37 @@ sBTMonPrevPrevTrainer2:: dw
 sBTMonPrevPrevTrainer3:: dw
 
 
-SECTION "Boxes 1-7",  SRAM, BANK [2]
+SECTION "Box Metadata", SRAM
 
-sBox1::  box sBox1
-sBox2::  box sBox2
-sBox3::  box sBox3
-sBox4::  box sBox4
-sBox5::  box sBox5
-sBox6::  box sBox6
-sBox7::  box sBox7
-
-sBox1PokemonIndexes::  ds 2 * MONS_PER_BOX
-sBox2PokemonIndexes::  ds 2 * MONS_PER_BOX
-sBox3PokemonIndexes::  ds 2 * MONS_PER_BOX
-sBox4PokemonIndexes::  ds 2 * MONS_PER_BOX
-sBox5PokemonIndexes::  ds 2 * MONS_PER_BOX
-sBox6PokemonIndexes::  ds 2 * MONS_PER_BOX
-sBox7PokemonIndexes::  ds 2 * MONS_PER_BOX
+sNewBox1:: newbox sNewBox1
+sNewBox2:: ds NEWBOX_LENGTH * (NUM_BOXES + -1)
+sBackupNewBox1:: ds NEWBOX_LENGTH * NUM_BOXES ; must follow the regular boxes
+sStorageSavePhase:: db
 
 
-SECTION "Boxes 8-14", SRAM
+SECTION "PokeDB 1A", SRAM
 
-sBox8::  box sBox8
-sBox9::  box sBox9
-sBox10:: box sBox10
-sBox11:: box sBox11
-sBox12:: box sBox12
-sBox13:: box sBox13
-sBox14:: box sBox14
-
-sBox8PokemonIndexes::  ds 2 * MONS_PER_BOX
-sBox9PokemonIndexes::  ds 2 * MONS_PER_BOX
-sBox10PokemonIndexes:: ds 2 * MONS_PER_BOX
-sBox11PokemonIndexes:: ds 2 * MONS_PER_BOX
-sBox12PokemonIndexes:: ds 2 * MONS_PER_BOX
-sBox13PokemonIndexes:: ds 2 * MONS_PER_BOX
-sBox14PokemonIndexes:: ds 2 * MONS_PER_BOX
-
-SECTION "Boxes 15-18", SRAM
-
-sBox15:: box sBox15
-sBox16:: box sBox16
-sBox17:: box sBox17
-sBox18:: box sBox18
-
-sBox15PokemonIndexes:: ds 2 * MONS_PER_BOX
-sBox16PokemonIndexes:: ds 2 * MONS_PER_BOX
-sBox17PokemonIndexes:: ds 2 * MONS_PER_BOX
-sBox18PokemonIndexes:: ds 2 * MONS_PER_BOX
+sPokeDB1A:: ds SAVEMON_STRUCT_LENGTH * MONDB_ENTRIES_1A
 
 
-SECTION "Boxes 19-20", SRAM
+SECTION "PokeDB 1B", SRAM
 
-sBox19:: box sBox19
-sBox20:: box sBox20
+sPokeDB1B:: ds SAVEMON_STRUCT_LENGTH * MONDB_ENTRIES_1B
 
-sBox19PokemonIndexes:: ds 2 * MONS_PER_BOX
-sBox20PokemonIndexes:: ds 2 * MONS_PER_BOX
+
+SECTION "PokeDB 1C", SRAM
+
+sPokeDB1C:: ds SAVEMON_STRUCT_LENGTH * MONDB_ENTRIES_1C
+
+
+SECTION "PokeDB 2A", SRAM
+
+sPokeDB2A:: ds SAVEMON_STRUCT_LENGTH * MONDB_ENTRIES_2A
+
+
+SECTION "PokeDB 2B", SRAM
+
+sPokeDB2B:: ds SAVEMON_STRUCT_LENGTH * MONDB_ENTRIES_2B
 
 
 ;SECTION "SRAM Mobile 1", SRAM

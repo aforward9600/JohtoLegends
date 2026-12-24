@@ -263,7 +263,6 @@ INCLUDE "engine/pokemon/mon_stats.asm"
 INCLUDE "engine/pokemon/experience.asm"
 INCLUDE "engine/pokemon/switchpartymons.asm"
 INCLUDE "engine/gfx/load_pics.asm"
-INCLUDE "engine/pokemon/move_mon_wo_mail.asm"
 INCLUDE "data/pokemon/base_stats.asm"
 
 SECTION "Names", ROMX
@@ -446,7 +445,29 @@ INCLUDE "engine/events/print_unown_2.asm"
 INCLUDE "engine/games/card_flip.asm"
 INCLUDE "engine/games/unown_puzzle.asm"
 INCLUDE "engine/games/dummy_game.asm"
-INCLUDE "engine/pokemon/bills_pc.asm"
+
+
+SECTION "PC Storage", ROMX
+
+INCLUDE "engine/pc/storage.asm"
+INCLUDE "engine/pc/bills_pc_ui.asm"
+
+
+SECTION "PC Graphics", ROMX
+
+BillsPC_FrameGFX:
+INCBIN "gfx/pc/storage.2bpp"
+
+BillsPC_CursorGFX:
+INCBIN "gfx/pc/cursor.2bpp"
+
+BillsPC_ObjGFX:
+INCBIN "gfx/pc/obj.2bpp"
+
+
+SECTION "PC Savemon", ROMX
+
+INCLUDE "engine/pc/savemon.asm"
 
 
 SECTION "bank39", ROMX

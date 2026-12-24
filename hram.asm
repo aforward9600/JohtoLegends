@@ -162,3 +162,7 @@ hSystemBooted:: db ; ffea
 hClockResetTrigger:: db ; ffeb
 
 hDelayFrameLY:: db
+
+; Contains a jump to the current LCD interrupt handler. This is LCD, except while
+; the storage system screen is open (see engine/pc/bills_pc_ui.asm).
+hLCDInterruptFunction:: ds 3 ; ffed

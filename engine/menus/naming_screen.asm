@@ -89,9 +89,7 @@ NamingScreen:
 	and a
 	jr z, .party_mon
 
-	ld hl, sBoxMon1CaughtTime
-	ld a, BANK(sBox)
-	call OpenSRAM
+	ld hl, wBufferMonCaughtTime
 	jr .start
 
 .party_mon
@@ -104,9 +102,6 @@ NamingScreen:
 	inc de
 	ld a, [hl]
 	ld [de], a
-	ld a, [wMonType]
-	cp BOXMON
-	call z, CloseSRAM
 	ld hl, LoadMenuMonIcon
 	ld a, BANK(LoadMenuMonIcon)
 	ld e, MONICON_NAMINGSCREEN
@@ -201,7 +196,11 @@ NamingScreen:
 	jp .StoreBoxIconParams
 
 .BoxNameString:
+if DEF(_FRENCH)
+	db "Nom Boîte?@"
+else
 	db "Box Name?@"
+endc
 
 .Tomodachi:
 	hlcoord 3, 2

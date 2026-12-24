@@ -315,6 +315,7 @@ WRAMX 2
 	"Pic Animations"
 	align 8
 	"16-bit WRAM tables"
+	"Used Storage"
 WRAMX 3
 	"Battle Tower RAM"
 WRAMX 4
@@ -336,21 +337,22 @@ VRAM $01
 SRAM $00
 	"Scratch"
 	"SRAM Bank 0"
-	"Boxes 15-18"
+	"PokeDB 1C"
+	"PokeDB 2B"
 	align 8
 	"Saved 16-bit conversion tables"
 SRAM $01
 	"Save"
-	"Active Box"
 	"Link Battle Data"
 	"SRAM Hall of Fame"
 	"SRAM Crystal Data"
 	"SRAM Battle Tower"
-	"Boxes 19-20"
+	"Box Metadata"
+	"PokeDB 1B"
 SRAM $02
-	"Boxes 1-7"
+	"PokeDB 1A"
 SRAM $03
-	"Boxes 8-14"
+	"PokeDB 2A"
 ;SRAM $04
 ;	"SRAM Mobile 1"
 SRAM $05

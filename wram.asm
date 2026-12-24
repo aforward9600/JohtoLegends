@@ -363,11 +363,8 @@ SECTION "Miscellaneous", WRAM0
 
 ; This union spans 480 bytes from c608 to c7e8.
 UNION ; c608
-; box save buffer
-; SaveBoxAddress uses this buffer in three steps because it
-; needs more space than the buffer can hold.
-wBoxPartialData:: ds 480
-wBoxPartialDataEnd::
+; former box save buffer, this keeps the size of the union
+	ds 480
 
 NEXTU ; c608
 ; battle tower temp struct
@@ -1016,24 +1013,74 @@ wPokedexInfoStatus:: db
 wGameboyPrinterRAMEnd::
 
 NEXTU ; c800
-; bill's pc data
-wBillsPCData::
-wBillsPCPokemonList::
-; (species, box number, list index) x30
-	ds 4 * 30
-	ds 690
-wBillsPC_ScrollPosition:: db
-wBillsPC_CursorPosition:: db
-wBillsPC_NumMonsInBox:: db
-wBillsPC_NumMonsOnScreen:: db
-wBillsPC_LoadedBox:: db ; 0 if party, 1 - 14 if box, 15 if active box
-wBillsPC_BackupScrollPosition:: db
-wBillsPC_BackupCursorPosition:: db
-wBillsPC_BackupLoadedBox:: db
-wBillsPC_MonHasMail:: db
-	ds 5
-wBillsPCDataEnd::
+; storage system screen
+; These need to be aligned to $10 for DMA.
+wBillsPC_TileBuffer:: ds 4 tiles
+wBillsPC_ItemVWF:: ds BILLS_PC_ITEM_NAME_TILES tiles
+	ds 1 tiles ; the last character can overflow into this
 
+wBillsPC_LCDCode:: ds BILLS_PC_LCD_CODE_LENGTH
+
+; palettes to write during the next change
+wBillsPC_CurPals::
+wBillsPC_CurPartyPals:: ds 2 * 2 * PAL_COLOR_SIZE
+wBillsPC_CurMonPals:: ds 4 * 2 * PAL_COLOR_SIZE
+
+; Middle colors of BG palettes 2-7 for each row of the box.
+wBillsPC_PalList::
+wBillsPC_PokepicPal:: ds 2 * PAL_COLOR_SIZE
+	ds 2 * PAL_COLOR_SIZE
+wBillsPC_MonPals1:: ds 4 * 2 * PAL_COLOR_SIZE
+	ds 2 * 2 * PAL_COLOR_SIZE
+wBillsPC_MonPals2:: ds 4 * 2 * PAL_COLOR_SIZE
+wBillsPC_PartyPals3:: ds 2 * 2 * PAL_COLOR_SIZE
+	ds 4 * 2 * PAL_COLOR_SIZE
+	ds 2 * (2 + 4) * 2 * PAL_COLOR_SIZE
+wBillsPC_PalListEnd::
+
+; Middle colors of the pic that is about to be displayed.
+wBillsPC_NextPokepicPal:: ds 2 * PAL_COLOR_SIZE
+
+; Middle colors of the held mon and the one moving by itself.
+wBillsPC_HeldPal:: ds 2 * PAL_COLOR_SIZE
+wBillsPC_QuickPal:: ds 2 * PAL_COLOR_SIZE
+
+; Icon indexes with bit 15 set, or 0 if there's no icon.
+wBillsPC_HeldIcon:: dw
+wBillsPC_QuickIcon:: dw
+wBillsPC_PartyList:: ds PARTY_LENGTH * 2
+wBillsPC_BoxList:: ds MONS_PER_BOX * 2
+
+wBillsPC_CursorPos:: db ; $yx
+wBillsPC_CursorMode:: db
+wBillsPC_CursorAnimFlag:: db
+wBillsPC_CursorItem:: db ; the item being held
+wBillsPC_HoverItem:: db ; the item of the displayed mon
+; Where the held mon or item is from. Slot 0 means that nothing is held. Bit 7 of
+; the box is set for items. Box $80, slot $ff is the bag.
+wBillsPC_CursorHeldBox:: db
+wBillsPC_CursorHeldSlot:: db
+
+; Sprite tiles, or 0 to hide them.
+wBillsPC_CursorItemIcon:: db
+wBillsPC_HoverItemIcon:: db
+wBillsPC_QuickItemIcon:: db ; set if an item is moving instead of a mon
+
+wBillsPC_QuickFrames:: db ; 0 if nothing is moving
+wBillsPC_QuickFrom::
+wBillsPC_QuickFromBox:: db
+wBillsPC_QuickFromSlot:: db
+wBillsPC_QuickFromX:: db
+wBillsPC_QuickFromY:: db
+wBillsPC_QuickTo::
+wBillsPC_QuickToBox:: db
+wBillsPC_QuickToSlot:: db
+wBillsPC_QuickToX:: db
+wBillsPC_QuickToY:: db
+
+wBillsPC_TileOffset:: db
+wBillsPC_TileBank:: db
+wBillsPC_End::
 
 NEXTU ; c800
 ; Hall of Fame data
@@ -1685,8 +1732,12 @@ NEXTU ; d002
 ; mon buffer
 wBufferMonNick:: ds MON_NAME_LENGTH ; d002
 wBufferMonOT:: ds NAME_LENGTH ; d00d
+wEncodedBufferMon:: ; savemon struct (see constants/pc_constants.asm)
 wBufferMon:: party_struct wBufferMon ; d018
-	ds 8
+wBufferMonAltSpecies:: db ; the species in the party list, which is EGG for eggs
+wBufferMonBox:: db ; 0 for party, 1-20 for boxes, $80 for the opponent's party
+wBufferMonSlot:: db ; starts from 1, 0 if empty
+	ds 5
 wMonOrItemNameBuffer::
 
 NEXTU ; d002
@@ -1748,14 +1799,6 @@ NEXTU ; d002
 wMovementBufferCount:: db
 wMovementBufferObject:: db
 wMovementBuffer:: ds 55
-
-NEXTU ; d002
-; box printing
-wWhichBoxMonToPrint:: db
-wFinishedPrintingBox:: db
-wAddrOfBoxToPrint:: dw
-wBankOfBoxToPrint:: db
-wWhichBoxToPrint:: db
 
 NEXTU ; d002
 ; trainer HUD data
@@ -2307,7 +2350,6 @@ wTempSpecies::
 wTempIconSpecies::
 wTempTMHM::
 wTempPP::
-wNextBoxOrPartyIndex::
 wChosenCableClubRoom::
 wBreedingCompatibility::
 wApplyStatLevelMultipliersToEnemy::
@@ -2763,8 +2805,7 @@ wCurBox:: db ; db72
 
 	ds 2
 
-; 8 chars + $50
-wBoxNames:: ds BOX_NAME_LENGTH * NUM_BOXES ; db75
+	ds 9 * 20 ; unused, former location of wBoxNames (now in sNewBox*)
 
 wCelebiEvent:: ; dbf3
 ; bit 2: forest is restless
@@ -3039,6 +3080,15 @@ SECTION "16-bit WRAM tables", WRAMX
 ; align this section to $100
 	wram_conversion_table wPokemonIndexTable, MON_TABLE
 	wram_conversion_table wMoveIndexTable, MOVE_TABLE
+
+
+SECTION "Used Storage", WRAMX
+
+; which entries can't be used for new Pokémon
+wPokeDBUsedEntries::
+wPokeDB1UsedEntries:: flag_array MONDB_ENTRIES
+wPokeDB2UsedEntries:: flag_array MONDB_ENTRIES
+wPokeDBUsedEntriesEnd::
 
 
 SECTION "Battle Tower RAM", WRAMX

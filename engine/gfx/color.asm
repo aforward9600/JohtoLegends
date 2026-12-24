@@ -653,6 +653,15 @@ rept 4
 endr
 	ret
 
+BillsPC_GetPokepicPal:
+; Copies the middle colors of wBufferMon's pic.
+	ld bc, wBufferMonCaughtTime
+	ld a, [wCurPartySpecies]
+	call GetMonNormalOrShinyPalettePointer
+	ld de, wBillsPC_NextPokepicPal
+	ld bc, 2 * PAL_COLOR_SIZE
+	jp CopyBytes
+
 PushSGBPals:
 	ld a, [wcfbe]
 	push af

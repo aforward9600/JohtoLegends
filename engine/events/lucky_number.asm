@@ -1,7 +1,6 @@
 CheckForLuckyNumberWinners:
 	xor a
 	ld [wScriptVar], a
-	ld [wTempByteValue], a
 	ld a, [wPartyCount]
 	and a
 	ret z
@@ -19,131 +18,88 @@ CheckForLuckyNumberWinners:
 	pop bc
 	dec d
 	jr nz, .PartyLoop
-	ld a, BANK(sBox)
-	call GetSRAMBank
-	ld a, [sBoxCount]
-	and a
-	jr z, .SkipOpenBox
-	ld d, a
-	ld hl, sBoxMon1ID
-	ld bc, sBoxSpecies
-.OpenBoxLoop:
-	ld a, [bc]
-	inc bc
-	cp EGG
-	jr z, .SkipOpenBoxMon
-	call .CompareLuckyNumberToMonID
-	jr nc, .SkipOpenBoxMon
-	ld a, TRUE
-	ld [wTempByteValue], a
 
-.SkipOpenBoxMon:
+	; de is the box and slot of the best match, or 0 if it's in the party.
+	; Going through the boxes can change species IDs, so load it again at the end.
+	ld de, 0
+	ld b, 1
+.BoxLoop:
+	ld c, 1
+.BoxMonLoop:
+	; There can't be a match unless the last two digits are the same. Checking
+	; this first avoids a long wait.
+	farcall PeekStorageBoxMon
+	jr z, .SkipBoxMon
 	push bc
-	ld bc, BOXMON_STRUCT_LENGTH
-	add hl, bc
+	ld hl, wLuckyIDNumber
+	call .GetLastTwoDigits
+	ld b, a
+	ld hl, wEncodedBufferMon + SAVEMON_ID
+	call .GetLastTwoDigits
+	cp b
 	pop bc
-	dec d
-	jr nz, .OpenBoxLoop
+	jr nz, .SkipBoxMon
 
-.SkipOpenBox:
-	call CloseSRAM
-	ld c, $0
-.BoxesLoop:
-	ld a, [wCurBox]
-	cp c
-	jr z, .SkipBox
-	ld hl, .BoxBankAddresses
-	ld b, 0
-	add hl, bc
-	add hl, bc
-	add hl, bc
-	ld a, [hli]
-	call GetSRAMBank
-	ld a, [hli]
-	ld h, [hl]
-	ld l, a ; hl now contains the address of the loaded box in SRAM
-	ld a, [hl]
-	and a
-	jr z, .SkipBox ; no mons in this box
-	ld [wTempLoopCounter], a
-	ld de, sBoxMon1ID - sBox
-	add hl, de
-	ld d, 0
-	ld e, c
-	push bc
-	ld b, h
-	ld c, l
-	inc bc
-.BoxNLoop:
-	ld a, [bc]
-	inc bc
+	farcall GetStorageBoxMon
+	jr c, .SkipBoxMon ; Bad Egg
+	ld a, [wBufferMonAltSpecies]
 	cp EGG
 	jr z, .SkipBoxMon
-
-	call .CompareLuckyNumberToMonID ; sets wScriptVar and wCurPartySpecies appropriately
+	ld hl, wBufferMonID
+	call .CompareLuckyNumberToMonID ; sets wScriptVar appropriately
 	jr nc, .SkipBoxMon
-	ld a, e
-	add a, 2
-	ld [wTempByteValue], a
-	ld a, d
-	ld [wCurPartySpecies], a
+	ld d, b
+	ld e, c
 
 .SkipBoxMon:
-	push bc
-	ld bc, BOXMON_STRUCT_LENGTH
-	add hl, bc
-	pop bc
-	inc d
-	ld a, [wTempLoopCounter]
-	cp d
-	jr nz, .BoxNLoop
-	pop bc
-
-.SkipBox:
-	inc c
 	ld a, c
+	inc c
+	cp MONS_PER_BOX
+	jr nz, .BoxMonLoop
+	ld a, b
+	inc b
 	cp NUM_BOXES
-	jr c, .BoxesLoop
+	jr nz, .BoxLoop
 
-	call CloseSRAM
 	ld a, [wScriptVar]
 	and a
 	ret z ; found nothing
+	push de
 	farcall StubbedTrainerRankings_LuckyNumberShow
-	ld a, [wTempByteValue]
+	pop bc
 	ld hl, .FoundPartymonText
+	ld a, b
 	and a
 	jr z, .print
-	dec a
-	jr z, .print_box
-	ld e, a
-	ld d, 0
-	ld hl, .BoxSpeciesBankAddresses - 3 ;box number is one-based here
-	add hl, de
-	add hl, de
-	add hl, de
-	ld a, [hli]
-	call GetSRAMBank
-	ld a, [hli]
-	ld h, [hl]
-	ld l, a
-	ld a, [wCurPartySpecies]
-	ld e, a
-	add hl, de
-	add hl, de
-	ld a, [hli]
-	ld h, [hl]
-	ld l, a
-	call CloseSRAM
-	call GetPokemonIDFromIndex
+	farcall GetStorageBoxMon
+	ld a, [wBufferMonSpecies]
 	ld [wCurPartySpecies], a
-.print_box
 	ld hl, .FoundBoxmonText
 .print
 	ld a, [wCurPartySpecies]
 	ld [wNamedObjectIndexBuffer], a
+	push hl
 	call GetPokemonName
+	pop hl
 	jp PrintText
+
+.GetLastTwoDigits:
+; Returns the big-endian number at hl modulo 100 in a. Preserves b and de.
+	ld a, [hli]
+	ld l, [hl]
+	ld h, a
+	xor a
+	ld c, 16
+.digits_loop
+	add hl, hl
+	rla
+	cp 100
+	jr c, .digits_next
+	sub 100
+.digits_next
+	dec c
+	jr nz, .digits_loop
+	ret
 
 .CompareLuckyNumberToMonID:
 	push bc
@@ -216,50 +172,6 @@ CheckForLuckyNumberWinners:
 	pop bc
 	and a
 	ret
-
-.BoxBankAddresses:
-	dba sBox1
-	dba sBox2
-	dba sBox3
-	dba sBox4
-	dba sBox5
-	dba sBox6
-	dba sBox7
-	dba sBox8
-	dba sBox9
-	dba sBox10
-	dba sBox11
-	dba sBox12
-	dba sBox13
-	dba sBox14
-	dba sBox15
-	dba sBox16
-	dba sBox17
-	dba sBox18
-	dba sBox19
-	dba sBox20
-
-.BoxSpeciesBankAddresses:
-	dba sBox1PokemonIndexes
-	dba sBox2PokemonIndexes
-	dba sBox3PokemonIndexes
-	dba sBox4PokemonIndexes
-	dba sBox5PokemonIndexes
-	dba sBox6PokemonIndexes
-	dba sBox7PokemonIndexes
-	dba sBox8PokemonIndexes
-	dba sBox9PokemonIndexes
-	dba sBox10PokemonIndexes
-	dba sBox11PokemonIndexes
-	dba sBox12PokemonIndexes
-	dba sBox13PokemonIndexes
-	dba sBox14PokemonIndexes
-	dba sBox15PokemonIndexes
-	dba sBox16PokemonIndexes
-	dba sBox17PokemonIndexes
-	dba sBox18PokemonIndexes
-	dba sBox19PokemonIndexes
-	dba sBox20PokemonIndexes
 
 .FoundPartymonText:
 	; Congratulations! We have a match with the ID number of @  in your party.

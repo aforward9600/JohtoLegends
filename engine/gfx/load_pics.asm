@@ -139,6 +139,7 @@ GetUnownLetter:
 	ret
 
 GetMonFrontpic:
+Intro_GetMonFrontpic:
 	ld a, [wCurPartySpecies]
 	ld [wCurSpecies], a
 	call IsAPokemon
@@ -150,14 +151,15 @@ GetMonFrontpic:
 	ldh [rSVBK], a
 	jp CloseSRAM
 
-Intro_GetMonFrontpic:
+PrepareFrontpic:
+; Decompress the frontpic to sPaddedEnemyFrontPic without loading it.
 	ld a, [wCurPartySpecies]
 	ld [wCurSpecies], a
 	call IsAPokemon
 	ret c
 	ldh a, [rSVBK]
 	push af
-	call _GetFrontpic
+	call _PrepareFrontpic
 	pop af
 	ldh [rSVBK], a
 	jp CloseSRAM
@@ -182,9 +184,21 @@ GetAnimatedFrontpic:
 	jp CloseSRAM
 
 _GetFrontpic:
+	push de
+	call _PrepareFrontpic
+	pop hl
+	push hl
+	ld de, sPaddedEnemyFrontPic
+	ld c, 7 * 7
+	ldh a, [hROMBank]
+	ld b, a
+	call Get2bpp
+	pop hl
+	ret
+
+_PrepareFrontpic:
 	ld a, BANK(sEnemyFrontPicTileCount)
 	call GetSRAMBank
-	push de
 	call GetBaseData
 	ld a, [wBasePicSize]
 	and $f
@@ -207,16 +221,7 @@ _GetFrontpic:
 	pop bc
 	ld hl, sPaddedEnemyFrontPic
 	ld de, wDecompressScratch
-	call PadFrontpic
-	pop hl
-	push hl
-	ld de, sPaddedEnemyFrontPic
-	ld c, 7 * 7
-	ldh a, [hROMBank]
-	ld b, a
-	call Get2bpp
-	pop hl
-	ret
+	jp PadFrontpic
 
 GetPicIndirectPointer:
 ;	push bc

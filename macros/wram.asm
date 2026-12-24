@@ -108,16 +108,11 @@ battle_struct: MACRO
 \1StructEnd::
 ENDM
 
-box: MACRO
-\1Count::           db
-\1Species::         ds MONS_PER_BOX + 1
-\1Mons::
-\1Mon1::            box_struct \1Mon1
-\1Mon2::            ds BOXMON_STRUCT_LENGTH * (MONS_PER_BOX + -1)
-\1MonOT::           ds NAME_LENGTH * MONS_PER_BOX
-\1MonNicknames::    ds MON_NAME_LENGTH * MONS_PER_BOX
-\1MonNicknamesEnd::
-\1End::             ds 2 ; padding
+newbox: MACRO
+\1Entries:: ds MONS_PER_BOX
+\1Banks::   flag_array MONS_PER_BOX
+\1Name::    ds BOX_NAME_LENGTH ; not terminated if every character is used
+\1Theme::   db
 ENDM
 
 map_connection_struct: MACRO

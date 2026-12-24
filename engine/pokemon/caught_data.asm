@@ -86,24 +86,26 @@ CheckPartyFullAfterContest:
 	ret
 
 .TryAddToBox:
-	ld a, BANK(sBoxCount)
-	call GetSRAMBank
-	ld hl, sBoxCount
-	ld a, [hl]
-	cp MONS_PER_BOX
-	call CloseSRAM
-	jr nc, .BoxFull
+	farcall NewStorageBoxPointer
+	jp c, .BoxFull
+	push bc
 	xor a
 	ld [wCurPartyMon], a
 	ld hl, wContestMon
 	ld de, wBufferMon
-	ld bc, BOXMON_STRUCT_LENGTH
+	ld bc, PARTYMON_STRUCT_LENGTH
 	call CopyBytes
 	ld hl, wPlayerName
 	ld de, wBufferMonOT
 	ld bc, NAME_LENGTH
 	call CopyBytes
-	callfar InsertPokemonIntoBox
+	ld a, [wCurPartySpecies]
+	ld [wBufferMonAltSpecies], a
+	pop bc
+	ld a, b
+	ld [wBufferMonBox], a
+	ld a, c
+	ld [wBufferMonSlot], a
 	ld a, [wCurPartySpecies]
 	ld [wNamedObjectIndexBuffer], a
 	call GetPokemonName
@@ -117,35 +119,29 @@ CheckPartyFullAfterContest:
 	ld hl, wMonOrItemNameBuffer
 
 .Box_SkipNickname:
-	ld a, BANK(sBoxMonNicknames)
-	call GetSRAMBank
-	ld de, sBoxMonNicknames
+	ld de, wBufferMonNick
 	ld bc, MON_NAME_LENGTH
 	call CopyBytes
-	call CloseSRAM
-
-.BoxFull:
-	ld a, BANK(sBoxMon1Level)
-	call GetSRAMBank
-	ld a, [sBoxMon1Level]
+	ld a, [wBufferMonLevel]
 	ld [wCurPartyLevel], a
-	call CloseSRAM
 	call SetBoxMonCaughtData
-	ld a, BANK(sBoxMon1CaughtLocation)
-	call GetSRAMBank
-	ld hl, sBoxMon1CaughtLocation
+	ld hl, wBufferMonCaughtLocation
 	ld a, [hl]
 	and CAUGHT_GENDER_MASK
 	ld b, NATIONAL_PARK
 	or b
 	ld [hl], a
-	call CloseSRAM
+	farcall UpdateStorageBoxMonFromTemp
+	farcall SwitchFullBox
 	xor a
 	ld [wContestMon], a
 	ld a, BUGCONTEST_BOXED_MON
 	ld [wScriptVar], a
 	ret
 
+.BoxFull:
+	xor a
+	ld [wContestMon], a
 .DidntCatchAnything:
 	ld a, BUGCONTEST_NO_CATCH
 	ld [wScriptVar], a
@@ -209,23 +205,20 @@ SetBoxmonOrEggmonCaughtData2:
 	ret
 
 SetBoxMonCaughtData:
-	ld a, BANK(sBoxMon1CaughtTime)
-	call GetSRAMBank
-	ld hl, sBoxMon1CaughtTime
+; Sets the caught data of the mon in wBufferMon, and writes it to its box.
+	ld b, 0
+	ld hl, wBufferMonCaughtTime
 	call SetBoxmonOrEggmonCaughtData
-	ld hl, sBoxMon1CaughtAbility
 	ld a, [wEnemyAbility]
-	ld [hl], a
-	jp CloseSRAM
+	ld [wBufferMonCaughtAbility], a
+	jr UpdateBoxMonCaughtData
 
 SetGiftBoxMonCaughtData:
-	push bc
-	ld a, BANK(sBoxMon1CaughtTime)
-	call GetSRAMBank
-	ld hl, sBoxMon1CaughtTime
-	pop bc
-	call SetGiftMonCaughtData
-	jp CloseSRAM
+	ld hl, wBufferMonCaughtTime
+	call SetGiftMonBoxCaughtData
+UpdateBoxMonCaughtData:
+	farcall UpdateStorageBoxMonFromTemp
+	ret
 
 SetGiftPartyMonCaughtData:
 	ld a, [wPartyCount]

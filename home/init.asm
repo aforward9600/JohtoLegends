@@ -92,6 +92,13 @@ Init::
 	ld a, -1
 	ldh [hSRAMBank], a
 
+	ld hl, hLCDInterruptFunction
+	ld a, $c3 ; jp
+	ld [hli], a
+	ld a, LOW(LCD)
+	ld [hli], a
+	ld [hl], HIGH(LCD)
+
 	call ClearWRAM
 	ld a, 1
 	ldh [rSVBK], a

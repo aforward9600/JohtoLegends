@@ -68,6 +68,7 @@ CheckOwnMonAnywhere:
 	call CheckOwnMon
 	ret c ; found
 
+	ld a, [wPartyCount]
 	ld d, a
 	ld e, 0
 	ld hl, wPartyMon1Species
@@ -88,101 +89,45 @@ CheckOwnMonAnywhere:
 	jr nz, .partymon
 
 	; Run CheckOwnMon on each Pokémon in the PC.
-	ld a, BANK(sBoxCount)
-	call GetSRAMBank
-	ld a, [sBoxCount]
-	and a
-	jr z, .boxes
-
-	ld d, a
-	ld hl, sBoxMon1Species
-	ld bc, sBoxMonOT
-.openboxmon
-	and a
-	call CheckOwnMon
-	jr nc, .loop
-
-	; found!
-	call CloseSRAM
-	ret
-
-.loop
-	push bc
-	ld bc, BOXMON_STRUCT_LENGTH
-	add hl, bc
-	pop bc
-	call UpdateOTPointer
-	dec d
-	jr nz, .openboxmon
-
-	; Run CheckOwnMon on each monster in the other 13 PC boxes.
-.boxes
-	call CloseSRAM
-	ld a, [wSavedAtLeastOnce]
-	and a
-	ret z
-
-	ld c, 0
+	; Compare 16-bit indexes, because going through the boxes can change IDs.
 	ld a, [wScriptVar]
 	call GetPokemonIndexFromID
 	ld d, h
 	ld e, l
+	ld b, 1
 .box
-	; Don't search the current box again.
-	ld a, [wCurBox]
-	cp c
-	jr z, .loopbox
-
-	; Load the box's indexes.
-	ld hl, BoxPokemonIndexesAddressTable
-	ld b, 0
-	add hl, bc
-	add hl, bc
-	add hl, bc
-	ld a, [hli]
-	ldh [hTemp], a
-	call GetSRAMBank
-	ld a, [hli]
-	ld h, [hl]
-	ld l, a
-
+	ld c, 1
 .boxmon
-	ld a, [hli]
+	farcall PeekStorageBoxMon
+	jr z, .loopboxmon
+	ld a, [wEncodedBufferMon + SAVEMON_SPECIES_LOW]
 	cp e
-	ld a, [hli]
 	jr nz, .loopboxmon
+	ld a, [wEncodedBufferMon + SAVEMON_SPECIES_HIGH]
 	cp d
 	jr nz, .loopboxmon
 
-	push hl
-	push de
+	farcall GetStorageBoxMon
+	jr c, .loopboxmon ; Bad Egg
 	push bc
-	call GetBoxMonPointers
-	ld a, [wTempSpecies]
-	call IsAPokemon
-	ccf
-	call c, CheckOwnMon ;calls with carry set (skips species check)
+	ld hl, wBufferMon
+	ld bc, wBufferMonOT
+	scf ; skips species check
+	call CheckOwnMon
 	pop bc
-	pop de
-	pop hl
-	jp c, CloseSRAM ;preserves flags
-	ldh a, [hTemp]
-	call GetSRAMBank
+	ret c ; found!
 
 .loopboxmon
-	inc b
-	ld a, b
-	cp MONS_PER_BOX
-	jr c, .boxmon
-
-.loopbox
-	inc c
 	ld a, c
+	inc c
+	cp MONS_PER_BOX
+	jr nz, .boxmon
+	ld a, b
+	inc b
 	cp NUM_BOXES
-	jr c, .box
+	jr nz, .box
 
 	; not found
-	call CloseSRAM
 	and a
 	ret
 
@@ -256,124 +201,6 @@ endr
 	pop bc
 	scf
 	ret
-
-GetBoxMonPointers::
-	; in: b = slot, c = box
-	; out: hl = pointer to mon struct, de = pointer to nickname, bc = pointer to OT
-	; also loads the corresponding box bank in SRAM and sets wTempSpecies to the party ID (or 0 for an empty slot)
-	ld e, b
-	ld b, 0
-	ld hl, BoxAddressTable1
-	add hl, bc
-	add hl, bc
-	add hl, bc
-	ld a, [hli]
-	call GetSRAMBank
-	ld a, [hli]
-	ld h, [hl]
-	ld l, a
-	ld a, e
-	ld d, h
-	ld e, l
-	cp [hl]
-	ld c, a
-	ld a, b ;b = 0
-	jr nc, .got_ID
-	inc hl
-	add hl, bc
-	ld a, [hl]
-.got_ID
-	ld [wTempSpecies], a
-	ld a, c
-	ld hl, sBoxMonOT - sBox
-	add hl, de
-	ld c, NAME_LENGTH
-	push af
-	call AddNTimes
-	pop af
-	push hl
-	ld hl, sBoxMonNicknames - sBox
-	add hl, de
-	if MON_NAME_LENGTH != NAME_LENGTH
-		ld c, MON_NAME_LENGTH
-	endc
-	push af
-	call AddNTimes
-	pop af
-	push hl
-	ld hl, sBoxMons - sBox
-	add hl, de
-	pop de
-	ld c, BOXMON_STRUCT_LENGTH
-	call AddNTimes
-	pop bc
-	ret
-
-GetBoxMonPokemonIndexPointer::
-	; in: b = slot, c = box
-	; out: b = bank, hl = pointer
-	; preserves de
-	ld a, b
-	ld b, 0
-	ld hl, BoxPokemonIndexesAddressTable
-	add hl, bc
-	add hl, bc
-	add hl, bc
-	ld c, a
-	ld a, [hli]
-	push af
-	ld a, [hli]
-	ld h, [hl]
-	ld l, a
-	ld b, 0
-	add hl, bc
-	add hl, bc
-	pop bc
-	ret
-
-BoxAddressTable1:
-	dba sBox1
-	dba sBox2
-	dba sBox3
-	dba sBox4
-	dba sBox5
-	dba sBox6
-	dba sBox7
-	dba sBox8
-	dba sBox9
-	dba sBox10
-	dba sBox11
-	dba sBox12
-	dba sBox13
-	dba sBox14
-	dba sBox15
-	dba sBox16
-	dba sBox17
-	dba sBox18
-	dba sBox19
-	dba sBox20
-
-BoxPokemonIndexesAddressTable:
-	dba sBox1PokemonIndexes
-	dba sBox2PokemonIndexes
-	dba sBox3PokemonIndexes
-	dba sBox4PokemonIndexes
-	dba sBox5PokemonIndexes
-	dba sBox6PokemonIndexes
-	dba sBox7PokemonIndexes
-	dba sBox8PokemonIndexes
-	dba sBox9PokemonIndexes
-	dba sBox10PokemonIndexes
-	dba sBox11PokemonIndexes
-	dba sBox12PokemonIndexes
-	dba sBox13PokemonIndexes
-	dba sBox14PokemonIndexes
-	dba sBox15PokemonIndexes
-	dba sBox16PokemonIndexes
-	dba sBox17PokemonIndexes
-	dba sBox18PokemonIndexes
-	dba sBox19PokemonIndexes
-	dba sBox20PokemonIndexes
 
 UpdateOTPointer:
 	push hl

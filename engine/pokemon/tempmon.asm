@@ -18,9 +18,10 @@ CopyMonToTempMon:
 	ld bc, PARTYMON_STRUCT_LENGTH
 	cp OTPARTYMON
 	jr z, .copywholestruct
-	ld bc, BOXMON_STRUCT_LENGTH
-	callfar CopyBoxmonToTempMon
-	ret
+	; Boxed mons are loaded to wBufferMon.
+	ld hl, wBufferMon
+	ld de, wTempMon
+	jp CopyBytes
 
 .copywholestruct
 ;	ld hl, URSALUNA_BLOOD
@@ -34,16 +35,11 @@ CopyMonToTempMon:
 ;	ld [wTempMonSpecies], a
 	ret
 
-CalcBufferMonStats:
-	ld bc, wBufferMon
-	jr _TempMonStatsCalculation
-
 CalcTempmonStats:
 ;	ld hl, URSALUNA_BLOOD
 ;	ld a, [hl]
 ;	ld [wTempMonSpecies], a
 	ld bc, wTempMon
-_TempMonStatsCalculation:
 	ld hl, MON_LEVEL
 	add hl, bc
 	ld a, [hl]
@@ -111,11 +107,8 @@ GetMonSpecies:
 	jr .done
 
 .boxmon
-	ld a, BANK(sBoxSpecies)
-	call GetSRAMBank
-	ld hl, sBoxSpecies
-	call .done
-	jp CloseSRAM
+	ld a, [wBufferMonAltSpecies]
+	jr .done2
 
 .breedmon
 	ld a, [wBreedMon1Species]

@@ -27,33 +27,10 @@ SaveAfterLinkTrade:
 	farcall StageRTCTimeForSave
 	call SavePokemonData
 	call SaveIndexTables
-	call SaveChecksum
+	call SaveChecksumAndBoxes
 	farcall BackupPartyMonMail
 	farcall SaveRTC
 	jp ResumeGameLogic
-
-ChangeBoxSaveGame:
-	push de
-	ld hl, Text_SaveOnBoxSwitch
-	call MenuTextbox
-	call YesNoBox
-	call ExitMenu
-	jr c, .refused
-	call AskOverwriteSaveFile
-	jr c, .refused
-	call PauseGameLogic
-	call SaveBox
-	pop de
-	ld a, e
-	ld [wCurBox], a
-	call LoadBox
-	call SavedTheGame
-	call ResumeGameLogic
-	and a
-	ret
-.refused
-	pop de
-	ret
 
 Link_SaveGame:
 	call AskOverwriteSaveFile
@@ -64,58 +41,6 @@ Link_SaveGame:
 	and a
 
 .refused
-	ret
-
-MoveMonWOMail_SaveGame:
-	call PauseGameLogic
-	push de
-	call SaveBox
-	pop de
-	ld a, e
-	ld [wCurBox], a
-	call LoadBox
-	jp ResumeGameLogic
-
-MoveMonWOMail_InsertMon_SaveGame:
-	call PauseGameLogic
-	push de
-	call SaveBox
-	pop de
-	ld a, e
-	ld [wCurBox], a
-	ld a, TRUE
-	ld [wSaveFileExists], a
-	farcall StageRTCTimeForSave
-	call ValidateSave
-	call SaveOptions
-	call SavePlayerData
-	call SavePokemonData
-	call SaveIndexTables
-	call SaveChecksum
-	farcall BackupPartyMonMail
-	farcall BackupMobileEventIndex
-	farcall SaveRTC
-	call LoadBox
-	call ResumeGameLogic
-	ld de, SFX_SAVE
-	jp PlaySFX
-
-StartMoveMonWOMail_SaveGame:
-	ld hl, Text_SaveOnMoveMonWOMail
-	call MenuTextbox
-	call YesNoBox
-	call ExitMenu
-	jr c, .refused
-	call AskOverwriteSaveFile
-	jr c, .refused
-	call PauseGameLogic
-	call SavedTheGame
-	call ResumeGameLogic
-	and a
-	ret
-
-.refused
-	scf
 	ret
 
 PauseGameLogic:
@@ -225,8 +150,7 @@ SaveGameData:
 	call SavePlayerData
 	call SavePokemonData
 	call SaveIndexTables
-	call SaveBox
-	call SaveChecksum
+	call SaveChecksumAndBoxes
 	farcall BackupPartyMonMail
 	farcall BackupMobileEventIndex
 	farcall SaveRTC
@@ -240,7 +164,7 @@ SaveGameData:
 	jp CloseSRAM
 
 ErasePreviousSave:
-	call EraseBoxes
+	; The boxes already belong to the current game, see InitializeBoxes.
 	call EraseHallOfFame
 	call EraseLinkBattleStats
 	call EraseMysteryGift
@@ -359,27 +283,13 @@ SaveIndexTables:
 	ldh [rSVBK], a
 	jp CloseSRAM
 
-SaveBox:
-	call GetBoxAddress
-	push de
-	push af
-	call SaveBoxAddress
-	pop af
-	call GetSRAMBank
-	pop hl
-	call ComputeSavedBoxIndexTable
-	call GetBoxPokemonIndexesAddress
-	call GetSRAMBank
-	ld d, h
-	ld e, l
-	ld hl, wBoxPartialData
-	ld bc, 2 * MONS_PER_BOX
-	call CopyBytes
-	call GetBoxAddress
-	ld b, a
-	ld c, 0
-	farcall BillsPC_ConvertBoxData
-	jp CloseSRAM
+SaveChecksumAndBoxes:
+; This order ensures that the boxes always match the rest of the save, even if
+; saving is interrupted. See engine/pc/storage.asm.
+	farcall StartStorageSave
+	call SaveChecksum
+	farcall SaveStorageSystem
+	ret
 
 SaveChecksum:
 	ld a, BANK(sConversionTables)
@@ -408,7 +318,7 @@ TryLoadSaveFile:
 	call LoadPlayerData
 	call LoadPokemonData
 	call LoadIndexTables
-	call LoadBox
+	farcall LoadStorageSystem
 	farcall RestorePartyMonMail
 	farcall RestoreMobileEventIndex
 	and a
@@ -524,25 +434,6 @@ LoadIndexTables:
 	ldh [rSVBK], a
 	jp CloseSRAM
 
-LoadBox:
-	call GetBoxAddress
-	call LoadBoxAddress
-	lb bc, BANK(sBox), 1
-	ld de, sBox
-	farcall BillsPC_ConvertBoxData
-	call GetBoxPokemonIndexesAddress
-	call GetSRAMBank
-	ld de, wBoxPartialData
-	ld bc, 2 * MONS_PER_BOX
-	call CopyBytes
-	ld a, BANK(sBox)
-	call GetSRAMBank
-	call ClearIndexesForLoadedBox
-	; GC the table now that lots of entries are free
-	farcall ForceGarbageCollection
-	call UpdateIndexesForLoadedBox
-	jp CloseSRAM
-
 VerifyChecksum:
 	ld hl, sSaveData
 	ld bc, sSaveDataEnd - sSaveData
@@ -622,384 +513,6 @@ _LoadData:
 
 	jp CloseSRAM
 
-GetBoxAddress:
-	ld a, [wCurBox]
-	cp NUM_BOXES
-	jr c, .ok
-	xor a
-	ld [wCurBox], a
-
-.ok
-	ld e, a
-	ld d, 0
-	ld hl, BoxAddresses
-rept 5
-	add hl, de
-endr
-	ld a, [hli]
-	push af
-	ld a, [hli]
-	ld e, a
-	ld a, [hli]
-	ld d, a
-	ld a, [hli]
-	ld h, [hl]
-	ld l, a
-	pop af
-	ret
-
-GetBoxPokemonIndexesAddress:
-	ld a, [wCurBox]
-	ld e, a
-	ld d, 0
-	ld hl, BoxAddresses + 5 * NUM_BOXES
-	add hl, de
-	add hl, de
-	add hl, de
-	ld a, [hli]
-	push af
-	ld a, [hli]
-	ld h, [hl]
-	ld l, a
-	pop af
-	ret
-	ret
-
-SaveBoxAddress:
-; Save box via wBoxPartialData.
-; We do this in three steps because the size of wBoxPartialData is less than
-; the size of sBox.
-	push hl
-; Load the first part of the active box.
-	push af
-	push de
-	ld a, BANK(sBox)
-	call GetSRAMBank
-	ld hl, sBox
-	ld de, wBoxPartialData
-	ld bc, (wBoxPartialDataEnd - wBoxPartialData)
-	call CopyBytes
-	call CloseSRAM
-	pop de
-	pop af
-; Save it to the target box.
-	push af
-	push de
-	call GetSRAMBank
-	ld hl, wBoxPartialData
-	ld bc, (wBoxPartialDataEnd - wBoxPartialData)
-	call CopyBytes
-	call CloseSRAM
-
-; Load the second part of the active box.
-	ld a, BANK(sBox)
-	call GetSRAMBank
-	ld hl, sBox + (wBoxPartialDataEnd - wBoxPartialData)
-	ld de, wBoxPartialData
-	ld bc, (wBoxPartialDataEnd - wBoxPartialData)
-	call CopyBytes
-	call CloseSRAM
-	pop de
-	pop af
-
-	ld hl, (wBoxPartialDataEnd - wBoxPartialData)
-	add hl, de
-	ld e, l
-	ld d, h
-; Save it to the next part of the target box.
-	push af
-	push de
-	call GetSRAMBank
-	ld hl, wBoxPartialData
-	ld bc, (wBoxPartialDataEnd - wBoxPartialData)
-	call CopyBytes
-	call CloseSRAM
-
-; Load the third and final part of the active box.
-	ld a, BANK(sBox)
-	call GetSRAMBank
-	ld hl, sBox + (wBoxPartialDataEnd - wBoxPartialData) * 2
-	ld de, wBoxPartialData
-	ld bc, sBoxEnd - (sBox + (wBoxPartialDataEnd - wBoxPartialData) * 2) ; $8e
-	call CopyBytes
-	call CloseSRAM
-	pop de
-	pop af
-
-	ld hl, (wBoxPartialDataEnd - wBoxPartialData)
-	add hl, de
-	ld e, l
-	ld d, h
-; Save it to the final part of the target box.
-	call GetSRAMBank
-	ld hl, wBoxPartialData
-	ld bc, sBoxEnd - (sBox + (wBoxPartialDataEnd - wBoxPartialData) * 2) ; $8e
-	call CopyBytes
-	call CloseSRAM
-
-	pop hl
-	ret
-
-ComputeSavedBoxIndexTable:
-	push hl
-	ld a, [hl]
-	ld de, wBoxPartialData
-	and a
-	jr z, .empty_box
-	cp MONS_PER_BOX
-	jr c, .valid_count
-	ld a, MONS_PER_BOX
-.valid_count
-	ld bc, sBoxMons - sBox
-	add hl, bc
-	ld [wTempLoopCounter], a
-	ld c, BOXMON_STRUCT_LENGTH
-.loop
-	ld a, [hl]
-	add hl, bc
-	push hl
-	call GetPokemonIndexFromID
-	ld a, l
-	ld [de], a
-	inc de
-	ld a, h
-	ld [de], a
-	inc de
-	ld hl, wTempLoopCounter
-	dec [hl]
-	pop hl
-	jr nz, .loop
-.empty_box
-	pop hl
-	ld a, MONS_PER_BOX
-	sub [hl]
-	ret c
-	add a, a
-	ld h, d
-	ld l, e
-	ld c, a
-	xor a
-	ld b, a
-	jp ByteFill
-
-LoadBoxAddress:
-; Load box via wBoxPartialData.
-; We do this in three steps because the size of wBoxPartialData is less than
-; the size of sBox.
-	push hl
-	ld l, e
-	ld h, d
-; Load part 1
-	push af
-	push hl
-	call GetSRAMBank
-	ld de, wBoxPartialData
-	ld bc, (wBoxPartialDataEnd - wBoxPartialData)
-	call CopyBytes
-	call CloseSRAM
-	ld a, BANK(sBox)
-	call GetSRAMBank
-	ld hl, wBoxPartialData
-	ld de, sBox
-	ld bc, (wBoxPartialDataEnd - wBoxPartialData)
-	call CopyBytes
-	call CloseSRAM
-	pop hl
-	pop af
-
-	ld de, (wBoxPartialDataEnd - wBoxPartialData)
-	add hl, de
-; Load part 2
-	push af
-	push hl
-	call GetSRAMBank
-	ld de, wBoxPartialData
-	ld bc, (wBoxPartialDataEnd - wBoxPartialData)
-	call CopyBytes
-	call CloseSRAM
-	ld a, BANK(sBox)
-	call GetSRAMBank
-	ld hl, wBoxPartialData
-	ld de, sBox + (wBoxPartialDataEnd - wBoxPartialData)
-	ld bc, (wBoxPartialDataEnd - wBoxPartialData)
-	call CopyBytes
-	call CloseSRAM
-	pop hl
-	pop af
-; Load part 3
-	ld de, (wBoxPartialDataEnd - wBoxPartialData)
-	add hl, de
-	call GetSRAMBank
-	ld de, wBoxPartialData
-	ld bc, sBoxEnd - (sBox + (wBoxPartialDataEnd - wBoxPartialData) * 2) ; $8e
-	call CopyBytes
-	call CloseSRAM
-	ld a, BANK(sBox)
-	call GetSRAMBank
-	ld hl, wBoxPartialData
-	ld de, sBox + (wBoxPartialDataEnd - wBoxPartialData) * 2
-	ld bc, sBoxEnd - (sBox + (wBoxPartialDataEnd - wBoxPartialData) * 2) ; $8e
-	call CopyBytes
-	call CloseSRAM
-
-	pop hl
-	ret
-
-ClearIndexesForLoadedBox:
-	ld hl, sBoxMon1Species
-	ld bc, BOXMON_STRUCT_LENGTH
-	ld a, MONS_PER_BOX
-.loop
-	ld [hl], 0
-	add hl, bc
-	dec a
-	jr nz, .loop
-	ret
-
-UpdateIndexesForLoadedBox:
-	ld de, sBox
-	ld a, [de]
-	cp MONS_PER_BOX
-	jr c, .count_OK
-	ld a, MONS_PER_BOX
-	ld [de], a
-.count_OK
-	inc de
-	and a
-	jr z, .done
-	ld [wTempLoopCounter], a
-	ld bc, sBoxMon1Species
-	ld hl, wBoxPartialData - 1
-.loop
-	inc hl
-	ld a, [hli]
-	push hl
-	ld h, [hl]
-	ld l, a
-	call GetPokemonIDFromIndex
-	ld [bc], a
-	ld a, [de]
-	cp EGG
-	jr z, .is_egg
-	ld a, [bc]
-	ld [de], a
-.is_egg
-	ld hl, BOXMON_STRUCT_LENGTH
-	add hl, bc
-	ld b, h
-	ld c, l
-	inc de
-	ld hl, wTempLoopCounter
-	dec [hl]
-	pop hl
-	jr nz, .loop
-.done
-	ld a, -1
-	ld [de], a
-	ret
-
-EraseBoxes:
-	ld hl, BoxAddresses
-	ld c, NUM_BOXES
-.next
-	push bc
-	ld a, [hli]
-	call GetSRAMBank
-	ld a, [hli]
-	ld e, a
-	ld a, [hli]
-	ld d, a
-	xor a
-	ld [de], a
-	inc de
-	ld a, -1
-	ld [de], a
-	inc de
-	ld bc, sBoxEnd - (sBox + 2)
-.clear
-	xor a
-	ld [de], a
-	inc de
-	dec bc
-	ld a, b
-	or c
-	jr nz, .clear
-	ld a, [hli]
-	ld e, a
-	ld a, [hli]
-	ld d, a
-	ld a, -1
-	ld [de], a
-	inc de
-	xor a
-	ld [de], a
-	call CloseSRAM
-	pop bc
-	dec c
-	jr nz, .next
-	ld e, NUM_BOXES
-.index_loop
-	ld a, [hli]
-	call GetSRAMBank
-	ld a, [hli]
-	ld b, a
-	ld a, [hli]
-	push hl
-	ld h, a
-	ld l, b
-	xor a
-	ld bc, 2 * MONS_PER_BOX
-	call ByteFill
-	pop hl
-	dec e
-	jr nz, .index_loop
-	ret
-
-BoxAddresses:
-; dbww bank, address, address
-	dbww BANK(sBox1),  sBox1,  sBox1End
-	dbww BANK(sBox2),  sBox2,  sBox2End
-	dbww BANK(sBox3),  sBox3,  sBox3End
-	dbww BANK(sBox4),  sBox4,  sBox4End
-	dbww BANK(sBox5),  sBox5,  sBox5End
-	dbww BANK(sBox6),  sBox6,  sBox6End
-	dbww BANK(sBox7),  sBox7,  sBox7End
-	dbww BANK(sBox8),  sBox8,  sBox8End
-	dbww BANK(sBox9),  sBox9,  sBox9End
-	dbww BANK(sBox10), sBox10, sBox10End
-	dbww BANK(sBox11), sBox11, sBox11End
-	dbww BANK(sBox12), sBox12, sBox12End
-	dbww BANK(sBox13), sBox13, sBox13End
-	dbww BANK(sBox14), sBox14, sBox14End
-	dbww BANK(sBox15), sBox15, sBox15End
-	dbww BANK(sBox16), sBox16, sBox16End
-	dbww BANK(sBox17), sBox17, sBox17End
-	dbww BANK(sBox18), sBox18, sBox18End
-	dbww BANK(sBox19), sBox19, sBox19End
-	dbww BANK(sBox20), sBox20, sBox20End
-
-	; index addresses
-	dba sBox1PokemonIndexes
-	dba sBox2PokemonIndexes
-	dba sBox3PokemonIndexes
-	dba sBox4PokemonIndexes
-	dba sBox5PokemonIndexes
-	dba sBox6PokemonIndexes
-	dba sBox7PokemonIndexes
-	dba sBox8PokemonIndexes
-	dba sBox9PokemonIndexes
-	dba sBox10PokemonIndexes
-	dba sBox11PokemonIndexes
-	dba sBox12PokemonIndexes
-	dba sBox13PokemonIndexes
-	dba sBox14PokemonIndexes
-	dba sBox15PokemonIndexes
-	dba sBox16PokemonIndexes
-	dba sBox17PokemonIndexes
-	dba sBox18PokemonIndexes
-	dba sBox19PokemonIndexes
-	dba sBox20PokemonIndexes
-
 Checksum:
 	ld de, 0
 .loop
@@ -1033,14 +546,4 @@ Text_AnotherSaveFile:
 Text_SaveFileCorrupted:
 	; The save file is corrupted!
 	text_far UnknownText_0x1c460d
-	text_end
-
-Text_SaveOnBoxSwitch:
-	; When you change a #MON BOX, data will be saved. OK?
-	text_far UnknownText_0x1c462a
-	text_end
-
-Text_SaveOnMoveMonWOMail:
-	; Each time you move a #MON, data will be saved. OK?
-	text_far UnknownText_0x1c465f
 	text_end

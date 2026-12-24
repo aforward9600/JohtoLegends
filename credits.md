@@ -5,6 +5,8 @@ Hail
 Beat Up removal
 Fake Out
 
+Newbox: Rangi, FIQ, Vulcandth.
+
 KDLPro for the status appearance change.
 
 Dark Zeta, Celadonk and cardboardbox for Evolution moves for Pokecrystal16.

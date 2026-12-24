@@ -220,12 +220,10 @@ PokeBallEffect:
 	cp PARTY_LENGTH
 	jr nz, .room_in_party
 
-	ld a, BANK(sBoxCount)
-	call GetSRAMBank
-	ld a, [sBoxCount]
-	cp MONS_PER_BOX
-	call CloseSRAM
+	farcall NewStorageBoxPointer
+	jr nc, .room_in_party
 	jp z, Ball_BoxIsFullMessage
+	jp Ball_NeedToSaveMessage
 
 .room_in_party
 	xor a
@@ -638,11 +636,8 @@ PokeBallEffect:
 
 	farcall SetBoxMonCaughtData
 
-	ld a, BANK(sBoxCount)
-	call GetSRAMBank
-
-	ld a, [sBoxCount]
-	cp MONS_PER_BOX
+	farcall NewStorageBoxPointer
+	jr nc, .BoxNotFullYet
 	jr nz, .BoxNotFullYet
 	ld hl, wBattleResult
 	set BATTLERESULT_BOX_FULL, [hl]
@@ -650,12 +645,10 @@ PokeBallEffect:
 	ld a, [wCurItem]
 	cp FRIEND_BALL
 	jr nz, .SkipBoxMonFriendBall
-	; The captured mon is now first in the box
+	; The captured mon is still in wBufferMon
 	ld a, FRIEND_BALL_HAPPINESS
-	ld [sBoxMon1Happiness], a
+	ld [wBufferMonHappiness], a
 .SkipBoxMonFriendBall:
-	call CloseSRAM
-
 	ld hl, Text_AskNicknameNewlyCaughtMon
 	call PrintText
 
@@ -674,33 +667,26 @@ PokeBallEffect:
 	ld b, NAME_MON
 	farcall NamingScreen
 
-	ld a, BANK(sBoxMonNicknames)
-	call GetSRAMBank
-
 	ld hl, wMonOrItemNameBuffer
-	ld de, sBoxMonNicknames
+	ld de, wBufferMonNick
 	ld bc, MON_NAME_LENGTH
 	call CopyBytes
 
-	ld hl, sBoxMonNicknames
+	ld hl, wBufferMonNick
 	ld de, wStringBuffer1
 	call InitName
 
-	call CloseSRAM
-
 .SkipBoxMonNickname:
-	ld a, BANK(sBoxMonNicknames)
-	call GetSRAMBank
-
-	ld hl, sBoxMonNicknames
+	ld hl, wBufferMonNick
 	ld de, wMonOrItemNameBuffer
 	ld bc, MON_NAME_LENGTH
 	call CopyBytes
 
-	call CloseSRAM
+	farcall UpdateStorageBoxMonFromTemp
 
 	ld hl, Text_SentToBillsPC
 	call PrintText
+	call SwitchFullBox
 
 	call RotateThreePalettesRight
 	call LoadStandardFont
@@ -2914,8 +2900,13 @@ LooksBitterMessage:
 	ld hl, LooksBitterText
 	jp PrintText
 
+Ball_NeedToSaveMessage:
+	ld hl, Ball_NeedToSaveText
+	jr Ball_CantStoreMessage
+
 Ball_BoxIsFullMessage:
 	ld hl, Ball_BoxIsFullText
+Ball_CantStoreMessage:
 	call PrintText
 
 	; Item wasn't used.
@@ -3008,8 +2999,13 @@ CantGetOnYourBikeText:
 	text_end
 
 Ball_BoxIsFullText:
-	; The #MON BOX is full. That can't be used now.
+	; The PC is full. That can't be used now.
 	text_far UnknownText_0x1c5e3a
+	text_end
+
+Ball_NeedToSaveText:
+	; The PC can't store more #MON until the game is saved.
+	text_far Text_PCNeedsSave
 	text_end
 
 UsedItemText:

@@ -24,7 +24,12 @@ BillPhoneCalleeScript:
 	getnum STRING_BUFFER_3
 	ifequal 0, .full
 	ifless PARTY_LENGTH, .nearlyfull
+	ifequal 255, .plenty
 	farwritetext BillPhoneNotFullText
+	end
+
+.plenty
+	farwritetext BillPhonePlentyOfRoomText
 	end
 
 .nearlyfull

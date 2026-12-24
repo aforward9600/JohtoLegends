@@ -42,7 +42,7 @@ VBlank::
 	dw VBlank4
 	dw VBlank5
 	dw VBlank6
-	dw VBlank0 ; just in case
+	dw VBlank7
 
 VBlank0::
 ; normal operation
@@ -136,6 +136,18 @@ VBlank0::
 	ldh [hSecondsBackup], a
 
 	ret
+
+VBlank7::
+; palettes
+; whole bg map
+; same as VBlank0 from there
+
+	ldh a, [hROMBank]
+	ldh [hROMBankBackup], a
+	ld a, BANK(BillsPC_VBlank)
+	rst Bankswitch
+	call BillsPC_VBlank
+	jr VBlank0.done
 
 VBlank2::
 ; sound only

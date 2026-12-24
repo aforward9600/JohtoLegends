@@ -132,15 +132,9 @@ _GetVarAction::
 	ret
 
 .BoxFreeSpace:
-; Remaining slots in the current box.
-	ld a, BANK(sBoxCount)
-	call GetSRAMBank
-	ld hl, sBoxCount
-	ld a, MONS_PER_BOX
-	sub [hl]
-	ld b, a
-	call CloseSRAM
-	ld a, b
+; How many more mons can be stored in the PC, up to 255.
+	farcall GetFreeStorageSpace
+	ld a, c
 	jp .loadstringbuffer2
 
 .BattleResult:

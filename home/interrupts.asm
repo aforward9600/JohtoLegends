@@ -4,7 +4,7 @@ SECTION "vblank", ROM0
 	jp VBlank
 
 SECTION "lcd", ROM0
-	jp LCD
+	jp hLCDInterruptFunction
 
 SECTION "timer", ROM0
 	jp Timer

@@ -886,38 +886,6 @@ Text_WasSentToBillsPC::
 	line "sent to ADS."
 	prompt
 
-UnknownText_0x1c1006::
-	text "You gotta have"
-	line "#mon to call!"
-	prompt
-
-UnknownText_0x1c1024::
-	text "What?"
-	done
-
-UnknownText_0x1c102b::
-	text "There is a #mon"
-	line "holding Mail."
-
-	para "Please remove the"
-	line "Mail."
-	prompt
-
-UnknownText_0x1c1062::
-	text "You don't have a"
-	line "single #mon!"
-	prompt
-
-UnknownText_0x1c1080::
-	text "You can't deposit"
-	line "your last #mon!"
-	prompt
-
-UnknownText_0x1c10a2::
-	text "You can't take any"
-	line "more #mon."
-	prompt
-
 UnknownText_0x1c10c0::
 	text "Caught @"
 	text_ram wStringBuffer1
@@ -1055,9 +1023,9 @@ UnknownText_0x1c12fc::
 	done
 
 UnknownText_0x1c1328::
-	text "Bzzzzt! You must"
-	line "have a #mon to"
-	cont "use this!"
+	text "Bzzzzt! Il faut un"
+	line "#mon pour"
+	cont "utiliser ceci!"
 	prompt
 
 UnknownText_0x1c1353::
@@ -1402,10 +1370,9 @@ UnknownText_0x1c1b2c::
 	prompt
 
 UnknownText_0x1c1b57::
-	text "Made @"
 	text_ram wMonOrItemNameBuffer
-	text_start
-	line "hold @"
+	text " tient"
+	line "@"
 	text_ram wStringBuffer2
 	text "."
 	prompt
@@ -1447,40 +1414,40 @@ UnknownText_0x1c1bdc::
 	done
 
 UnknownText_0x1c1c09::
-	text "This item can't be"
-	line "held."
+	text "Cet objet ne peut"
+	line "être tenu."
 	prompt
 
 UnknownText_0x1c1c22::
-	text "The Mail will lose"
-	line "its message. OK?"
+	text "Le message sera"
+	line "perdu. OK?"
 	done
 
 UnknownText_0x1c1c47::
-	text "Mail detached from"
+	text "Lettre retirée de"
 	line "@"
 	text_ram wStringBuffer1
 	text "."
 	prompt
 
 UnknownText_0x1c1c62::
-	text "There's no space"
-	line "for removing Mail."
+	text "Pas de place pour"
+	line "retirer la Lettre."
 	prompt
 
 UnknownText_0x1c1c86::
-	text "Send the removed"
-	line "Mail to your Box?"
+	text "Envoyer la Lettre"
+	line "à ton PC?"
 	done
 
 UnknownText_0x1c1ca9::
-	text "Your Mailbox"
-	line "is full."
+	text "Ta Boîte Lettres"
+	line "est pleine."
 	prompt
 
 UnknownText_0x1c1cc4::
-	text "The Mail was sent"
-	line "to your Box."
+	text "La Lettre est dans"
+	line "ta Boîte Lettres."
 	prompt
 
 UnknownText_0x1c1ce3::

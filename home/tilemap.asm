@@ -30,6 +30,12 @@ IsCGB::
 	ret
 
 ApplyTilemap::
+; Interrupts can't be disabled for long while the storage system screen is open, because
+; it changes palettes in the middle of the frame.
+	ldh a, [hLCDInterruptFunction + 2]
+	cp HIGH(WRAM0_Begin)
+	jr nc, .bills_pc
+
 	ldh a, [hCGB]
 	and a
 	jr z, .dmg
@@ -48,6 +54,10 @@ ApplyTilemap::
 	ldh [hBGMapMode], a
 	ld c, 4
 	jp DelayFrames
+
+.bills_pc
+	farcall BillsPC_ApplyTilemap
+	ret
 
 CGBOnly_CopyTilemapAtOnce::
 	ldh a, [hCGB]

@@ -54,7 +54,6 @@ LoadSGBLayoutCGB:
 	dw _CGB_TrainerCard
 	dw _CGB_TrainerCardKanto
 	dw _CGB_PokedexUnownMode
-	dw _CGB_BillsPC
 	dw _CGB_UnownPuzzle
 	dw _CGB_GamefreakLogo
 	dw _CGB_PlayerOrMonFrontpicPals
@@ -477,80 +476,6 @@ INCLUDE "gfx/pokedex/cursor.pal"
 
 .PokedexCursorSGBPalette:
 INCLUDE "gfx/pokedex/cursor_sgb.pal"
-
-_CGB_BillsPC:
-	push de
-	push hl
-	ld de, MonochromePassword
-	ld hl, wMomsName
-	ld c, 4
-	call CompareBytes
-	jp z, .MonochromeBillsPC
-	pop hl
-	pop de
-	ld de, wBGPals1
-	ld a, PREDEFPAL_POKEDEX
-	call GetPredefPal
-	call LoadHLPaletteIntoDE
-	ld a, [wCurPartySpecies]
-	cp $ff
-	jr nz, .GetMonPalette
-	ld hl, .BillsPCOrangePalette
-.MonochromeBillsPCResume:
-	call LoadHLPaletteIntoDE
-	jr .Resume
-
-.GetMonPalette:
-	ld bc, wTempMonCaughtTime
-	call GetPlayerOrMonPalettePointer
-	call LoadPalette_White_Col1_Col2_Black
-.Resume:
-	call WipeAttrMap
-	hlcoord 1, 4, wAttrMap
-	lb bc, 7, 7
-	ld a, $1
-	call FillBoxCGB
-	call InitPartyMenuOBPals
-	call ApplyAttrMap
-	call ApplyPals
-	ld a, $1
-	ldh [hCGBPalUpdate], a
-	ret
-
-.Function9009:
-	ld hl, .BillsPCOrangePalette
-	call LoadHLPaletteIntoDE
-.asm_901a
-	call WipeAttrMap
-	hlcoord 1, 1, wAttrMap
-	lb bc, 7, 7
-	ld a, $1
-	call FillBoxCGB
-	call InitPartyMenuOBPals
-	call ApplyAttrMap
-	call ApplyPals
-	ld a, $1
-	ldh [hCGBPalUpdate], a
-	ret
-
-.MonochromeBillsPC:
-	pop hl
-	pop de
-	ld de, wBGPals1
-	ld a, PREDEFPAL_POKEDEX
-	call GetPredefPal
-	call LoadHLPaletteIntoDE
-	ld a, [wCurPartySpecies]
-	cp $ff
-	jr nz, .GetMonPalette
-	ld hl, .BillsPCGreyPalette
-	jp .MonochromeBillsPCResume
-
-.BillsPCOrangePalette:
-INCLUDE "gfx/pc/orange.pal"
-
-.BillsPCGreyPalette:
-INCLUDE "gfx/pc/grey.pal"
 
 _CGB_PokedexUnownMode:
 	ld de, wBGPals1

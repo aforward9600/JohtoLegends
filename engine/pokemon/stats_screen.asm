@@ -223,7 +223,14 @@ StatsScreen_CopyToTempMon:
 	jr .done
 
 .breedmon
+	cp BOXMON
+	jr z, .boxmon
 	call GetBufferMonForm
+	jr .got_form
+.boxmon
+	ld a, [wBufferMonCaughtTime]
+	ld [wBufferMonForm], a
+.got_form
 	farcall CopyMonToTempMon
 	ld a, [wCurPartySpecies]
 	cp EGG
@@ -238,30 +245,8 @@ StatsScreen_CopyToTempMon:
 
 StatsScreen_GetJoypad:
 	call GetJoypad
-	ld a, [wMonType]
-	cp TEMPMON
-	jr nz, .notbreedmon
-	push hl
-	push de
-	push bc
-	farcall StatsScreenDPad
-	pop bc
-	pop de
-	pop hl
-	ld a, [wMenuJoypad]
-	and D_DOWN | D_UP
-	jr nz, .set_carry
-	ld a, [wMenuJoypad]
-	jr .clear_flags
-
-.notbreedmon
 	ldh a, [hJoyPressed]
-.clear_flags
 	and a
-	ret
-
-.set_carry
-	scf
 	ret
 
 StatsScreen_JoypadAction:
@@ -273,7 +258,7 @@ StatsScreen_JoypadAction:
 	bit B_BUTTON_F, a
 	jp nz, .b_button
 	bit D_LEFT_F, a
-	jr nz, .d_left
+	jp nz, .d_left
 	bit D_RIGHT_F, a
 	jr nz, .d_right
 	bit A_BUTTON_F, a
@@ -287,6 +272,7 @@ StatsScreen_JoypadAction:
 .d_down
 	ld a, [wMonType]
 	cp BOXMON
+	jr z, .next_boxmon
 	jr nc, .done
 	and a
 	ld a, [wPartyCount]
@@ -309,6 +295,9 @@ StatsScreen_JoypadAction:
 	jr .load_mon
 
 .d_up
+	ld a, [wMonType]
+	cp BOXMON
+	jr z, .previous_boxmon
 	ld a, [wCurPartyMon]
 	and a
 	jr z, .done
@@ -321,6 +310,19 @@ StatsScreen_JoypadAction:
 	ld a, b
 	inc a
 	ld [wPartyMenuCursor], a
+	jr .load_mon
+
+.next_boxmon
+	farcall NextStorageBoxMon
+	jr .got_boxmon
+
+.previous_boxmon
+	farcall PrevStorageBoxMon
+.got_boxmon
+	jr z, .done
+	ld a, [wBufferMonAltSpecies]
+	ld [wCurPartySpecies], a
+	ld [wCurSpecies], a
 	jr .load_mon
 
 .a_button
@@ -439,7 +441,7 @@ StatsScreen_InitUpperHalf:
 .NicknamePointers:
 	dw wPartyMonNicknames
 	dw wOTPartyMonNicknames
-	dw sBoxMonNicknames
+	dw wBufferMonNick
 	dw wBufferMonNick
 
 StatsScreen_PlaceHorizontalDivider:
@@ -544,8 +546,8 @@ StatsScreen_LoadGFX:
 .NotImmuneToPkrs:
 	ld a, [wMonType]
 	cp BOXMON
-	jr z, .StatusOK
 	hlcoord 6, 14
+	jr z, .StatusOK
 	push hl
 	ld de, wTempMonStatus
 	predef PlaceStatusString
@@ -762,7 +764,7 @@ StatsScreen_LoadGFX:
 .OTNamePointers:
 	dw wPartyMonOT
 	dw wOTPartyMonOT
-	dw sBoxMonOT
+	dw wBufferMonOT
 	dw wBufferMonOT
 
 .OrangePage:
@@ -1037,20 +1039,7 @@ StatsScreen_GetAnimationParam:
 	ret
 
 .BoxMon:
-	ld hl, sBoxMons
-	ld bc, PARTYMON_STRUCT_LENGTH
-	ld a, [wCurPartyMon]
-	call AddNTimes
-	ld b, h
-	ld c, l
-	ld a, BANK(sBoxMons)
-	call GetSRAMBank
-	call .CheckEggFaintedFrzSlp
-	push af
-	call CloseSRAM
-	pop af
-	ret
-
+	; wTempMon has a copy of wBufferMon
 .Tempmon:
 	ld bc, wTempMonSpecies
 	jr .CheckEggFaintedFrzSlp ; utterly pointless
@@ -1248,19 +1237,6 @@ StatsScreen_LoadPageIndicators:
 CopyNickname:
 	ld de, wStringBuffer1
 	ld bc, MON_NAME_LENGTH
-	jr .okay ; utterly pointless
-.okay
-	ld a, [wMonType]
-	cp BOXMON
-	jr nz, .partymon
-	ld a, BANK(sBoxMonNicknames)
-	call GetSRAMBank
-	push de
-	call CopyBytes
-	pop de
-	jp CloseSRAM
-
-.partymon
 	push de
 	call CopyBytes
 	pop de
@@ -1276,6 +1252,8 @@ GetNicknamePointer:
 	ld h, [hl]
 	ld l, a
 	ld a, [wMonType]
+	cp BOXMON
+	ret z
 	cp TEMPMON
 	ret z
 	ld a, [wCurPartyMon]

@@ -13,13 +13,6 @@ PrintLevel::
 ; 3-digit numbers overwrite the :L.
 	dec hl
 	inc c
-	jr Print8BitNumRightAlign
-
-PrintLevel_Force3Digits::
-; Print :L and all 3 digits
-	ld [hl], "<LV>"
-	inc hl
-	ld c, 3
 
 Print8BitNumRightAlign::
 	ld [wDeciramBuffer], a
