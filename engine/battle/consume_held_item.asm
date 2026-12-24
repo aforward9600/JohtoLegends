@@ -1,4 +1,6 @@
 ConsumeHeldItem:
+; Uses up the opponent's held item.
+; Callers should farcall UnburdenScript after printing their text.
 	push hl
 	push de
 	push bc
@@ -52,7 +54,6 @@ ConsumeHeldItem:
 	pop bc
 	pop de
 	pop hl
-	farcall UnburdenScript
 	ret
 
 INCLUDE "data/battle/held_consumables.asm"

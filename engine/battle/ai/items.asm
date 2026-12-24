@@ -597,8 +597,16 @@ AI_TrySwitch:
 
 	ld a, d
 	cp 2
-	jp nc, AI_Switch
+	jr nc, .switch
 	and a
+	ret
+
+.switch
+	call AI_Switch
+	call SetEnemyTurn
+	farcall SentOutAbility
+	farcall SpikesDamage
+	scf
 	ret
 
 AI_Switch:

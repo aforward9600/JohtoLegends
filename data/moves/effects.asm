@@ -1935,6 +1935,7 @@ FakeOut:
 	applydamage
 	criticaltext
 	supereffectivetext
+	kingsrock
 	checkfaint
 	buildopponentrage
 	sheerforce

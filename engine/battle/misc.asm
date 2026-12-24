@@ -51,7 +51,7 @@ GetPlayerBackpicCoords:
 
 DoWeatherModifiers:
 	ld de, WeatherTypeModifiers
-	ld a, [wBattleWeather]
+	call GetEffectiveWeather
 	ld b, a
 	ld a, [wCurType]
 	ld c, a

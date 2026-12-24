@@ -19,8 +19,7 @@ BattleCommand_StartHail:
 .AfterWeatherRock
 	ld [wWeatherCount], a
 	farcall AnimateCurrentMove
-	farcall CalcPlayerStats
-	farcall CalcEnemyStats
+	farcall CalcBothBattleStats
 	ld hl, HailStartsText
 	jp StdBattleTextbox
 

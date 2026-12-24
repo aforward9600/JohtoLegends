@@ -246,52 +246,46 @@ Stubbed_Function3c1bf:
 	jp CloseSRAM
 
 HandleBetweenTurnEffects:
-	ldh a, [hSerialConnectionStatus]
-	cp USING_EXTERNAL_CLOCK
-	jr z, .CheckEnemyFirst
-	call CheckFaint_PlayerThenEnemy
+	call CheckFaint_LinkOrder
 	ret c
 	farcall HandleFutureSight
-	call CheckFaint_PlayerThenEnemy
+	call CheckFaint_LinkOrder
 	ret c
 	call HandleWeather
-	call CheckFaint_PlayerThenEnemy
+	call CheckFaint_LinkOrder
 	ret c
 	call HandleWrap
-	call CheckFaint_PlayerThenEnemy
+	call CheckFaint_LinkOrder
 	ret c
 	call HandlePerishSong
-	call CheckFaint_PlayerThenEnemy
+	call CheckFaint_LinkOrder
 	ret c
 	call HandleSlowStart
 	farcall HandleEndMoveAbility
-	jr .NoMoreFaintingConditions
-
-.CheckEnemyFirst:
-	call CheckFaint_EnemyThenPlayer
+	; Dry Skin and Solar Power can make their user faint
+	call CheckFaint_LinkOrder
 	ret c
-	farcall HandleFutureSight
-	call CheckFaint_EnemyThenPlayer
-	ret c
-	call HandleWeather
-	call CheckFaint_EnemyThenPlayer
-	ret c
-	call HandleWrap
-	call CheckFaint_EnemyThenPlayer
-	ret c
-	call HandlePerishSong
-	call CheckFaint_EnemyThenPlayer
-	ret c
-	call HandleSlowStart
-	farcall HandleEndMoveAbility
-
-.NoMoreFaintingConditions:
 	call HandleHealingItems
 	farcall Core2_NewTurnEndEffects
+	; ResidualDamage can end the battle, and Liquid Ooze can make the seeder faint
+	call CheckFaint_LinkOrder
+	ret c
 	call HandleFlameToxicOrb
 	call UpdateBattleMonInParty
 	call LoadTileMapToTempTileMap
 	jp HandleEncore
+
+CheckFaint_LinkOrder:
+; Handle any fainted mons, in the same order on both sides of a link.
+; Return carry if the battle is over.
+	ld a, [wBattleEnded]
+	and a
+	scf
+	ret nz
+	ldh a, [hSerialConnectionStatus]
+	cp USING_EXTERNAL_CLOCK
+	jr z, CheckFaint_EnemyThenPlayer
+	; fallthrough
 
 CheckFaint_PlayerThenEnemy:
 	call HasPlayerFainted
@@ -466,6 +460,7 @@ DetermineMoveOrder:
 .switch
 	callfar AI_Switch
 	call SetEnemyTurn
+	farcall SentOutAbility
 	call SpikesDamage
 	jp .enemy_first
 
@@ -479,44 +474,16 @@ DetermineMoveOrder:
 	jp .enemy_first
 
 .equal_priority
+	call SetPlayerTurn
 	callfar GetUserItem
+	ld a, [wPlayerAbility]
+	call .GetGoFirstChance
 	push bc
 	callfar GetOpponentItem
-	pop de
-	call CheckNeutralGas
-	jr z, .skip_player_quick_draw
-	ld a, [wPlayerAbility]
-	cp QUICK_DRAW
-	jr z, .check_enemy_quick_draw
-.skip_player_quick_draw
-	ld a, d
-	cp HELD_QUICK_CLAW
-	jr nz, .player_no_quick_claw
-.check_enemy_quick_draw
-	call CheckNeutralGas
-	jr z, .check_enemy_quick_claw
 	ld a, [wEnemyAbility]
-	cp QUICK_DRAW
-	jr z, .both_have_quick_claw
-.check_enemy_quick_claw
-	ld a, b
-	cp HELD_QUICK_CLAW
-	jr z, .both_have_quick_claw
-	call BattleRandom
-	cp e
-	jr nc, .speed_check
-	jp .player_first
-
-.player_no_quick_claw
-	ld a, b
-	cp HELD_QUICK_CLAW
-	jr nz, .speed_check
-	call BattleRandom
-	cp c
-	jr nc, .speed_check
-	jp .enemy_first
-
-.both_have_quick_claw
+	call .GetGoFirstChance
+	pop de
+; e = player's chance to go first, c = enemy's chance
 	ldh a, [hSerialConnectionStatus]
 	cp USING_INTERNAL_CLOCK
 	jr z, .player_2b
@@ -535,7 +502,6 @@ DetermineMoveOrder:
 	call BattleRandom
 	cp c
 	jp c, .enemy_first
-	jr .speed_check
 
 .speed_check
 	ld de, wBattleMonSpeed
@@ -565,6 +531,26 @@ DetermineMoveOrder:
 
 .enemy_first
 	and a
+	ret
+
+.GetGoFirstChance:
+; Input: a = ability, bc = held item effect
+; Output: c = chance (out of 256) to move first from Quick Claw or Quick Draw
+	ld d, a
+	ld a, b
+	cp HELD_QUICK_CLAW
+	jr z, .check_quick_draw
+	ld c, 0
+.check_quick_draw
+	call CheckNeutralGas
+	ret z
+	ld a, d
+	cp QUICK_DRAW
+	ret nz
+	ld a, 30 percent + 1
+	cp c
+	ret c
+	ld c, a
 	ret
 
 CheckContestBattleOver:
@@ -617,6 +603,8 @@ ParsePlayerAction:
 	bit SUBSTATUS_ENCORED, [hl]
 	jr z, .not_encored
 	ld a, [wLastPlayerMove]
+	and a ; a Choice item can lock the user before it has used a move
+	jr z, .not_encored
 	ld [wCurPlayerMove], a
 	jr .encored
 
@@ -842,7 +830,7 @@ GetPlayerMovePriority:
 	jr z, .GiveMovePriority
 	cp EFFECT_ROOST
 	jr z, .GiveMovePriority
-	jr GetMovePriority
+	jr .GetPlayerMove
 
 GetEnemyMovePriority:
 	ld b, a
@@ -871,6 +859,7 @@ GetEnemyMovePriority:
 	ret
 
 .CheckTriage
+	call GetMoveEffect
 	cp EFFECT_LEECH_HIT
 	jr z, .GiveMovePriority
 	cp EFFECT_STRENGTH_SAP
@@ -887,7 +876,6 @@ GetEnemyMovePriority:
 	jr z, .GiveMovePriority
 	cp EFFECT_ROOST
 	jr z, .GiveMovePriority
-	jr GetMovePriority
 
 .GetEnemyMove
 	ld a, [wCurEnemyMove]
@@ -942,6 +930,9 @@ Battle_EnemyFirst:
 	jp z, HandleEnemyMonFaint
 
 .switch_item
+; The new Pokemon may have fainted from entry hazards
+	call HasEnemyFainted
+	jp z, HandleEnemyMonFaint
 ;	call SetEnemyTurn
 ;	call ResidualDamage
 ;	jp z, HandleEnemyMonFaint
@@ -970,6 +961,13 @@ Battle_PlayerFirst:
 	call SetEnemyTurn
 	callfar AI_SwitchOrTryItem
 	push af
+; The new Pokemon may have fainted from entry hazards
+	call HasEnemyFainted
+	jr nz, .enemy_not_fainted
+	pop af
+	jp HandleEnemyMonFaint
+
+.enemy_not_fainted
 	call PlayerTurn_EndOpponentProtectEndureDestinyBond
 	pop bc
 	ld a, [wForcedSwitch]
@@ -1069,8 +1067,6 @@ ResidualDamage:
 	jr z, .SkipMagicGuard
 	call GetUserAbility
 	cp MAGIC_GUARD
-	jr nz, .SkipMagicGuard
-	call HasUserFainted
 	ret z
 
 .SkipMagicGuard
@@ -1159,10 +1155,10 @@ ResidualDamage:
 ;	jr .did_psn_brn
 
 .TryPoisonHeal
-;	ld a, BATTLE_VARS_STATUS
-;	call GetBattleVar
-;	and 1 << PSN
-;	jr z, .SkipShedSkin
+	ld a, BATTLE_VARS_STATUS
+	call GetBattleVar
+	and 1 << PSN
+	jp z, .SkipShedSkin
 	call CheckFullHP
 	jr z, .did_psn_brn
 	ld c, 40
@@ -1301,6 +1297,7 @@ HandleSlowStart:
 	ld a, BATTLE_VARS_SUBSTATUS4
 	call GetBattleVarAddr
 	res SUBSTATUS_SLOW_START, [hl]
+	farcall CalcBothBattleStats
 	ld hl, SlowStartEndText
 	jp StdBattleTextbox
 
@@ -1418,6 +1415,12 @@ HandleWrap:
 	dec [hl]
 	jr z, .release_from_bounds
 
+	call CheckNeutralGas
+	jr z, .SkipMagicGuard
+	call GetUserAbility
+	cp MAGIC_GUARD
+	ret z
+.SkipMagicGuard
 	ld a, BATTLE_VARS_SUBSTATUS3
 	call GetBattleVar
 	and 1 << SUBSTATUS_FLYING | 1 << SUBSTATUS_UNDERGROUND | 1 << SUBSTATUS_VANISHED
@@ -1430,15 +1433,8 @@ HandleWrap:
 	call SwitchTurnCore
 
 .skip_anim
-	call CheckNeutralGas
-	jr z, .SkipMagicGuard
-	call GetTargetAbility
-	cp MAGIC_GUARD
-	jr z, .SkipTrapDamage
-.SkipMagicGuard
 	call GetSixteenthMaxHP
 	call SubtractHPFromUser
-.SkipTrapDamage
 	ld hl, BattleText_UsersHurtByStringBuffer1
 	jr .print_text
 
@@ -1684,11 +1680,11 @@ HandleWeather:
 	jp StdBattleTextbox
 
 .ended
-	farcall SpeedAbilitiesBoth
 	ld hl, .WeatherEndedMessages
 	call .PrintWeatherMessage
 	xor a
 	ld [wBattleWeather], a
+	farcall CalcBothBattleStats
 	ret
 
 .WeatherMessages:
@@ -1998,7 +1994,7 @@ HandleEnemyMonFaint:
 	call HandleEnemySwitch
 	jp z, WildFled_EnemyFled_LinkBattleCanceled
 	call DoubleSwitch
-	farcall PlayerAbilityFirstSwitch
+	farcall SentOutAbilityBoth
 	jp ResetBothAbilitiesByte
 
 .player_mon_not_fainted
@@ -2147,9 +2143,8 @@ FaintYourPokemon:
 	lb bc, 5, 11
 	call ClearBox
 	call CheckIfFastBattlesIsOn
-	ret nz
 	ld hl, BattleText_MonFainted
-	call StdBattleTextbox
+	call z, StdBattleTextbox
 	farcall EnemyAlchemyPower
 	ret
 
@@ -2174,9 +2169,8 @@ FaintEnemyPokemon:
 	lb bc, 4, 10
 	call ClearBox
 	call CheckIfFastBattlesIsOn
-	ret nz
 	ld hl, BattleText_EnemyMonFainted
-	call StdBattleTextbox
+	call z, StdBattleTextbox
 	farcall UserAlchemyPower
 	ret
 
@@ -2227,15 +2221,7 @@ HandleEnemySwitch:
 .EnemyPartyMonEntrance:
 	call EnemyPartyMonEntrance
 	push af
-	ld a, [wEnemyMonFainted]
-	and a
-	jr z, .Skip
-	farcall PlayerAbilityFirstSwitch
-	jr .finish
-
-.Skip
 	farcall SentOutAbility
-.finish
 	pop af
 	ret
 
@@ -2520,15 +2506,7 @@ HandlePlayerMonFaint:
 	call HandleEnemySwitch
 	jp z, WildFled_EnemyFled_LinkBattleCanceled
 	call DoubleSwitch
-	ld a, [wPlayerMonFainted]
-	and a
-	jr z, .Skip
-	farcall EnemyAbilityFirst
-	jr .Finish
-
-.Skip
-	farcall PlayerAbilityFirstSwitch
-.Finish
+	farcall SentOutAbilityBoth
 	jp ResetBothAbilitiesByte
 
 UpdateFaintedPlayerMon:
@@ -2793,8 +2771,12 @@ LostBattle:
 	bit 0, a
 	jr nz, .battle_tower
 
+	ld a, [wLinkMode]
+	and a
+	jr nz, .LostLinkBattle
+
 	ld a, [wBattleType]
-	dec a ; wild?
+	cp BATTLETYPE_CANLOSE
 	jr z, .no_loss_text
 
 ;	ld hl, wLossTextPointer
@@ -2837,10 +2819,6 @@ LostBattle:
 	jp ClearBGPalettes
 
 .no_loss_text
-	ld a, [wLinkMode]
-	and a
-	jr nz, .LostLinkBattle
-
 ; Greyscale
 	ld b, SCGB_BATTLE_GRAYSCALE
 	call GetSGBLayout
@@ -3358,7 +3336,7 @@ FinalPkmnAnimation:
 	ld hl, wLossTextPointer
 	ld a, [hli]
 	ld h, [hl]
-	and h
+	or h
 	ret z
 
 	farcall FindAliveEnemyMons
@@ -3677,7 +3655,7 @@ TryToRunAwayFromBattle:
 	jr z, .SkipRunAway
 	ld a, [wPlayerAbility]
 	cp RUN_AWAY
-	jp z, .fled
+	jp z, .can_escape
 	ld a, [wEnemyAbility]
 	cp ARENA_TRAP
 	jp z, .ArenaTrap
@@ -3840,23 +3818,22 @@ TryToRunAwayFromBattle:
 	ld a, [wPlayerAbility]
 	cp LEVITATE
 	jp z, .SkipRunAway
-	ld hl, wBattleMonType1
-	ld a, [hli]
+; hl must be preserved for .SkipRunAway
+	ld a, [wBattleMonType1]
 	cp FLYING
 	jp z, .SkipRunAway
-	ld a, [hl]
+	ld a, [wBattleMonType2]
 	cp FLYING
 	jp z, .SkipRunAway
 	jr .TryToRunAbilityName
 
 .MagnetPull:
-	ld hl, wBattleMonType1
-	ld a, [hli]
+	ld a, [wBattleMonType1]
 	cp STEEL
-	jp z, .TryToRunAbilityName
-	ld a, [hl]
+	jr z, .TryToRunAbilityName
+	ld a, [wBattleMonType2]
 	cp STEEL
-	jp z, .TryToRunAbilityName
+	jr z, .TryToRunAbilityName
 	jp .SkipRunAway
 
 .ShadowTag:
@@ -4383,6 +4360,7 @@ UseOpponentItem:
 	callfar ConsumeHeldItem
 	ld hl, RecoveredUsingText
 	call StdBattleTextbox
+	farcall UnburdenScript
 	ret
 
 ItemRecoveryAnim:
@@ -4488,16 +4466,16 @@ UseConfusionHealingItem:
 	ld [bc], a
 	ld a, [wBattleMode]
 	dec a
-	ret z
+	jr z, .unburden
 	ld [hl], $0
-	farcall UnburdenScript
-	ret
+	jr .unburden
 
 .do_partymon
 	call GetPartymonItem
 	xor a
 	ld [bc], a
 	ld [hl], a
+.unburden
 	farcall UnburdenScript
 	ret
 
@@ -5901,41 +5879,27 @@ CheckPlayerHasUsableMoves:
 	ld hl, STRUGGLE
 	call GetMoveIDFromIndex
 	ld [wCurPlayerMove], a
+	ld hl, wBattleMonMoves
+	ld de, wBattleMonPP
 	ld a, [wPlayerDisableCount]
-	and a
-	ld hl, wBattleMonPP
-	jr nz, .disabled
-
-	ld a, [hli]
-	or [hl]
-	inc hl
-	or [hl]
-	inc hl
-	or [hl]
-	and PP_MASK
-	ret nz
-	jr .force_struggle
-
-.disabled
 	swap a
 	and $f
-	ld b, a
-	ld d, NUM_MOVES + 1
-	xor a
+	ld b, a ; slot of the disabled move (1-4), or 0
+	ld c, NUM_MOVES
 .loop
-	dec d
-	jr z, .done
-	ld c, [hl]
-	inc hl
 	dec b
-	jr z, .loop
-	or c
-	jr .loop
-
-.done
-	; Bug: this will result in a move with PP Up confusing the game.
-	and a ; should be "and PP_MASK"
+	jr z, .next
+	ld a, [de]
+	and PP_MASK
+	jr z, .next
+	ld a, [wPlayerBloodMoon]
+	call CheckBloodMoonLock
 	ret nz
+.next
+	inc hl
+	inc de
+	dec c
+	jr nz, .loop
 
 .force_struggle
 	ld hl, BattleText_MonHasNoMovesLeft
@@ -5943,6 +5907,27 @@ CheckPlayerHasUsableMoves:
 	ld c, 60
 	call DelayFrames
 	xor a
+	ret
+
+CheckBloodMoonLock:
+; Input: a = user's Blood Moon flag, hl = pointer to a move
+; Return z if the move is Blood Moon and can't be used twice in a row.
+; Preserves everything but a.
+	and a
+	jr z, .usable
+	push hl
+	push de
+	push bc
+	ld b, [hl]
+	call GetMoveEffect
+	pop bc
+	pop de
+	pop hl
+	cp EFFECT_BLOOD_MOON
+	ret
+
+.usable
+	inc a ; nz
 	ret
 
 ParseEnemyAction:
@@ -5975,8 +5960,11 @@ ParseEnemyAction:
 
 	ld hl, wEnemySubStatus5
 	bit SUBSTATUS_ENCORED, [hl]
+	jr z, .link_not_encored
 	ld a, [wLastEnemyMove]
+	and a ; a Choice item can lock the user before it has used a move
 	jp nz, .finish
+.link_not_encored
 	push hl
 	farcall SetChoiceLock
 	pop hl
@@ -5991,7 +5979,8 @@ ParseEnemyAction:
 	bit SUBSTATUS_ENCORED, [hl]
 	jr z, .skip_encore
 	ld a, [wLastEnemyMove]
-	jp .finish
+	and a ; a Choice item can lock the user before it has used a move
+	jp nz, .finish
 
 .skip_encore
 	call CheckEnemyLockedIn
@@ -6014,15 +6003,8 @@ ParseEnemyAction:
 	cp [hl]
 	jr z, .disabled
 	ld a, [wEnemyBloodMoon]
-	and a
-	jr z, .move_not_disabled
-
-	ld a, [wEnemyMoveStruct + MOVE_EFFECT]
-
-	cp EFFECT_BLOOD_MOON
+	call CheckBloodMoonLock
 	jr z, .disabled
-
-.move_not_disabled
 	ld a, [de]
 	and PP_MASK
 	jr nz, .enough_pp
@@ -6055,6 +6037,10 @@ ParseEnemyAction:
 	ld a, [hl]
 	and a
 	jr z, .loop2
+	ld a, [wEnemyBloodMoon]
+	call CheckBloodMoonLock
+	jr z, .loop2
+	ld a, [hl]
 	ld hl, wEnemyMonPP
 	add hl, bc
 	ld b, a
@@ -6226,24 +6212,28 @@ LoadEnemyMon:
 
 ; 50% chance of getting item 1, 5% for item 2
 	call BattleRandom
+	ld b, a
 	cp 5 percent
 	ld a, [wBaseItem2]
-	jr nc, .UpdateItem
-	cp 50 percent + 1
+	jr c, .UpdateItem
+	ld a, b
+	cp 55 percent
 	ld a, [wBaseItem1]
-	jr nc, .UpdateItem
+	jr c, .UpdateItem
 	ld a, NO_ITEM
 	jr .UpdateItem
 
 .compoundeyes:
 ; 60% chance of getting item 1, 20% for item 2
 	call BattleRandom
+	ld b, a
 	cp 20 percent
 	ld a, [wBaseItem2]
-	jr nc, .UpdateItem
-	cp 60 percent + 1
+	jr c, .UpdateItem
+	ld a, b
+	cp 80 percent
 	ld a, [wBaseItem1]
-	jr nc, .UpdateItem
+	jr c, .UpdateItem
 	ld a, NO_ITEM
 
 .UpdateItem:
@@ -7003,6 +6993,7 @@ ApplyPrzEffectOnSpeed:
 .enemy
 	call CheckNeutralGas
 	jr z, .SkipQuickFeetEnemy
+	ld a, [wEnemyAbility]
 	cp QUICK_FEET
 	ret z
 .SkipQuickFeetEnemy
@@ -7025,6 +7016,11 @@ ApplyPrzEffectOnSpeed:
 .enemy_ok
 	ld [hl], b
 	ret
+
+ApplyBrnAndSlowStartEffects:
+	call ApplySlowStartOnSpeed
+	call ApplySlowStartOnAttack
+	; fallthrough
 
 ApplyBrnEffectOnAttack:
 	ldh a, [hBattleTurn]
@@ -7558,7 +7554,7 @@ GiveExperiencePoints:
 	inc hl
 	ld a, [wPlayerID + 1]
 	cp [hl]
-	xor a
+	ld a, 0 ; not xor a; preserve the zero flag
 	jr z, .no_boost
 
 .boosted
@@ -7936,11 +7932,6 @@ Text_MonGainedExpPoint:
 	text_far Text_Gained
 	text_asm
 	ld hl, TextJump_StringBuffer2ExpPoints
-	ld a, [wGivingExperienceToExpShareHolders]
-	and a
-	ret z
-
-	ld hl, ExpPointsFromShareText
 	ld a, [wStringBuffer2 + 2] ; IsTradedMon
 	and a
 	ret z
@@ -7954,10 +7945,6 @@ TextJump_ABoostedStringBuffer2ExpPoints:
 
 TextJump_StringBuffer2ExpPoints:
 	text_far Text_StringBuffer2ExpPoints
-	text_end
-
-ExpPointsFromShareText:
-	text_far Text_ExpPointsFromShareText
 	text_end
 
 AnimateExpBar:
@@ -8259,6 +8246,8 @@ WithdrawMonText:
 ; depending on HP the message is different
 	push de
 	push bc
+	xor a
+	ldh [hMultiplicand + 0], a
 	ld hl, wEnemyMonHP + 1
 	ld de, wEnemyHPAtTimeOfPlayerSwitch + 1
 	ld b, [hl]
@@ -8280,6 +8269,7 @@ WithdrawMonText:
 .shift
 	rra
 	rr b
+	srl c
 	and a
 	jr nz, .shift
 .shift_done
@@ -9520,21 +9510,27 @@ BattleStartMessage:
 	ret
 
 InitEnemyForm:
+; Clear the form left over from the last Pokemon shown
+	ld hl, wBufferMonForm
+	ld a, [hl]
+	and $ff ^ (CAUGHT_FORM_1_MASK | CAUGHT_FORM_2_MASK)
+	ld [hl], a
+; Trainers' Pokemon always use the plain form
+	ld a, [wBattleMode]
+	dec a
+	ret nz
 	call BattleRandom
 	cp 33 percent + 1
 	ret c
 	call BattleRandom
 	cp 50 percent
-	jr nc, .Water
-	ld hl, wBufferMonForm
 	ld a, [hl]
+	jr nc, .Water
 	or CAUGHT_FORM_1_MASK
 	ld [hl], a
 	ret
 
 .Water
-	ld hl, wBufferMonForm
-	ld a, [hl]
 	or CAUGHT_FORM_2_MASK
 	ld [hl], a
 	ret

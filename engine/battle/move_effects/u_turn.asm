@@ -27,9 +27,7 @@ BattleCommand_UTurn:
 	ld [wEnemyMonFainted], a
 
 .Skip
-	call BattleCommand_Teleport.PlayerUTurn
-	callfar PursuitSwitch
-	ret
+	jp BattleCommand_Teleport.PlayerUTurn
 
 .enemy_turn:
 	farcall FindAliveEnemyMons

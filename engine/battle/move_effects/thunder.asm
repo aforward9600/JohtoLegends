@@ -11,7 +11,6 @@ BattleCommand_ThunderAccuracy:
 	cp WEATHER_RAIN
 	jr z, .rain
 	cp WEATHER_SUN
-	cp WEATHER_HAIL
 	ret nz
 	ld [hl], 50 percent + 1
 	ret

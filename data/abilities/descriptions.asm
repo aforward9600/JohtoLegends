@@ -699,7 +699,7 @@ StrongJawDesc:
 	next1 "moves.@"
 
 ToughClawsDesc:
-	db    "Powers up claw"
+	db    "Powers up contact"
 	next1 "moves.@"
 
 SlowStartDesc:

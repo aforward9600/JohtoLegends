@@ -49,8 +49,7 @@ BattleCommand_KnockOff:
 	ld a, c
 	cp SPEED
 	jr nz, .reset_encore_count
-	farcall CalcPlayerStats
-	farcall CalcEnemyStats
+	farcall CalcBothBattleStats
 
 .reset_encore_count
 	ld hl, wEnemyEncoreCount

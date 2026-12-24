@@ -19,8 +19,7 @@ BattleCommand_StartSandstorm:
 .AfterWeatherRock
 	ld [wWeatherCount], a
 	farcall AnimateCurrentMove
-	farcall CalcPlayerStats
-	farcall CalcEnemyStats
+	farcall CalcBothBattleStats
 	ld hl, SandstormBrewedText
 	jp StdBattleTextbox
 

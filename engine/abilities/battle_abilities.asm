@@ -41,7 +41,7 @@ SetEnemyAbility::
 	ld a, [wOtherTrainerType]
 	bit TRAINERTYPE_ABILITY_F, a
 	jr z, .Ability1
-	ld a, [wCurPartyMon]
+	ld a, [wCurOTMon]
 	ld hl, wOTPartyMon1CaughtAbility
 	call GetPartyLocation
 	ld a, [hl]
@@ -87,12 +87,9 @@ SetEnemyAbility::
 	jr .FullyFinishEnemyAbility
 
 SentOutAbilityBoth::
-	ld a, [wEnemyAbility]
-	cp NEUTRAL_GAS
-	jp z, EnemyNeutralGas
-	ld a, [wPlayerAbility]
-	cp NEUTRAL_GAS
-	jp z, PlayerNeutralGas
+; Both sides' entrance abilities activate, fastest first.
+	call ClearPendingAbilities
+	call CalcBothBattleStats
 	ld de, wBattleMonSpeed
 	ld hl, wEnemyMonSpeed
 	ld c, 2
@@ -100,52 +97,68 @@ SentOutAbilityBoth::
 	jr z, .speed_tie
 	jr nc, .player_goes_first
 .enemy_goes_first
-	call BattleCommand_SwitchTurnAbilities
-	call EnemyAbilityFirst
-	call BattleCommand_SwitchTurnAbilities
-	jp PlayerAbilityFirst
+	call SetEnemyTurn
+	call UserEntranceAbility
+	call SetPlayerTurn
+	jp UserEntranceAbility
 
 .player_goes_first
-	call PlayerAbilityFirst
-	call BattleCommand_SwitchTurnAbilities
-	call EnemyAbilityFirst
-	jp BattleCommand_SwitchTurnAbilities
+	call SetPlayerTurn
+	call UserEntranceAbility
+	call SetEnemyTurn
+	call UserEntranceAbility
+	jp SetPlayerTurn
 
 .speed_tie
 	call BattleRandom
+	ld b, a
+; Linked games share the same random numbers but see opposite sides
+	ldh a, [hSerialConnectionStatus]
+	cp USING_INTERNAL_CLOCK
+	ld a, b
+	jr nz, .got_random
+	cpl
+.got_random
 	cp 50 percent + 1
 	jr c, .player_goes_first
 	jr .enemy_goes_first
 
-PlayerAbilityFirstSwitch::
+ClearPendingAbilities:
 	xor a
+	ld [wPlayerMonFainted], a
 	ld [wEnemyMonFainted], a
-	call BattleCommand_SwitchTurnAbilities
-	call PlayerAbilityFirst
-	call BattleCommand_SwitchTurnAbilities
-	jp EnemyAbilityFirst
+	ret
 
 SentOutAbility::
+; The turn must be set to the side that sent out a Pokemon.
 	ld a, [wBothPokemonFainted]
 	cp $1
 	ret z
+; If the other side used U-Turn to knock out this side's last Pokemon,
+; its own entrance ability is still waiting for a target.
+	ld a, [wPlayerMonFainted]
+	ld b, a
 	ldh a, [hBattleTurn]
 	and a
-	jr z, PlayerAbilityFirst
+	jr z, .got_pending
+	ld a, [wEnemyMonFainted]
+	ld b, a
+.got_pending
+	ld a, b
+	and a
+	jr nz, SentOutAbilityBoth
+	call ClearPendingAbilities
+; Stats were loaded before the new ability and substatuses were set
+	call CalcBothBattleStats
+	; fallthrough
 
-EnemyAbilityFirst::
-	xor a
-	ld [wPlayerMonFainted], a
-	ld a, [wEnemyAbility]
+UserEntranceAbility:
+	call GetUserAbility
 	cp NEUTRAL_GAS
-	jp z, EnemyNeutralGas
-	jr DoEntranceAbilities
-
-PlayerAbilityFirst:
-	ld a, [wPlayerAbility]
-	cp NEUTRAL_GAS
-	jp z, PlayerNeutralGas
-DoEntranceAbilities:
+	jp z, UserNeutralGas
+	call CheckNeutralGas
+	ret z
+	call GetUserAbility
 	ld de, 3
 	ld hl, .FirstAbilities
 	call IsInArray
@@ -178,20 +191,7 @@ DoEntranceAbilities:
 	xor a
 	ld [wEffectFailed], a
 	ld [wAttackMissed], a
-	ld a, BATTLE_VARS_SUBSTATUS4_OPP
-	call GetBattleVar
-	bit SUBSTATUS_MIST, a
-	jr nz, .IntimidateBlocked
-	ldh a, [hBattleTurn]
-	and a
-	jr nz, .Player
-	ld a, [wEnemySubStatus4]
-	jr .next
-
-.Player
-	ld a, [wPlayerSubStatus4]
-.next
-	bit SUBSTATUS_SUBSTITUTE, a
+	call CheckSubstituteOpp
 	ret nz
 	call AnimateUserAbility
 	call GetTargetAbility
@@ -199,8 +199,16 @@ DoEntranceAbilities:
 	ld de, 1
 	call IsInArray
 	jr c, .IntimidateBlocked
+	ld a, BATTLE_VARS_SUBSTATUS4_OPP
+	call GetBattleVar
+	bit SUBSTATUS_MIST, a
+	jr nz, .IntimidateMist
 	farcall BattleCommand_AttackDown
 	farcall BattleCommand_StatDownMessage
+; Don't react to a drop that didn't happen
+	ld a, [wFailedMessage]
+	and a
+	jp nz, ResetAllMisses
 	call GetTargetAbility
 	cp RATTLED
 	jp z, RattledAbility
@@ -215,17 +223,8 @@ DoEntranceAbilities:
 	ld hl, AttackNotLoweredText
 	jp StdBattleTextbox
 
-.IntimidateContrary:
-	call BattleCommand_SwitchTurnAbilities
-	ld b, ATTACK
-	farcall RaiseStat
-	ld a, [wFailedMessage]
-	and a
-	jp nz, BattleCommand_SwitchTurnAbilities
-	ld de, ANIM_ENEMY_STAT_DOWN
-	farcall Call_PlayBattleAnim
-	call BattleCommand_SwitchTurnAbilities
-	ld hl, IntimidateContraryText
+.IntimidateMist:
+	ld hl, ProtectedByMistText
 	jp StdBattleTextbox
 
 .Trace:
@@ -249,7 +248,7 @@ DoEntranceAbilities:
 	and a
 	ld hl, EnemyTraceText
 	call StdBattleTextbox
-	jp EnemyAbilityFirst
+	jp UserEntranceAbility
 
 .PlayerTrace:
 	ld a, [wEnemyAbility]
@@ -259,7 +258,7 @@ DoEntranceAbilities:
 	and a
 	ld hl, PlayerTraceText
 	call StdBattleTextbox
-	jp PlayerAbilityFirst
+	jp UserEntranceAbility
 
 .MoldBreaker:
 	call AnimateUserAbility
@@ -272,27 +271,16 @@ DoEntranceAbilities:
 	jp StdBattleTextbox
 
 .ScreenClean:
-	ld hl, wEnemyScreens
-	ld a, [hl]
-	res SCREENS_REFLECT, [hl]
-	res SCREENS_LIGHT_SCREEN, [hl]
-	call .CheckScreens
-
-.PlayerScreens:
 	ld hl, wPlayerScreens
-	ld a, [hl]
+	ld a, [wEnemyScreens]
+	or [hl]
+	and 1 << SCREENS_REFLECT | 1 << SCREENS_LIGHT_SCREEN
+	ret z
 	res SCREENS_REFLECT, [hl]
 	res SCREENS_LIGHT_SCREEN, [hl]
-	jp .CheckScreens
-
-.CheckScreens
-	push af
-	and 1 << SCREENS_REFLECT
-	jr z, .reflect_done
-.reflect_done
-	pop af
-	and 1 << SCREENS_LIGHT_SCREEN
-	ret z
+	ld hl, wEnemyScreens
+	res SCREENS_REFLECT, [hl]
+	res SCREENS_LIGHT_SCREEN, [hl]
 	call AnimateUserAbility
 	ld hl, ScreenCleanText
 	jp StdBattleTextbox
@@ -330,6 +318,7 @@ DoEntranceAbilities:
 	ld [wBattleWeather], a
 	ld a, 5
 	ld [wWeatherCount], a
+	call CalcBothBattleStats
 	ld de, ANIM_IN_SUN
 	farcall FarPlayBattleAnimation
 	ld hl, SunGotBrightText
@@ -344,6 +333,7 @@ DoEntranceAbilities:
 	ld [wBattleWeather], a
 	ld a, 5
 	ld [wWeatherCount], a
+	call CalcBothBattleStats
 	ld de, ANIM_IN_HAIL
 	farcall FarPlayBattleAnimation
 	ld hl, HailStartsText
@@ -358,6 +348,7 @@ DoEntranceAbilities:
 	ld [wBattleWeather], a
 	ld a, 5
 	ld [wWeatherCount], a
+	call CalcBothBattleStats
 	ld de, ANIM_IN_RAIN
 	farcall FarPlayBattleAnimation
 	ld hl, DownpourText
@@ -372,6 +363,7 @@ DoEntranceAbilities:
 	ld [wBattleWeather], a
 	ld a, 5
 	ld [wWeatherCount], a
+	call CalcBothBattleStats
 	ld de, ANIM_IN_SANDSTORM
 	farcall FarPlayBattleAnimation
 	ld hl, SandstormBrewedText
@@ -395,8 +387,7 @@ DoEntranceAbilities:
 	pop af
 	ld [wPlayerSlowStartCount], a
 .FinishSlowStart:
-	farcall CalcPlayerStats
-	farcall CalcEnemyStats
+	call CalcBothBattleStats
 	call MoveDelayAbility
 	ld hl, SlowStartText
 	jp StdBattleTextbox
@@ -422,12 +413,7 @@ DoEntranceAbilities:
 
 INCLUDE "data/abilities/no_intimidate_abilities.asm"
 
-EnemyNeutralGas:
-	call BattleCommand_SwitchTurnAbilities
-	call PlayerNeutralGas
-	jp BattleCommand_SwitchTurnAbilities
-
-PlayerNeutralGas:
+UserNeutralGas:
 	call AnimateUserAbility
 	call MoveDelayAbility
 	ld hl, NeutralGasText
@@ -499,30 +485,18 @@ CheckContactAbilities:
 	jp z, .rattled
 	cp JUSTIFIED
 	jp z, .justified
+	cp WEAK_ARMOR
+	jp z, .weakarmor
 .AfterCursedBody
-	call GetUserCurrentMove
-	push af
-	ld hl, NoContactMoves
-	call CheckMoveInListAbilities
-	jp c, .NoContactMoves
-	pop af
-	ld hl, SpecialContactMoves
-	call CheckMoveInListAbilities
-	jr c, .SpecialContactMoves
-	ld a, BATTLE_VARS_MOVE_TYPE
-	call GetBattleVar
-	cp SPECIAL
+	cp STENCH
+	jr z, .Stench
+	call CheckContactMove
 	ret nc
-	cp STATUS
-	ret nc
-.SpecialContactMoves
 	call CheckIfHPIsZeroAbilitiesFoe
 	jr z, .ReconveneContact
 	call GetUserAbility
 	cp POISON_TOUCH
 	jr z, .PoisonTouch
-	cp STENCH
-	jr z, .Stench
 .ReconveneContact:
 	call GetTargetAbility
 	ld de, 3
@@ -545,7 +519,17 @@ CheckContactAbilities:
 	call GetTargetAbility
 	cp SHIELD_DUST
 	jr z, .ReconveneContact
+	cp IMMUNITY
+	jr z, .ReconveneContact
+	cp LEAF_GUARD
+	call z, .LeafGuard
+	jr z, .ReconveneContact
 	call CheckSubstituteOpp
+	jr nz, .ReconveneContact
+; SafeguardAbilities checks the user's side. SwitchTurn preserves flags
+	call SwitchTurn
+	call SafeguardAbilities
+	call SwitchTurn
 	jr nz, .ReconveneContact
 	call BattleRandom
 	cp 30 percent + 1
@@ -603,9 +587,16 @@ CheckContactAbilities:
 	call JustifiedAbility
 	jp .AfterCursedBody
 
-.NoContactMoves:
-	pop af
-	ret
+.weakarmor:
+; Any physical hit activates it, not just contact
+	ld a, BATTLE_VARS_MOVE_TYPE
+	call GetBattleVar
+	cp SPECIAL
+	jp nc, .AfterCursedBody
+	call CheckIfHPIsZeroAbilitiesFoe
+	jp z, .AfterCursedBody
+	call .WeakArmor
+	jp .AfterCursedBody
 
 .ContactAbilities:
 	dbw STATIC,       .Static
@@ -616,16 +607,24 @@ CheckContactAbilities:
 	dbw EFFECT_SPORE, .EffectSpore
 	dbw PERISH_BODY,  .PerishBody
 	dbw AFTERMATH,    .Aftermath
-	dbw WEAK_ARMOR,   .WeakArmor
 	dbw PICKPOCKET,   .Pickpocket
 	dbw TANGLING_HAIR, .TanglingHair
 	db -1
 
 .TanglingHair:
 	call BattleCommand_SwitchTurnAbilities
+; BattleCommand_SpeedDown would end the attacker's move if Clear Body blocked it
+	call GetTargetAbility
+	cp CLEAR_BODY
+	jr z, .TanglingHairBlocked
 	farcall BattleCommand_SpeedDown
 	call AnimateUserAbility
 	farcall BattleCommand_StatDownMessage
+	jp BattleCommand_SwitchTurnAbilities
+
+.TanglingHairBlocked:
+	call AnimateUserAbility
+	call PreventAbilityText
 	jp BattleCommand_SwitchTurnAbilities
 
 .TanglingHairContrary:
@@ -643,7 +642,7 @@ CheckContactAbilities:
 	call SafeguardAbilities
 	ret nz
 	call GetUserAbility
-	cp IMMUNITY
+	cp LIMBER
 	ret z
 	cp LEAF_GUARD
 	call z, .LeafGuard
@@ -657,6 +656,7 @@ CheckContactAbilities:
 	call BattleCommand_SwitchTurnAbilities
 	farcall FinishParalysis
 	call SynchronizeParalyzeCheck
+	farcall UseHeldStatusHealingItem
 	jp BattleCommand_SwitchTurnAbilities
 
 .PoisonPoint:
@@ -688,6 +688,7 @@ CheckContactAbilities:
 	ld hl, WasPoisonedText
 	call StdBattleTextbox
 	call SynchronizePoisonCheck
+	farcall UseHeldStatusHealingItem
 	jp BattleCommand_SwitchTurnAbilities
 
 .LeafGuard:
@@ -702,7 +703,7 @@ CheckContactAbilities:
 	call SafeguardAbilities
 	ret nz
 	call GetUserAbility
-	cp IMMUNITY
+	cp WATER_VEIL
 	ret z
 	cp LEAF_GUARD
 	call z, .LeafGuard
@@ -715,13 +716,21 @@ CheckContactAbilities:
 	call AnimateOppAbility
 	call BattleCommand_SwitchTurnAbilities
 	farcall BurnOpponent
+	ld hl, WasBurnedText
+	call StdBattleTextbox
 	call SynchronizeBurnCheck
+	farcall UseHeldStatusHealingItem
 	jp BattleCommand_SwitchTurnAbilities
 
 .EffectSpore:
 	call GetUserAbility
 	cp OVERCOAT
 	ret z
+	cp LEAF_GUARD
+	call z, .LeafGuard
+	ret z
+	call SafeguardAbilities
+	ret nz
 	call BattleCommand_SwitchTurnAbilities
 	call BattleRandom
 	cp 30 percent + 1
@@ -730,7 +739,6 @@ CheckContactAbilities:
 	call GetBattleVar
 	and a
 	jp nz, BattleCommand_SwitchTurnAbilities
-	call AnimateUserAbility
 	call BattleRandom
 	cp 33 percent + 1
 	jr c, .EffectSporePoison
@@ -740,6 +748,10 @@ CheckContactAbilities:
 	ld b, ELECTRIC
 	call CheckIfTargetIsGivenTypeAbility
 	jp z, BattleCommand_SwitchTurnAbilities
+	call GetTargetAbility
+	cp LIMBER
+	jp z, BattleCommand_SwitchTurnAbilities
+	call AnimateUserAbility
 	farcall BattleCommand_ParalyzeTarget
 	jr .FinishEffectSpore
 
@@ -750,15 +762,28 @@ CheckContactAbilities:
 	ld b, STEEL
 	call CheckIfTargetIsGivenTypeAbility
 	jp z, BattleCommand_SwitchTurnAbilities
+	call GetTargetAbility
+	cp IMMUNITY
+	jp z, BattleCommand_SwitchTurnAbilities
+	call AnimateUserAbility
 	farcall BattleCommand_PoisonTarget
 	jr .FinishEffectSpore
 
 .EffectSporeSleep:
+	call GetTargetAbility
+	cp VITAL_SPIRIT
+	jp z, BattleCommand_SwitchTurnAbilities
+	cp INSOMNIA
+	jp z, BattleCommand_SwitchTurnAbilities
+	call AnimateUserAbility
 	farcall BattleCommand_SleepHit
 .FinishEffectSpore:
 	jp BattleCommand_SwitchTurnAbilities
 
 .RoughSkin:
+	call GetUserAbility
+	cp MAGIC_GUARD
+	ret z
 	call AnimateOppAbility
 	farcall GetEighthMaxHP
 	farcall SubtractHPFromUser
@@ -802,18 +827,20 @@ CheckContactAbilities:
 	jp StdBattleTextbox
 
 .Aftermath:
+; Only activates if the hit knocked out the ability's holder
+	call CheckIfHPIsZeroAbilitiesFoe
+	ret nz
 	call GetUserAbility
 	cp DAMP
 	ret z
-	call BattleCommand_SwitchTurnAbilities
-	call CheckFaintAbilities
-	ret nz
-	call BattleCommand_SwitchTurnAbilities
+	cp MAGIC_GUARD
+	ret z
 	call AnimateOppAbility
 	farcall GetQuarterMaxHP
 	farcall SubtractHPFromUser
 	ld hl, AftermathText
-	jp StdBattleTextbox
+	call StdBattleTextbox
+	jp CheckFaintAbilities
 
 .CuteCharm:
 	call BattleRandom
@@ -838,9 +865,6 @@ CheckContactAbilities:
 	jp StdBattleTextbox
 
 .WeakArmor:
-	call CheckFaintTargetAbilities
-	ret z
-.ContinueWeakArmor
 	call AnimateOppAbility
 ; LowerStatPop lowers the stat of whoever's turn it is
 	call BattleCommand_SwitchTurnAbilities
@@ -861,25 +885,64 @@ CheckContactAbilities:
 	jp BattleCommand_SwitchTurnAbilities
 
 .Pickpocket:
-	call CheckFaintTargetAbilities
+; Carry means the attacker fainted, so don't use CheckFaintTargetAbilities
+	call CheckIfHPIsZeroAbilitiesFoe
 	ret z
 	call GetUserAbility
 	cp STICKY_HOLD
 	ret z
-	ld a, [hBattleTurn]
+	ldh a, [hBattleTurn]
 	and a
 	ld hl, wBattleMonItem
-	jr z, .got_item
+	ld de, wEnemyMonItem
+	jr z, .got_items
 	ld hl, wEnemyMonItem
-.got_item
+	ld de, wBattleMonItem
+.got_items
+; The ability's holder can't already have an item
+	ld a, [de]
+	and a
+	ret nz
 	ld a, [hl]
 	and a
 	ret z
+; Can't steal mail
+	ld d, a
+	farcall ItemIsMail
+	jr nc, .steal_item
+	and a ; clear carry
+	ret
+
+.steal_item
 	call AnimateOppAbility
 	call BattleCommand_SwitchTurnAbilities
 	farcall BattleCommand_Thief
 	call BattleCommand_SwitchTurnAbilities
 .NoContactAilities:
+	ret
+
+CheckContactMove:
+; Returns carry if the user's current move makes contact
+; Use the move struct, since the AI scores moves without setting wCurEnemyMove
+	ld a, BATTLE_VARS_MOVE_ANIM
+	call GetBattleVar
+	push af
+	ld hl, NoContactMoves
+	call CheckMoveInListAbilities
+	jr c, .no_contact
+	pop af
+	ld hl, SpecialContactMoves
+	call CheckMoveInListAbilities
+	ret c
+; Any other physical move makes contact
+	ld a, BATTLE_VARS_MOVE_TYPE
+	call GetBattleVar
+	cp SPECIAL
+	ret
+
+.no_contact
+	pop af
+	and a
 	ret
 
 NoContactMoves:
@@ -893,16 +956,19 @@ NoContactMoves:
 	dw EGG_BOMB
 	dw EXPLOSION
 	dw FISSURE
+	dw GUNK_SHOT
 	dw ICE_SHARD
 	dw ICICLE_CRASH
 	dw ICICLE_SPEAR
 	dw MAGNITUDE
+	dw METEOASSAULT
 	dw PAY_DAY
 	dw PETAL_BLIZZ
 	dw PIN_MISSILE
 	dw POISON_STING
 	dw PRESENT
 	dw PSYCHO_CUT
+	dw RAGING_FURY
 	dw RAZOR_LEAF
 	dw ROCK_BLAST
 	dw ROCK_SLIDE
@@ -918,12 +984,100 @@ NoContactMoves:
 	dw SPIKE_CANNON
 	dw STONE_EDGE
 	dw TWINEEDLE
+if DEF(_NOPSS)
+; Physical by type in this build, but still not contact
+	dw ACID
+	dw ACID_SPRAY
+	dw AEROBLAST
+	dw AIR_CUTTER
+	dw AIR_SLASH
+	dw ANCIENTPOWER
+	dw AURA_SPHERE
+	dw BELCH
+	dw BUG_BUZZ
+	dw DARK_PULSE
+	dw EARTH_POWER
+	dw ECHOED_VOICE
+	dw FLASH_CANNON
+	dw FOCUS_BLAST
+	dw GUST
+	dw HURRICANE
+	dw HYPER_BEAM
+	dw HYPER_VOICE
+	dw JURASSICBEAM
+	dw MIRROR_SHOT
+	dw MUD_BOMB
+	dw MUD_SHOT
+	dw MUD_SLAP
+	dw POWER_GEM
+	dw RAZOR_WIND
+	dw ROUND_M
+	dw SIGNAL_BEAM
+	dw SIGNAL_WAVE
+	dw SILVER_WIND
+	dw SLUDGE
+	dw SLUDGE_BOMB
+	dw SLUDGE_WAVE
+	dw SMOG
+	dw SNARL
+	dw SNORE
+	dw SONICBOOM
+	dw SWIFT
+	dw TRI_ATTACK
+	dw VENOSHOCK
+endc
 	dw -1
 
 SpecialContactMoves:
 	dw GRASS_KNOT
 	dw DRAININGKISS
 	dw PETAL_DANCE
+if DEF(_NOPSS)
+; Special by type in this build, but still contact
+	dw AQUA_JET
+	dw AQUA_TAIL
+	dw ASTONISH
+	dw AVALANCHE
+	dw BLAZE_KICK
+	dw CLAMP
+	dw CRABHAMMER
+	dw DOUBLESLAP
+	dw DRACO_FANG
+	dw DRAGON_CLAW
+	dw DRAGON_RUSH
+	dw DRAGON_TAIL
+	dw DUAL_CHOP
+	dw FIRE_FANG
+	dw FIRE_PUNCH
+	dw FLAME_CHARGE
+	dw FLAME_WHEEL
+	dw FLARE_BLITZ
+	dw ICE_FANG
+	dw ICE_PUNCH
+	dw LEAF_BLADE
+	dw LICK
+	dw NEEDLE_ARM
+	dw NUZZLE
+	dw OUTRAGE
+	dw PIXIE_PUNCH
+	dw PLAY_ROUGH
+	dw POWER_WHIP
+	dw PSYSHIELD
+	dw SHADOW_CLAW
+	dw SHADOW_PUNCH
+	dw SHADOW_SNEAK
+	dw SOLAR_BLADE
+	dw SPARK
+	dw THUNDERPUNCH
+	dw THUNDER_FANG
+	dw VINE_WHIP
+	dw VOLT_TACKLE
+	dw WATERFALL
+	dw WAVE_CRASH
+	dw WILD_CHARGE
+	dw WOOD_HAMMER
+	dw ZEN_HEADBUTT
+endc
 	dw -1
 
 CheckUserStatus:
@@ -1004,9 +1158,7 @@ CheckBoostingAbilities:
 	jp FiftyPercentBoost
 
 .ToughClaws:
-	ld a, BATTLE_VARS_MOVE_TYPE
-	call GetBattleVar
-	cp SPECIAL
+	call CheckContactMove
 	ret nc
 	jp ThirtyPercentBoost
 
@@ -1021,15 +1173,9 @@ CheckBoostingAbilities:
 .Sharpness:
 	ld hl, SharpnessMoves
 .NextMoveBoost
-	ldh a, [hBattleTurn]
-	and a
-	jr z, .PlayerMoveBoost
-	ld a, [wCurEnemyMove]
-	jr .FinishMoveBoost
-
-.PlayerMoveBoost
-	ld a, [wCurPlayerMove]
-.FinishMoveBoost
+; Use the move struct, since the AI scores moves without setting wCurEnemyMove
+	ld a, BATTLE_VARS_MOVE_ANIM
+	call GetBattleVar
 	call CheckMoveInListAbilities
 	ret nc
 	jp FiftyPercentBoost
@@ -1085,15 +1231,8 @@ CheckBoostingAbilities:
 	jp .AfterMarvelScale
 
 .IronFist:
-	ldh a, [hBattleTurn]
-	and a
-	jr z, .PlayerIronFist
-	ld a, [wCurEnemyMove]
-	jr .FinishIronFist
-
-.PlayerIronFist
-	ld a, [wCurPlayerMove]
-.FinishIronFist
+	ld a, BATTLE_VARS_MOVE_ANIM
+	call GetBattleVar
 	ld hl, PunchingMoves
 	call CheckMoveInListAbilities
 	ret nc
@@ -1207,7 +1346,10 @@ CheckBoostingAbilities:
 	and TYPE_MASK
 	and a
 	ret nz
-	ld [hl], b
+; Keep the category bits, contact checks rely on them
+	ld a, [hl]
+	or b
+	ld [hl], a
 	jp TwentyPercentBoost
 
 .Technician:
@@ -1405,11 +1547,22 @@ HustleCheck:
 	ret nc
 	ret
 
-SpeedAbilitiesBoth::
-	call ApplySpeedAbilities
-	call BattleCommand_SwitchTurnAbilities
-	call ApplySpeedAbilities
-	jp BattleCommand_SwitchTurnAbilities
+CalcBothBattleStats::
+; Recalculate both sides' stats. Preserves the turn.
+; CalcPlayerStats and CalcEnemyStats need the turn of the side they calculate,
+; but MachoBraceEffectOnSpeed affects the opponent of whoever's turn it is.
+	ldh a, [hBattleTurn]
+	push af
+	call SetPlayerTurn
+	farcall CalcPlayerStats
+	call SetEnemyTurn
+	farcall MachoBraceEffectOnSpeed
+	farcall CalcEnemyStats
+	call SetPlayerTurn
+	farcall MachoBraceEffectOnSpeed
+	pop af
+	ldh [hBattleTurn], a
+	ret
 
 ApplySpeedAbilities::
 	call CheckNeutralGas
@@ -2344,6 +2497,8 @@ SynchronizeToxicCheck:
 	ld de, wEnemyToxicCount
 .ok
 	set SUBSTATUS_TOXIC, [hl]
+	xor a
+	ld [de], a
 	farcall BattleCommand_SwitchTurnAbilities
 	farcall PoisonOpponent
 	farcall BattleCommand_SwitchTurnAbilities
@@ -2515,20 +2670,26 @@ UsePinchBerry:
 PinchBerryStatUp:
 	ld a, [wAttackMissed]
 	and a
-	ret nz
+	jr nz, UserUnburden
 	farcall BattleCommand_StatUpMessage
+UserUnburden:
+	call BattleCommand_SwitchTurnAbilities
+	call UnburdenScript
+	jp BattleCommand_SwitchTurnAbilities
+
 UnburdenScript:
+; Call after the opponent's held item is used up, like ConsumeHeldItem.
 	call CheckNeutralGas
 	ret z
-	call GetUserAbility
+	call GetTargetAbility
 	cp UNBURDEN
 	ret nz
-	ld a, BATTLE_VARS_SUBSTATUS1
+	ld a, BATTLE_VARS_SUBSTATUS1_OPP
 	call GetBattleVarAddr
 	set SUBSTATUS_UNBURDEN, [hl]
 	ld hl, UnburdenText
 	call StdBattleTextbox
-	jp SpeedAbilitiesBoth
+	jp CalcBothBattleStats
 
 ContraryPinchBerries:
 	callfar GetUserItem
@@ -2564,9 +2725,9 @@ ContraryPinchBerries:
 PinchBerryStatDown:
 	ld a, [wAttackMissed]
 	and a
-	ret nz
+	jp nz, UserUnburden
 	farcall BattleCommand_StatDownMessage
-	jr UnburdenScript
+	jp UserUnburden
 
 PinchBerryAnimation:
 	callfar GetUserItem

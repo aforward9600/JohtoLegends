@@ -16,6 +16,9 @@ ResetBattleParameters::
 	ld [wEnemyToxicSpikes], a
 	ld [wPlayerSwitched], a
 	ld [wEnemySwitched], a
+	ld [wPlayerMonFainted], a
+	ld [wEnemyMonFainted], a
+	ld [wBothPokemonFainted], a
 	ld [wBufferMonFormBuffer], a
 ;	ld [wMoveBounced], a
 	ret
@@ -40,20 +43,35 @@ Core2_NewTurnEndEffects:
 	jr z, .speed_tie
 	jr nc, .player_goes_first
 .enemy_goes_first
-	call SwitchTurnCore2
+	call SetEnemyTurn
 	farcall ResidualDamage
-	call SwitchTurnCore2
+	ld a, [wBattleEnded]
+	and a
+	ret nz
+	call SetPlayerTurn
 	farcall ResidualDamage
 	ret
 
 .player_goes_first
+	call SetPlayerTurn
 	farcall ResidualDamage
-	call SwitchTurnCore2
+	ld a, [wBattleEnded]
+	and a
+	ret nz
+	call SetEnemyTurn
 	farcall ResidualDamage
-	jr SwitchTurnCore2
+	jp SetPlayerTurn
 
 .speed_tie
 	call BattleRandom
+	ld b, a
+; Linked games share the same random numbers but see opposite sides
+	ldh a, [hSerialConnectionStatus]
+	cp USING_INTERNAL_CLOCK
+	ld a, b
+	jr nz, .got_random
+	cpl
+.got_random
 	cp 50 percent + 1
 	jr c, .player_goes_first
 	jr .enemy_goes_first
@@ -865,18 +883,19 @@ endr
 
 StealthRocksCheck:
 	call ToxicSpikesCheck
+	call CheckNeutralGas
+	jr z, .SkipMagicGuard
 	call GetUserAbility
 	cp MAGIC_GUARD
 	ret z
+.SkipMagicGuard
 	ld hl, wPlayerStealthRocks
 	ld de, wBattleMonType
-	ld bc, UpdatePlayerHUD
 	ldh a, [hBattleTurn]
 	and a
 	jr z, .ok
 	ld hl, wEnemyStealthRocks
 	ld de, wEnemyMonType
-	ld bc, UpdateEnemyHUD
 .ok
 	ld a, [hl]
 	and a
@@ -919,6 +938,15 @@ StealthRocksCheck:
 	farcall GetSixteenthMaxHP
 .pop
 	farcall SubtractHPFromTarget
+	ldh a, [hBattleTurn]
+	and a
+	jr nz, .UpdateEnemy
+	farcall UpdatePlayerHUD
+	jr .FinishHUD
+
+.UpdateEnemy
+	farcall UpdateEnemyHUD
+.FinishHUD
 	call WaitBGMap
 	pop de
 	ret
@@ -978,7 +1006,6 @@ ToxicSpikesCheck:
 	ld a, [de]
 	cp FLYING
 	ret z
-.Resume
 	cp STEEL
 	ret z
 	cp POISON
@@ -1014,6 +1041,8 @@ ToxicSpikesCheck:
 	ld de, wEnemyToxicCount
 .ok4
 	set SUBSTATUS_TOXIC, [hl]
+	xor a
+	ld [de], a
 	ld hl, BattleText_UserBadlyPoisonedByToxicSpikes ; "hurt by SPIKES!"
 	call StdBattleTextbox
 .FinishToxicSpikes
@@ -1031,7 +1060,7 @@ ToxicSpikesCheck:
 	jp hl
 
 .LeafGuard
-	ld a, [wBattleWeather]
+	call GetEffectiveWeather
 	cp WEATHER_SUN
 	ret z
 	jp .SkipToxicSpikesAbility
@@ -1040,7 +1069,7 @@ ToxicSpikesCheck:
 	inc de
 	ld a, [de]
 	cp FLYING
-	jr z, .Resume
+	ret z
 .Poison
 	ld hl, wPlayerToxicSpikes
 	ldh a, [hBattleTurn]

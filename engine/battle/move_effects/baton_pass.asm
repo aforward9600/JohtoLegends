@@ -76,6 +76,8 @@ BattleCommand_BatonPass:
 	ld hl, ApplyStatLevelMultiplierOnAllStats
 	call CallBattleCore
 
+	farcall SentOutAbility
+
 	ld hl, SpikesDamage
 	call CallBattleCore
 

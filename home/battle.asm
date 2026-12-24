@@ -267,34 +267,14 @@ GetUserAbility::
 	ret
 
 CheckTargetNeutralGasMoldBreaker::
-	ldh a, [hBattleTurn]
-	and a
-	jr z, .CheckTargetEnemyAbility
-	ld a, [wPlayerAbility]
-	cp NEUTRAL_GAS
-	ret z
-	cp MOLD_BREAKER
-	ret
-
-.CheckTargetEnemyAbility:
-	ld a, [wEnemyAbility]
+	call GetTargetAbility
 	cp NEUTRAL_GAS
 	ret z
 	cp MOLD_BREAKER
 	ret
 
 CheckUserNeutralGasMoldBreaker::
-	ldh a, [hBattleTurn]
-	and a
-	jr z, .CheckUserPlayerAbility
-	ld a, [wEnemyAbility]
-	cp NEUTRAL_GAS
-	ret z
-	cp MOLD_BREAKER
-	ret
-
-.CheckUserPlayerAbility:
-	ld a, [wPlayerAbility]
+	call GetUserAbility
 	cp NEUTRAL_GAS
 	ret z
 	cp MOLD_BREAKER
@@ -350,6 +330,20 @@ CheckCloudNine::
 	ret z
 	ld a, [wPlayerAbility]
 	cp CLOUD_NINE
+	ret
+
+GetEffectiveWeather::
+; Return the weather in a, or WEATHER_NONE if Cloud Nine suppresses it.
+; Neutralizing Gas disables Cloud Nine. Preserves bc, de, and hl.
+	call CheckNeutralGas
+	jr z, .active
+	call CheckCloudNine
+	jr nz, .active
+	xor a ; WEATHER_NONE
+	ret
+
+.active
+	ld a, [wBattleWeather]
 	ret
 
 UnawareCheck::

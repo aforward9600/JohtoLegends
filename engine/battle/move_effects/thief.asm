@@ -129,8 +129,7 @@ BattleCommand_Thief:
 	cp SPEED
 	jr nz, .reset_encore_count
 ; Recalculate Stats if Choice Scarf is stolen
-	farcall CalcPlayerStats
-	farcall CalcEnemyStats
+	farcall CalcBothBattleStats
 
 .reset_encore_count
 	ld hl, wEnemyEncoreCount

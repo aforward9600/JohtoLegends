@@ -391,7 +391,9 @@ CantMove:
 	and $ff ^ (1 << SUBSTATUS_RAMPAGE | 1 << SUBSTATUS_CHARGED)
 	ld [hl], a
 
+	push hl ; farcall clobbers hl
 	farcall ResetFuryCutterCount
+	pop hl
 
 	ld a, BATTLE_VARS_MOVE_ANIM
 	call GetBattleVar
@@ -522,6 +524,7 @@ CheckEnemyTurn:
 .thawing_moves
 	dw FLAME_WHEEL
 	dw SACRED_FIRE
+	dw FLARE_BLITZ
 	dw -1
 
 .not_frozen
@@ -533,7 +536,18 @@ CheckEnemyTurn:
 	res SUBSTATUS_FLINCHED, [hl]
 	ld hl, FlinchedText
 	call StdBattleTextbox
+	call CheckNeutralGas
+	jr z, .SkipSteadfast
+	ld a, [wEnemyAbility]
+	cp STEADFAST
+	jr nz, .SkipSteadfast
+	call BattleCommand_SpeedUp
+	ld a, [wAttackMissed]
+	and a
+	jr nz, .SkipSteadfast
+	call BattleCommand_StatUpMessage
 
+.SkipSteadfast
 	call CantMove
 	jp EndTurn
 
@@ -921,7 +935,6 @@ BattleCommand_CheckObedience:
 
 .levelcap
 	ld a, [wLevelCap]
-	inc a
 	ld b, a
 	ld c, a
 
@@ -1178,8 +1191,7 @@ BattleCommand_DoTurn:
 	ld a, [hl]
 	and PP_MASK
 	jr z, .out_of_pp
-	ld a, [hl]
-	cp 1
+	cp 1 ; a is masked, so this ignores the PP Up bits
 	jr z, .DoOne
 	dec [hl]
 .DoOne
@@ -1291,7 +1303,7 @@ BattleCommand_Critical:
 	xor a
 	ld [wCriticalHit], a
 
-	call CheckNeutralGas
+	call CheckUserNeutralGasMoldBreaker
 	jr z, .SkipShellArmor
 	call GetTargetAbility
 	cp SHELL_ARMOR
@@ -2194,7 +2206,7 @@ BattleCommand_CheckHit:
 	jr .CheckTargetEvasionAbilities
 
 .CheckSand
-	ld a, [wBattleWeather]
+	call GetEffectiveWeather
 	cp WEATHER_SANDSTORM
 	jr nz, .FinishEvasionAbilities
 	pop af
@@ -2203,7 +2215,7 @@ BattleCommand_CheckHit:
 	jr .FinishEvasion
 
 .CheckHail
-	ld a, [wBattleWeather]
+	call GetEffectiveWeather
 	cp WEATHER_HAIL
 	jr nz, .FinishEvasionAbilities
 	pop af
@@ -2232,6 +2244,8 @@ BattleCommand_CheckHit:
 	jr .FinishEvasion
 
 AccuracyCalc:
+ApplyPercentage:
+; Multiply hMultiplicand by a percent. Result in hQuotient.
 	ldh [hMultiplier], a
 	call Multiply
 
@@ -2249,28 +2263,31 @@ BattleCommand_EffectChance:
 	jr nz, .failed
 
 	push hl
+	push bc
 	ld hl, wPlayerMoveStruct + MOVE_CHANCE
 	ldh a, [hBattleTurn]
 	and a
 	jr z, .got_move_chance
 	ld hl, wEnemyMoveStruct + MOVE_CHANCE
 .got_move_chance
+	ld b, [hl]
 	call CheckNeutralGas
 	jr z, .SkipSereneGrace
 	call GetUserAbility
 	cp SERENE_GRACE
 	jr nz, .SkipSereneGrace
-	ld a, [hl]
-	add a, a
-	jr .FinishSereneGrace
+	; Double the chance, capped at 100%
+	sla b
+	jr nc, .SkipSereneGrace
+	ld b, 100 percent
 .SkipSereneGrace
-	ld a, [hl]
-.FinishSereneGrace
+	ld a, b
 	sub 100 percent
 	; If chance was 100%, RNG won't be called (carry not set)
 	; Thus chance will be subtracted from 0, guaranteeing a carry
 	call c, BattleRandom
-	cp [hl]
+	cp b
+	pop bc
 	pop hl
 	ret c
 
@@ -2549,6 +2566,7 @@ BattleCommand_ApplyDamage:
 	cp STURDY
 	jr nz, .SkipSturdy
 	farcall CheckOpponentFullHP
+	ld b, 0 ; clobbered by CheckOpponentFullHP
 	jr nz, .damage
 	farcall BattleCommand_FalseSwipe
 	ld b, 0
@@ -2574,12 +2592,13 @@ BattleCommand_ApplyDamage:
 
 ; check if target is at full HP
 	farcall CheckOpponentFullHP
+	ld b, 0 ; clobbered by CheckOpponentFullHP
 	jr nz, .damage
 	farcall BattleCommand_FalseSwipe
 	ld b, 0
 	jr nc, .damage
 	callfar ConsumeHeldItem
-	ld b, 2
+	ld b, 4
 	jr .damage
 
 .focus_band
@@ -2611,8 +2630,11 @@ BattleCommand_ApplyDamage:
 	ret z
 
 	dec a
+	cp 3
+	jr z, .focus_sash
 	cp 2
 	jr z, .sturdy
+	and a
 	jr nz, .focus_band_text
 	ld hl, EnduredText
 	jp StdBattleTextbox
@@ -2622,18 +2644,13 @@ BattleCommand_ApplyDamage:
 
 .focus_band_text
 	ld hl, HungOnText
-	call StdBattleTextbox
-	call CheckNeutralGas
-	ret z
-	call GetUserAbility
-	cp UNBURDEN
-	ret nz
-	farcall AnimateUserAbility
-	ld a, BATTLE_VARS_SUBSTATUS1
-	call GetBattleVarAddr
-	set SUBSTATUS_UNBURDEN, [hl]
-	ld hl, UnburdenText
 	jp StdBattleTextbox
+
+.focus_sash
+	ld hl, HungOnText
+	call StdBattleTextbox
+	farcall UnburdenScript
+	ret
 
 .update_damage_taken
 	ld a, BATTLE_VARS_SUBSTATUS4_OPP
@@ -2850,7 +2867,7 @@ BattleCommand_CheckFaint:
 	and a
 	ld hl, wEnemyMonMaxHP + 1
 	bccoord 2, 2 ; hp bar
-	xor a
+	ld a, 0 ; not xor a; preserve flags
 	jr nz, .got_max_hp
 	ld hl, wBattleMonMaxHP + 1
 	bccoord 10, 9 ; hp bar
@@ -2911,6 +2928,8 @@ BattleCommand_CheckFaint:
 	cp MOXIE
 	jr nz, EndMoveEffect
 	farcall AnimateUserAbility
+	xor a ; a failed secondary effect shouldn't block the boost
+	ld [wEffectFailed], a
 	call BattleCommand_AttackUp
 	call BattleCommand_StatUpMessage
 	jr EndMoveEffect
@@ -2929,7 +2948,9 @@ BattleCommand_BuildOpponentRage:
 	jr nz, .no_air_balloon
 	callfar ConsumeHeldItem
 	ld hl, AirBalloonPoppedText
-	jp StdBattleTextbox
+	call StdBattleTextbox
+	farcall UnburdenScript
+	ret
 
 .no_air_balloon
 	ld a, BATTLE_VARS_SUBSTATUS4_OPP
@@ -3035,7 +3056,7 @@ UnevolvedEviolite:
 	ld hl, EvosAttacksPointers
 	ld a, BANK(EvosAttacksPointers)
 	call LoadDoubleIndirectPointer
-	farcall GetFarByte
+	call GetFarByte
 	pop bc
 	pop hl
 	and a
@@ -3265,7 +3286,7 @@ CheckDamageStatsCritical:
 	jr .physical_p
 
 .classic_p
-	ld a, [wPlayerMoveStruct]
+	ld a, [wPlayerMoveStructType]
 	and TYPE_MASK
 	cp SPECIAL_C
 	jr c, .physical_p
@@ -3295,7 +3316,7 @@ CheckDamageStatsCritical:
 	jr .physical_e
 
 .classic_e
-	ld a, [wEnemyMoveStruct]
+	ld a, [wEnemyMoveStructType]
 	and TYPE_MASK
 	cp SPECIAL_C
 	jr c, .physical_e
@@ -3454,7 +3475,7 @@ EnemyAttackDamage:
 	jr z, .SkipPhysicalInfiltrator
 	ld a, [wEnemyAbility]
 	cp INFILTRATOR
-	jr z, .specialcrit
+	jr z, .physicalcrit
 
 .SkipPhysicalInfiltrator
 	ld a, [wPlayerScreens]
@@ -3695,35 +3716,17 @@ BattleCommand_DamageCalc:
 	cp b
 	jr nz, .DoneItem
 
-; * 100 + item effect amount
+; 100% + item effect amount
 	ld a, c
 	add 100
-	ldh [hMultiplier], a
-	call Multiply
-
-; / 100
-	ld a, 100
-	ldh [hDivisor], a
-	ld b, 4
-	call Divide
-	jr .DoneItem
+	jr .ApplyItemBoost
 
 .LifeOrb:
-	ld a, 30
-	add 100
-	ldh [hMultiplier], a
-	call Multiply
-
-	ld a, 100
-	ldh [hDivisor], a
-	ld b, 4
-	call Divide
-	jr .DoneItem
+	ld a, 130
+	jr .ApplyItemBoost
 
 .CategoryBoost:
-	ld a, BATTLE_VARS_MOVE_TYPE
-	call GetBattleVar
-	cp SPECIAL
+	call CheckMoveIsPhysical
 	jr nc, .special
 ; physical
 	ld a, [hl]
@@ -3737,16 +3740,8 @@ BattleCommand_DamageCalc:
 	jr nz, .DoneItem
 
 .doCategoryBoost:
-	ld a, 10
-	add 100
-	ldh [hMultiplier], a
-	call Multiply
-
-	ld a, 100
-	ldh [hDivisor], a
-	ld b, 4
-	call Divide
-	jr .DoneItem
+	ld a, 110
+	jr .ApplyItemBoost
 
 .ChoiceBoost:
 	ld a, c
@@ -3756,28 +3751,20 @@ BattleCommand_DamageCalc:
 	jr nz, .DoneItem ; Must be Scarf, so no boost
 
 ; Choice Band
-	ld a, BATTLE_VARS_MOVE_TYPE
-	call GetBattleVar
-	cp SPECIAL
+	call CheckMoveIsPhysical
 	jr c, .doChoiceBoost
 	jr .DoneItem
 
 .choice_specs:
-	ld a, BATTLE_VARS_MOVE_TYPE
-	call GetBattleVar
-	cp SPECIAL
+	call CheckMoveIsPhysical
 	jr c, .DoneItem
 
 .doChoiceBoost:
-	ld a, 50
-	add 100
-	ldh [hMultiplier], a
-	call Multiply
+	ld a, 150
+	; fallthrough
 
-	ld a, 100
-	ldh [hDivisor], a
-	ld b, 4
-	call Divide
+.ApplyItemBoost:
+	call ApplyPercentage
 
 .DoneItem:
 ; Critical hits
@@ -3912,6 +3899,24 @@ BattleCommand_DamageCalc:
 
 	ret
 
+CheckMoveIsPhysical:
+; Return carry if the user's damaging move is physical,
+; respecting the physical/special split option.
+; Preserves bc, de, and hl.
+	ld a, [wOptions2]
+	bit PHYS_SPEC_SPLIT, a
+	ld a, BATTLE_VARS_MOVE_TYPE
+	jr nz, .classic
+	call GetBattleVar
+	cp SPECIAL
+	ret
+
+.classic
+	call GetBattleVar
+	and TYPE_MASK
+	cp SPECIAL_C
+	ret
+
 BattleCommand_ConstantDamage:
 ; constantdamage
 
@@ -3926,7 +3931,7 @@ BattleCommand_ConstantDamage:
 	call GetBattleVar
 	cp EFFECT_LEVEL_DAMAGE
 	ld b, [hl]
-	xor a
+	ld a, 0 ; not xor a; preserve flags
 	jr z, .got_power
 
 	ld a, BATTLE_VARS_MOVE_EFFECT
@@ -3979,7 +3984,7 @@ BattleCommand_ConstantDamage:
 	and a
 	jr nz, .got_power
 	or b
-	xor a
+	ld a, 0 ; not xor a; preserve flags
 	jr nz, .got_power
 	ld b, 1
 	jr .got_power
@@ -4399,7 +4404,7 @@ BattleCommand_SleepTarget:
 	jp StdBattleTextbox
 
 CheckSun:
-	ld a, [wBattleWeather]
+	call GetEffectiveWeather
 	cp WEATHER_SUN
 	ret
 
@@ -4446,6 +4451,7 @@ BattleCommand_PoisonTarget:
 .finish_poison
 	farcall SynchronizePoisonCheck
 
+.use_held_item
 	farcall UseHeldStatusHealingItem
 	ret
 
@@ -4477,7 +4483,7 @@ BattleCommand_PoisonTarget:
 	ld hl, BadlyPoisonedText
 	call StdBattleTextbox
 	farcall SynchronizeToxicCheck
-	ret
+	jr .use_held_item
 
 .apply_poison
 	call PoisonOpponent
@@ -4625,6 +4631,10 @@ BattleCommand_BurnTarget:
 	xor a
 	ld [wNumHits], a
 	call CheckSubstituteOpp
+	ret nz
+	ld a, BATTLE_VARS_STATUS_OPP
+	call GetBattleVar
+	and a
 	ret nz
 	call CheckUserNeutralGasMoldBreaker
 	jr z, .SkipWaterVeil
@@ -5018,6 +5028,8 @@ BattleCommand_StatUp:
 .ContinueContrary
 	cp CONTRARY
 	jr nz, StatUpSkipContrary
+	ld a, b ; StatDownSkipContrary reads the stat from wLoweredStat
+	ld [wLoweredStat], a
 	call BattleCommand_SwitchTurn
 	call StatDownSkipContrary
 	jp BattleCommand_SwitchTurn
@@ -5318,6 +5330,8 @@ BattleCommand_StatDown:
 	call GetTargetAbility
 	cp CONTRARY
 	jr nz, StatDownSkipContrary
+	ld a, [wLoweredStat] ; StatUpSkipContrary reads the stat from b
+	ld b, a
 	call BattleCommand_SwitchTurn
 	call StatUpSkipContrary
 	jp BattleCommand_SwitchTurn
@@ -5426,7 +5440,7 @@ CheckMist:
 	jr c, .check_mist
 	cp EFFECT_ATTACK_DOWN_2
 	jr c, .dont_check_mist
-	cp EFFECT_SP_ATK_DOWN_2 + 1
+	cp EFFECT_EVASION_DOWN_2 + 1
 	jr c, .check_mist
 	cp EFFECT_ATTACK_DOWN_HIT
 	jr c, .dont_check_mist
@@ -5888,7 +5902,7 @@ CalcStatsBranch:
 ;	ld hl, MachoBraceEffectOnSpeed
 ;	call CallBattleCore
 
-	ld hl, ApplyBrnEffectOnAttack
+	ld hl, ApplyBrnAndSlowStartEffects
 	jp CallBattleCore
 
 CalcPlayerStats:
@@ -6004,6 +6018,12 @@ BattleCommand_CheckRampage:
 	pop af
 	jr nz, .continue_rampage
 
+	call CheckNeutralGas
+	jr z, .SkipOwnTempo
+	call GetUserAbility
+	cp OWN_TEMPO
+	jr z, .continue_rampage
+.SkipOwnTempo
 	set SUBSTATUS_CONFUSED, [hl]
 	call BattleRandom
 	and %00000001
@@ -6069,6 +6089,8 @@ BattleCommand_ForceSwitch:
 	jp z, .fail
 	cp BATTLETYPE_LUGIA
 	jp z, .fail
+	cp BATTLETYPE_REGI
+	jp z, .fail
 	call CheckUserNeutralGasMoldBreaker
 	jr z, .SkipSuctionCups
 	call GetTargetAbility
@@ -6130,13 +6152,14 @@ BattleCommand_ForceSwitch:
 	call ClearBox
 	ld c, 20
 	call DelayFrames
+; This clobbers bc, so it must run before the party count is loaded.
+	farcall EnemySwitchAbilities
 	ld a, [wOTPartyCount]
 	ld b, a
 	ld a, [wCurOTMon]
 	ld c, a
 ; select a random enemy mon to switch to
 .random_loop_trainer
-	farcall EnemySwitchAbilities
 	call BattleRandom
 	and $7
 	cp b
@@ -6558,6 +6581,16 @@ BattleCommand_EndLoop:
 	call GetBattleVarAddr
 	bit SUBSTATUS_IN_LOOP, [hl]
 	jp nz, .in_loop
+; Stop after one hit if the user fainted (e.g. from Rough Skin)
+	push hl
+	farcall HasUserFainted
+	pop hl
+	jr nz, .start_loop
+	ld a, 1
+	ld [bc], a
+	jp .done_loop
+
+.start_loop
 	set SUBSTATUS_IN_LOOP, [hl]
 	ld a, BATTLE_VARS_MOVE_EFFECT
 	call GetBattleVarAddr
@@ -6611,7 +6644,17 @@ BattleCommand_EndLoop:
 	ld a, [de]
 	dec a
 	ld [de], a
+	jr z, .done_loop
+	farcall HasUserFainted
 	jr nz, .loop_back_to_critical
+; The user fainted, so only count the hits that landed
+	ld a, [de]
+	ld l, a
+	ld a, [bc]
+	sub l
+	ld [bc], a
+	xor a
+	ld [de], a
 .done_loop
 	ld a, BATTLE_VARS_SUBSTATUS3
 	call GetBattleVarAddr
@@ -7693,7 +7736,7 @@ BattleCommand_TimeBasedHealContinue:
 	dec c ; Return c to its original value
 
 .Weather:
-	ld a, [wBattleWeather]
+	call GetEffectiveWeather
 	and a
 	jr z, .Heal
 
@@ -8013,9 +8056,7 @@ INCLUDE "engine/battle/move_effects/avalanche.asm"
 
 SandstormSpDefBoost: 
 ; First, check if Sandstorm is active.
-	call CheckCloudNine
-	ret z
-	ld a, [wBattleWeather]
+	call GetEffectiveWeather
 	cp WEATHER_SANDSTORM
 	ret nz
 
@@ -8062,16 +8103,8 @@ ApplyChoiceScarfOnSpeed:
 	ldh [hMultiplicand + 1], a
 	ld a, [hl]
 	ldh [hMultiplicand + 2], a
-; Multiply by 150
-	ld a, 50
-	add 100
-	ldh [hMultiplier], a
-	call Multiply
-; Divide by 100
-	ld a, 100
-	ldh [hDivisor], a
-	ld b, 4
-	call Divide
+	ld a, 150
+	call ApplyPercentage
 ; load hQuotient back into wBattleMonSpeed
 	ldh a, [hQuotient + 2]
 	ld hl, wBattleMonSpeed
@@ -8089,16 +8122,8 @@ ApplyChoiceScarfOnSpeed:
 	ldh [hMultiplicand + 1], a
 	ld a, [hl]
 	ldh [hMultiplicand + 2], a
-; Multiply by 150
-	ld a, 50
-	add 100
-	ldh [hMultiplier], a
-	call Multiply
-; Divide by 100
-	ld a, 100
-	ldh [hDivisor], a
-	ld b, 4
-	call Divide
+	ld a, 150
+	call ApplyPercentage
 ; load hQuotient back into wEnemyMonSpeed
 	ldh a, [hQuotient + 2]
 	ld hl, wEnemyMonSpeed
@@ -8152,9 +8177,7 @@ MachoBraceEffectOnSpeed::
 
 HailDefBoost: 
 ; First, check if Hail is active.
-	call CheckCloudNine
-	ret z
-	ld a, [wBattleWeather]
+	call GetEffectiveWeather
 	cp WEATHER_HAIL
 	ret nz
 
