@@ -8,10 +8,11 @@ GetEmote2bpp:
 
 _ReplaceKrisSprite::
 	call GetPlayerSprite
-	ld a, [wUsedSprites]
 	ldh [hUsedSpriteIndex], a
-	ld a, [wUsedSprites + 1]
+	xor a ; the player's slot
 	ldh [hUsedSpriteTile], a
+	ld hl, wSpriteFlags
+	res 5, [hl]
 	jp GetUsedSprite
 
 Function14146: ; mobile
@@ -37,14 +38,72 @@ Function14157: ; mobile
 	ret
 
 RefreshSprites::
-	xor a
-	ld bc, wUsedSpritesEnd - wUsedSprites
-	ld hl, wUsedSprites
-	call ByteFill
 	call GetPlayerSprite
-	call AddMapSprites
-	call LoadAndSortSprites
-	jp LoadUsedSpritesGFX
+	; fallthrough
+
+LoadUsedSpritesGFX:
+	ld a, MAPCALLBACK_SPRITES
+	call RunMapCallback
+	call ReloadObjectSprites
+.LoadMiscTiles:
+	ld a, [wSpriteFlags]
+	bit 6, a
+	ret nz
+
+	ld c, EMOTE_SHADOW
+	farcall LoadEmote
+	call GetMapEnvironment
+	call CheckOutdoorMap
+	jr z, .outdoor
+	ld c, EMOTE_BOULDER_DUST
+	farcall LoadEmote
+	ret
+.outdoor
+	ld c, EMOTE_GRASS_RUSTLE
+	farcall LoadEmote
+	ld c, EMOTE_PUDDLE_SPLASH
+	farcall LoadEmote
+	ld c, EMOTE_SAND
+	farcall LoadEmote
+	ret
+
+ReloadObjectSprites:
+; Reload every map object's sprite into its object struct's VRAM slot.
+	ldh a, [hObjectStructIndexBuffer]
+	push af
+	ld hl, wObjectStructs
+	xor a
+.loop
+	ldh [hObjectStructIndexBuffer], a
+	push hl
+	ld a, [hl] ; OBJECT_SPRITE
+	and a
+	jr z, .next
+	; Emotes, shadows and other temporary objects have no slot of their own.
+	assert OBJECT_MAP_OBJECT_INDEX == OBJECT_SPRITE + 1
+	inc hl
+	ld a, [hli]
+	inc a ; cp -1
+	jr z, .next
+	dec hl
+	dec hl
+	ld a, [hl]
+	call GetSpriteVTile
+	assert OBJECT_SPRITE_TILE == OBJECT_SPRITE + 2
+	inc hl
+	inc hl
+	ld [hl], a
+.next
+	pop hl
+	ld de, OBJECT_STRUCT_LENGTH
+	add hl, de
+	ldh a, [hObjectStructIndexBuffer]
+	inc a
+	cp NUM_OBJECT_STRUCTS
+	jr nz, .loop
+	pop af
+	ldh [hObjectStructIndexBuffer], a
+	ret
 
 GetPlayerSprite:
 ; Get Chris or Kris's sprite.
@@ -78,88 +137,11 @@ GetPlayerSprite:
 	ld a, [hl]
 
 .finish
-	ld [wUsedSprites + 0], a
 	ld [wPlayerSprite], a
 	ld [wPlayerObjectSprite], a
 	ret
 
 INCLUDE "data/sprites/player_sprites.asm"
-
-AddMapSprites:
-	call GetMapEnvironment
-	call CheckOutdoorMap
-	jr z, AddOutdoorSprites
-AddIndoorSprites:
-	ld hl, wMap1ObjectSprite
-	ld a, 1
-.loop
-	push af
-	ld a, [hl]
-	call AddSpriteGFX
-	ld de, OBJECT_LENGTH
-	add hl, de
-	pop af
-	inc a
-	cp NUM_OBJECTS
-	jr nz, .loop
-	ret
-
-AddOutdoorSprites:
-	ld a, [wMapGroup]
-	dec a
-	ld c, a
-	ld b, 0
-	ld hl, OutdoorSprites
-	add hl, bc
-	add hl, bc
-	ld a, [hli]
-	ld h, [hl]
-	ld l, a
-	ld bc, wUsedSprites + 1
-
-	ld a, WALKING_SPRITE
-	ld [bc], a
-	inc bc
-.loop
-	ld a, [hli]
-	and a
-	ret z
-
-	ld [bc], a
-	inc bc
-
-	ld a, [hli]
-	ld [bc], a
-	inc bc
-
-	;call AddSpriteGFX
-	jr .loop
-
-LoadUsedSpritesGFX:
-	ld a, MAPCALLBACK_SPRITES
-	call RunMapCallback
-	call GetUsedSprites
-.LoadMiscTiles:
-	ld a, [wSpriteFlags]
-	bit 6, a
-	ret nz
-
-	ld c, EMOTE_SHADOW
-	farcall LoadEmote
-	call GetMapEnvironment
-	call CheckOutdoorMap
-	jr z, .outdoor
-	ld c, EMOTE_BOULDER_DUST
-	farcall LoadEmote
-	ret
-.outdoor
-	ld c, EMOTE_GRASS_RUSTLE
-	farcall LoadEmote
-	ld c, EMOTE_PUDDLE_SPLASH
-	farcall LoadEmote
-	ld c, EMOTE_SAND
-	farcall LoadEmote
-	ret
 
 SafeGetSprite:
 	push hl
@@ -305,234 +287,9 @@ _GetSpritePalette::
 	ld c, a
 	ret
 
-LoadAndSortSprites:
-	call GetMapEnvironment
-	call CheckOutdoorMap
-	jr z, .outdoor
-
-	call LoadSpriteGFX
-
-.outdoor
-	jp ArrangeUsedSprites
-
-AddSpriteGFX:
-; Add any new sprite ids to a list of graphics to be loaded.
-; Return carry if the list is full.
-
-	push hl
-	push bc
-	ld b, a
-	ld hl, wUsedSprites + 2
-	ld c, SPRITE_GFX_LIST_CAPACITY - 1
-.loop
-	ld a, [hl]
-	cp b
-	jr z, .exists
-	and a
-	jr z, .new
-	inc hl
-	inc hl
-	dec c
-	jr nz, .loop
-
-	pop bc
-	pop hl
-	scf
-	ret
-
-.exists
-	pop bc
-	pop hl
-	and a
-	ret
-
-.new
-	ld [hl], b
-	pop bc
-	pop hl
-	and a
-	ret
-
-LoadSpriteGFX:
-	ld hl, wUsedSprites
-	ld b, SPRITE_GFX_LIST_CAPACITY
-.loop
-	ld a, [hli]
-	and a
-	jr z, .done
-	push hl
-	call .LoadSprite
-	pop hl
-	ld [hli], a
-	dec b
-	jr nz, .loop
-
-.done
-	ret
-
-.LoadSprite:
-	push bc
-	call GetSprite
-	pop bc
-	ld a, l
-	ret
-
-ArrangeUsedSprites:
-; Get the length of each sprite and space them out in VRAM.
-; Crystal introduces a second table in VRAM bank 0.
-
-	ld hl, wUsedSprites
-	ld c, SPRITE_GFX_LIST_CAPACITY
-	ld b, 0
-.FirstTableLength:
-; Keep going until the end of the list.
-	ld a, [hli]
-	and a
-	jr z, .quit
-
-	ld a, [hl]
-	call .GetSpriteLength
-
-; Spill over into the second table after $80 tiles.
-	add b
-	cp $20
-	jr z, .loop
-	jr nc, .SecondTable
-
-.loop
-	ld [hl], b
-	inc hl
-	ld b, a
-
-; Assumes the next table will be reached before c hits 0.
-	dec c
-	jr nz, .FirstTableLength
-
-.SecondTable:
-; The second tile table starts at tile $80.
-	ld b, $20
-	dec hl
-.SecondTableLength:
-; Keep going until the end of the list.
-	ld a, [hli]
-	and a
-	jr z, .quit
-
-	ld a, [hl]
-	call .GetSpriteLength
-
-; There are only two tables, so don't go any further than that.
-	add b
-	cp $40 - (8 >> 4) ; NOTE: the last 8 tiles are reserved to emotes
-	jr nc, .ThirdTable
-
-	ld [hl], b
-	ld b, a
-	inc hl
-
-	dec c
-	jr nz, .SecondTableLength
-
-.ThirdTable:
-; The third tile table starts at tile $00, but in VRAM 0 instead of VRAM 1 for the 2 previous tables.
-	ld b, $40
-	dec hl
-.ThirdTableLength:
-; Keep going until the end of the list.
-	ld a, [hli]
-	and a
-	jr z, .quit
-
-	ld a, [hl]
-	call .GetSpriteLength
-
-; Spill over into the second table after $80 tiles.
-	add b
-	cp $60
-	jr nc, .quit
-
-	ld [hl], b
-	inc hl
-	ld b, a
-
-; Assumes the next table will be reached before c hits 0.
-	dec c
-	jr nz, .ThirdTableLength
-
-.quit
-	ret
-
-.GetSpriteLength:
-; Return the length of sprite type a in tiles.
-
-	cp WALKING_SPRITE
-	jr z, .Walking
-	cp STANDING_SPRITE
-	jr z, .AnyDirection
-	cp POKEMON_SPRITE
-	jr z, .Pokemon
-	cp STILL_SPRITE
-	jr z, .OneDirection
-
-	; Default case?
-	; fallthrough
-
-.AnyDirection:
-	ld a, 12 / 4
-	ret
-
-.Pokemon:
-	ld a, 8 / 4
-	ret
-
-.Walking:
-	ld a, 24 / 4
-	ret
-
-.OneDirection:
-	ld a, 4 / 4
-	ret
-
-GetUsedSprites:
-	ld hl, wUsedSprites
-	ld c, SPRITE_GFX_LIST_CAPACITY
-
-.loop
-	ld a, [wSpriteFlags]
-	res 5, a
-	ld [wSpriteFlags], a
-
-	ld a, [hli]
-	and a
-	jr z, .done
-	ldh [hUsedSpriteIndex], a
-
-	ld a, [hli]
-	ldh [hUsedSpriteTile], a
-
-	;bit 7, a
-	;jr z, .dont_set
-
-	cp $40
-	jr c, .dont_set
-
-	ld a, [wSpriteFlags]
-	set 5, a ; load VBank0
-	ld [wSpriteFlags], a
-
-.dont_set
-	push bc
-	push hl
-	call GetUsedSprite
-	pop hl
-	pop bc
-	dec c
-	jr nz, .loop
-
-.done
-	ret
-
-GetUsedSprite:
+GetUsedSprite::
+; Load sprite [hUsedSpriteIndex] to tile unit [hUsedSpriteTile]:
+; VRAM bank 0 if bit 5 of wSpriteFlags is set, else bank 1.
 	ldh a, [hUsedSpriteIndex]
 	call SafeGetSprite
 	call .GetTileAddr
@@ -636,7 +393,5 @@ LoadEmote::
 INCLUDE "data/sprites/emotes.asm"
 
 INCLUDE "data/sprites/sprite_mons.asm"
-
-INCLUDE "data/maps/outdoor_sprites.asm"
 
 INCLUDE "data/sprites/sprites.asm"

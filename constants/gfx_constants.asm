@@ -44,6 +44,12 @@ NUM_SPRITE_OAM_STRUCTS EQU 40 ; see wVirtualOAM
 
 SPRITE_GFX_LIST_CAPACITY EQU 32 ; see wUsedSprites
 
+; Each object struct owns one overworld sprite slot (see GetSpriteVTile).
+; Units are 4 tiles: units $00-$3f are VRAM bank 1, $40-$7f are bank 0.
+SPRITE_SLOT_UNITS EQU 24 / 4 ; a walking sprite: 12 standing + 12 walking tiles
+FIRST_VRAM0_OBJECT_STRUCT EQU 10
+VRAM0_SPRITE_SLOT_BASE EQU $40
+
 ; PokeAnims indexes (see engine/gfx/pic_animation.asm)
 	const_def
 	const ANIM_MON_SLOW

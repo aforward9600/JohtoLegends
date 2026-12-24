@@ -15,39 +15,41 @@ GetSpritePalette::
 	ret
 
 GetSpriteVTile::
+; Load sprite a into the VRAM slot of object struct [hObjectStructIndexBuffer].
+; Return the slot's first tile (in 4-tile units) in a.
 	push hl
+	push de
 	push bc
-	ld hl, wUsedSprites + 2
-	ld c, SPRITE_GFX_LIST_CAPACITY - 1
+	ldh [hUsedSpriteIndex], a
+	ld hl, wSpriteFlags
+	res 5, [hl]
+	ldh a, [hObjectStructIndexBuffer]
+	ld c, 0
+	cp FIRST_VRAM0_OBJECT_STRUCT
+	jr c, .got_bank
+	sub FIRST_VRAM0_OBJECT_STRUCT
+	ld c, VRAM0_SPRITE_SLOT_BASE
+	set 5, [hl]
+.got_bank
 	ld b, a
-	ldh a, [hMapObjectIndexBuffer]
-	cp 0
-	jr z, .nope
-	ld a, b
-.loop
-	cp [hl]
-	jr z, .found
-	inc hl
-	inc hl
-	dec c
-	jr nz, .loop
-	ld a, [wUsedSprites + 1]
-	scf
-	jr .done
-
-.nope
-	ld a, [wUsedSprites + 1]
-	jr .done
-
-.found
-	inc hl
-	xor a
-	ld a, [hl]
-
-.done
+	add a
+	add b
+	add a
+	assert SPRITE_SLOT_UNITS == 6
+	add c
+	ldh [hUsedSpriteTile], a
+	push af
+	farcall GetUsedSprite
+	ld hl, wSpriteFlags
+	res 5, [hl]
+	pop af
 	pop bc
+	pop de
 	pop hl
 	ret
+
+	assert FIRST_VRAM0_OBJECT_STRUCT * SPRITE_SLOT_UNITS <= $f8 / 4 ; emotes
+	assert VRAM0_SPRITE_SLOT_BASE + (NUM_OBJECT_STRUCTS - FIRST_VRAM0_OBJECT_STRUCT) * SPRITE_SLOT_UNITS <= VRAM0_SPRITE_SLOT_BASE + $78 / 4
 
 DoesSpriteHaveFacings::
 	push de

@@ -1368,26 +1368,35 @@ LoadOpponentTrainerAndPokemonWithOTSprite:
 ; because s/he is chosen randomly and appears out of nowhere
 	ld a, [wScriptVar]
 	dec a
-	add a
-	ld e, a
-	add a
-	add a
-	add a
+	swap a
 	ld c, a
 	ld b, 0
-	ld d, 0
-	ld hl, wMapObjects
+	ld hl, wMapObjects + MAPOBJECT_SPRITE
 	add hl, bc
-	inc hl
 	ld a, [wBTTempOTSprite]
-	ld [hl], a
-	ld hl, wUsedSprites
-	add hl, de
-	ld [hli], a
-	ldh [hUsedSpriteIndex], a
+	ld [hld], a
+; If the opponent is already on screen, load it into its object's sprite slot.
+	assert MAPOBJECT_OBJECT_STRUCT_ID == MAPOBJECT_SPRITE - 1
 	ld a, [hl]
-	ldh [hUsedSpriteTile], a
-	farcall GetUsedSprite
+	cp NUM_OBJECT_STRUCTS
+	ret nc
+	ld d, a
+	call GetObjectStruct
+	ld a, [wBTTempOTSprite]
+	ld hl, OBJECT_SPRITE
+	add hl, bc
+	ld [hl], a
+	ldh a, [hObjectStructIndexBuffer]
+	push af
+	ld a, d
+	ldh [hObjectStructIndexBuffer], a
+	ld a, [wBTTempOTSprite]
+	call GetSpriteVTile
+	ld hl, OBJECT_SPRITE_TILE
+	add hl, bc
+	ld [hl], a
+	pop af
+	ldh [hObjectStructIndexBuffer], a
 	ret
 
 INCLUDE "data/trainers/sprites.asm"
