@@ -163,6 +163,11 @@ hClockResetTrigger:: db ; ffeb
 
 hDelayFrameLY:: db
 
+; Overworld weather particle RNG (WeatherRandom in engine/overworld/weather.asm),
+; apart from Random so falling rain doesn't use it up
+hWeatherRandom:: dw
+hWeatherFadeProgress:: db ; weather palette fade scratch byte
+
 ; Contains a jump to the current LCD interrupt handler. This is LCD, except while
 ; the storage system screen is open (see engine/pc/bills_pc_ui.asm).
 hLCDInterruptFunction:: ds 3 ; ffed

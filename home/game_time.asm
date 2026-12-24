@@ -56,6 +56,19 @@ UpdateGameTimer::
 	xor a
 	ld [hl], a
 
+; count down to the next overworld weather reroll
+	ld hl, wWeatherRerollSeconds
+	ld a, [hli]
+	or [hl]
+	jr z, .weather_done
+	dec hl
+	ld a, [hl]
+	sub 1
+	ld [hli], a
+	jr nc, .weather_done
+	dec [hl]
+.weather_done
+
 ; +1 second
 	ld hl, wGameTimeSeconds
 	ld a, [hl]

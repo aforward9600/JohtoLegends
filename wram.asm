@@ -2148,12 +2148,30 @@ UNION ; d154
 wPalFlags:: db
 wUsedObjectPals:: db ; bit n: an object uses OBJ palette n
 wLoadedObjPals:: ds NUM_OBJ_PALS ; PAL_OW_* in each OBJ palette, or -1
-	ds SPRITE_GFX_LIST_CAPACITY * 2 - (2 + NUM_OBJ_PALS) ; unused
+; overworld weather (see engine/overworld/weather.asm); not saved
+wFieldWeather:: db ; WEATHER_* or WEATHER_CHERRY_BLOSSOMS
+wPreviousFieldWeather:: db
+wWeatherFlags:: db
+wOverworldWeatherTimer:: db
+wOverworldWeatherCooldown:: db
+wWeatherPalSlot:: db ; OBJ palette of the particles, or WEATHER_PAL_SLOT_NONE
+wWeatherFadeSteps:: db
+wWeatherFadeFrame:: db
+wPalTintWeather:: db
+wPrevPalTintWeather:: db
+wGroupWeather:: db ; the outdoor map's rolled weather, kept across buildings
+wLastWeatherMapGroup:: db
+wLastWeatherMapNumber:: db
+wWeatherChain:: db
+wWeatherRerollSeconds:: dw ; real play seconds until the outdoor weather rerolls
+wOverworldWeatherEnd::
+	ds SPRITE_GFX_LIST_CAPACITY * 2 - (wOverworldWeatherEnd - wPalFlags) ; unused
 
 NEXTU ; d154
 	ds SPRITE_GFX_LIST_CAPACITY - 1
 wd173:: db ; related to command queue type 3
 ENDU ; d194
+	assert wOverworldWeatherEnd <= wd173
 
 wOverworldMapAnchor:: dw ; d194
 wMetatileStandingY:: db ; d196
@@ -3183,6 +3201,13 @@ wLYOverrides2End:: ds SCREEN_HEIGHT_PX - 48
 wLYOverridesBackupEnd::
 
 wTilemap5RowBackup:: ds SCREEN_WIDTH * 5
+
+SECTION "Weather Fade RAM", WRAMX
+
+; the palettes a weather fade or lightning flash starts from, laid out
+; like wBGPals2 and wOBPals2
+wWeatherFadeStartPalettes:: ds WEATHER_FADE_BUFFER_SIZE
+
 
 SECTION "Battle Animations", WRAMX
 

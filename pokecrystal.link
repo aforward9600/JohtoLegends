@@ -177,6 +177,9 @@ ROMX $42
 ROMX $43
 	"Title"
 ROMX $44
+	"Weather Tint Tables"
+	"Overworld Weather"
+	"Overworld Weather GFX"
 ROMX $45
 	"Mobile 45"
 	"Mobile Stadium"
@@ -325,6 +328,7 @@ WRAMX 5
 	"Battle Animations"
 	org $d500
 	"Mobile RAM and Pokedex Listings"
+	"Weather Fade RAM"
 WRAMX 6
 	"Scratch RAM"
 WRAMX 7

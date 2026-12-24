@@ -1,4 +1,5 @@
-NUM_OPTIONS EQU 7
+NUM_OPTIONS EQU 7 ; the last cursor index on pages 1 and 2
+NUM_OPTIONS_PAGE3 EQU 2 ; the last cursor index on page 3
 
 _Option::
 	call ClearJoypad
@@ -101,6 +102,13 @@ StringOptions2:
 	db "        :<LF>"
 	db "Max DVs<LF>"
 	db "        :<LF>"
+	db "Next<LF>"
+	db "         <LF>"
+	db "Cancel@"
+
+StringOptions3:
+	db "Weather<LF>"
+	db "        :<LF>"
 	db "Back<LF>"
 	db "         <LF>"
 	db "Cancel@"
@@ -119,12 +127,14 @@ StackJumpTable::
 	jp hl
 
 GetOptionPointer:
-	ld a, [wCurOptionsPage] ; load the cursor position to a
-	and a
+	ld a, [wCurOptionsPage]
+	assert NUM_OPTIONS + 1 == 8
+	add a
+	add a
+	add a
+	ld b, a
 	ld a, [wJumptableIndex]
-	jr z, .page1
-	add NUM_OPTIONS + 1
-.page1
+	add b
 	call StackJumpTable
 
 .Pointers:
@@ -144,6 +154,16 @@ GetOptionPointer:
 	dw Options_Fast_Battles
 	dw Options_MaxDVs
 	dw Options_NextPrevious
+	dw Options_Cancel
+
+	dw Options_Weather
+	dw Options_NextPrevious
+	dw Options_Cancel
+	; OptionsMenu_LoadOptions calls entries 3-6 with nothing pressed
+	dw Options_Cancel
+	dw Options_Cancel
+	dw Options_Cancel
+	dw Options_Cancel
 	dw Options_Cancel
 
 	const_def
@@ -830,6 +850,12 @@ Options_Cancel:
 	ret
 
 OptionsControl:
+	ld a, [wCurOptionsPage]
+	cp 2
+	ld b, NUM_OPTIONS
+	jr nz, .got_last
+	ld b, NUM_OPTIONS_PAGE3
+.got_last
 	ld hl, wJumptableIndex
 	ldh a, [hJoyLast]
 	cp D_DOWN
@@ -841,7 +867,7 @@ OptionsControl:
 
 .DownPressed:
 	ld a, [hl] ; load the cursor position to a
-	cp NUM_OPTIONS ; maximum number of items in option menu
+	cp b ; the page's last item
 	jr nz, .Increase
 	ld [hl], -1
 .Increase:
@@ -853,7 +879,9 @@ OptionsControl:
 	ld a, [hl]
 	and a
 	jr nz, .Decrease
-	ld [hl], NUM_OPTIONS + 1
+	ld a, b
+	inc a
+	ld [hl], a
 .Decrease:
 	dec [hl]
 	scf
@@ -876,20 +904,33 @@ Options_UpdateCursorPosition:
 	ret
 
 Options_NextPrevious:
+; A or right: next page; left: previous page (three pages, wrapping around)
 	ld hl, wCurOptionsPage
 	ldh a, [hJoyPressed]
 	and A_BUTTON | D_LEFT | D_RIGHT
 	jr z, .NonePressed
-	bit 0, [hl]
-	jr z, .Page2
-;.Page1:
-	res 0, [hl]
-	ld de, StringOptions1
-	jr .Display
-.Page2:
-	set 0, [hl]
-	ld de, StringOptions2
-.Display:
+	and D_LEFT
+	ld a, [hl]
+	jr nz, .previous
+	inc a
+	cp 3
+	jr c, .got_page
+	xor a
+	jr .got_page
+.previous
+	sub 1
+	jr nc, .got_page
+	ld a, 2
+.got_page
+	ld [hl], a
+	ld e, a
+	ld d, 0
+	ld hl, .Strings
+	add hl, de
+	add hl, de
+	ld a, [hli]
+	ld d, [hl]
+	ld e, a
 	push de
 	hlcoord 0, 0
 	lb bc, 16, 18
@@ -898,8 +939,42 @@ Options_NextPrevious:
 	hlcoord 2, 2
 	call PlaceString
 	call OptionsMenu_LoadOptions
-	ld a, $6
+	; the cursor stays on Next/Back
+	ld a, [wCurOptionsPage]
+	cp 2
+	ld a, 6
+	jr nz, .got_cursor
+	ld a, 1
+.got_cursor
 	ld [wJumptableIndex], a
 .NonePressed:
 	and a
 	ret
+
+.Strings:
+	dw StringOptions1
+	dw StringOptions2
+	dw StringOptions3
+
+Options_Weather:
+; overworld weather particles and tints (OW_WEATHER_OFF_F set = Off)
+	ld hl, wOptions2
+	ldh a, [hJoyPressed]
+	and D_LEFT | D_RIGHT
+	jr z, .NonePressed
+	ld a, [hl]
+	xor 1 << OW_WEATHER_OFF_F
+	ld [hl], a
+.NonePressed:
+	bit OW_WEATHER_OFF_F, [hl]
+	ld de, .On
+	jr z, .Display
+	ld de, .Off
+.Display:
+	hlcoord 11, 3
+	call PlaceString
+	and a
+	ret
+
+.On:  db "On @"
+.Off: db "Off@"

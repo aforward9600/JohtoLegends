@@ -1117,8 +1117,10 @@ LoadMapPals:
 
 .got_pals
 	call .LoadRoofPal
-	; after the BG palettes, which COPY_BG_* object palettes copy
+	farcall ApplyMapWeatherPalettes
+	; after the (tinted) BG palettes, which COPY_BG_* object palettes copy
 	farcall ReloadObjPals
+	farcall LoadWeatherObjectPalette
 	ret
 
 .LoadRoofPal:

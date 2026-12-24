@@ -24,6 +24,10 @@ NUM_OW_TIME_OF_DAY_PALS = 16
 FIRST_COPY_BG_PAL = 16
 PAL_LENGTH = 8
 DARKNESS_COLOR0 = bytes([0x21, 0x08])  # RGB 01,01,02
+OW_WEATHER_OFF = 1 << 6  # wOptions2
+# WEATHER_* (wFieldWeather) -> WEATHER_TINT_*: rain, sun, sandstorm, hail (snow)
+FIELD_WEATHER_TINTS = {1: 1, 2: 4, 3: 3, 4: 2}
+WEATHER_FADING = 1 << 2 | 1 << 4 | 1 << 5  # wWeatherFlags: fade, lightning fade/hold
 
 SPRITEDATA_LENGTH = 6
 SPRITEDATA_PALETTE = 5
@@ -80,17 +84,38 @@ class DynamicPals(unittest.TestCase):
         bank, address = self.game.symbol(label)
         return self.game.rom_bytes(bank, address + index * PAL_LENGTH, PAL_LENGTH)
 
+    def weather_tint(self, colors):
+        """colors as weather tints them (engine/overworld/weather.asm)."""
+        g = self.game
+        if g.read("wOptions2")[0] & OW_WEATHER_OFF:
+            return colors
+        tint = FIELD_WEATHER_TINTS.get(g.read("wFieldWeather")[0], 0)
+        if not tint:
+            return colors
+        row = (tint - 1) * 4 + (g.read("wTimeOfDayPal")[0] & 3)
+        bank, address = g.symbol("WeatherTintTables")
+        table = g.rom_bytes(bank, address + row * 128, 96)
+        out = bytearray()
+        for n in range(0, len(colors), 2):
+            c = colors[n] | colors[n + 1] << 8
+            r, gr, b = (table[(c >> shift & 31) + 32 * i]
+                        for i, shift in enumerate((0, 5, 10)))
+            c = r | gr << 5 | b << 10
+            out += bytes([c & 0xFF, c >> 8])
+        return bytes(out)
+
     def expected_colors(self, pal, loaded):
         """The colors palette pal should have, given the colors it was loaded with."""
         g = self.game
         if pal >= FIRST_COPY_BG_PAL:
             return g.read("wBGPals1", PAL_LENGTH, (pal - FIRST_COPY_BG_PAL) * PAL_LENGTH)
-        if loaded[:2] == DARKNESS_COLOR0 and pal != PAL_OW["PAL_OW_SILVER"]:
-            return self.table_pal("DarknessObjPals", pal)
+        if self.weather_tint(DARKNESS_COLOR0) == loaded[:2] and pal != PAL_OW["PAL_OW_SILVER"]:
+            return self.weather_tint(self.table_pal("DarknessObjPals", pal))
         if g.read("wMapTileset")[0] == TILESET_UNDERGROUND:
-            return self.table_pal("UndergroundObjPals", pal)
+            return self.weather_tint(self.table_pal("UndergroundObjPals", pal))
         time = g.read("wTimeOfDayPal")[0] & 3
-        return self.table_pal("MapObjectPals", time * NUM_OW_TIME_OF_DAY_PALS + pal)
+        return self.weather_tint(
+            self.table_pal("MapObjectPals", time * NUM_OW_TIME_OF_DAY_PALS + pal))
 
     def default_pal(self, sprite):
         bank, address = self.game.symbol("OverworldSprites")
@@ -100,6 +125,13 @@ class DynamicPals(unittest.TestCase):
 
     def check_objects(self, where):
         g = self.game
+        # Rain lightning and weather fades change the applied palettes for a while.
+        for _ in range(600):
+            if not g.read("wWeatherFlags")[0] & WEATHER_FADING:
+                break
+            g.tick(1)
+        else:
+            self.fail(f"{where}: weather fade or lightning did not end")
         loaded = g.read("wLoadedObjPals", NUM_OBJ_PALS)
         structs = [g.read("wObjectStructs", OBJECT_STRUCT_LENGTH, i * OBJECT_STRUCT_LENGTH)
                    for i in range(NUM_OBJECT_STRUCTS)]

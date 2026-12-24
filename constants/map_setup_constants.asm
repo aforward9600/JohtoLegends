@@ -64,6 +64,13 @@
 	const map_keep_palettes       ; 2b
 	const map_text_scroll_off     ; 2c
 	const map_stop_script         ; 2d
+	const map_clear_weather       ; 2e
+	const map_default_weather     ; 2f
+	const map_set_weather         ; 30
+	const map_save_weather_fade   ; 31
+	const map_conn_weather_fade   ; 32
+	const map_prepare_weather     ; 33
+	const map_resume_weather      ; 34
 map_end EQU -1
 
 ; callback types

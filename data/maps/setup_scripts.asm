@@ -16,6 +16,7 @@ MapSetupScripts:
 MapSetupScript_Teleport:
 	db map_prolong_sprites
 MapSetupScript_Fly:
+	db map_prepare_weather
 	db map_fade_out_palettes
 	db map_keep_roam
 MapSetupScript_Warp:
@@ -23,6 +24,8 @@ MapSetupScript_Warp:
 	db map_sound_off
 	db map_load_spawn
 	db map_load_attributes
+	db map_clear_weather
+	db map_default_weather
 	db map_change_callback
 	db map_spawn_coord
 	db map_player_coord
@@ -46,6 +49,8 @@ MapSetupScript_Warp:
 MapSetupScript_BadWarp:
 	db map_load_spawn
 	db map_load_attributes
+	db map_clear_weather
+	db map_default_weather
 	db map_change_callback
 	db map_spawn_coord
 	db map_player_coord
@@ -69,8 +74,10 @@ MapSetupScript_BadWarp:
 
 MapSetupScript_Connection:
 	db map_animations_off
+	db map_save_weather_fade
 	db map_load_connection
 	db map_load_attributes
+	db map_default_weather
 	db map_change_callback
 	db map_player_coord
 	db map_load_blocks
@@ -80,7 +87,7 @@ MapSetupScript_Connection:
 	db map_fade_music
 	db map_palettes
 	db map_stop_script
-	db map_keep_palettes
+	db map_conn_weather_fade ; or map_keep_palettes when the tint stays
 	db map_wildmons
 	db map_update_roam
 	db map_animations_on
@@ -89,10 +96,13 @@ MapSetupScript_Connection:
 MapSetupScript_Fall:
 	db map_prolong_sprites
 MapSetupScript_Door:
+	db map_prepare_weather
 	db map_fade_out_palettes
 MapSetupScript_Train:
 	db map_load_warp
 	db map_load_attributes
+	db map_clear_weather
+	db map_default_weather
 	db map_warp_face
 	db map_change_callback
 	db map_player_coord
@@ -114,6 +124,8 @@ MapSetupScript_Train:
 	db map_end
 
 MapSetupScript_ReloadMap:
+	db map_prepare_weather
+	db map_resume_weather
 	db map_fade
 	db map_clear_bg_palettes
 	db map_lcd_off
@@ -132,10 +144,14 @@ MapSetupScript_ReloadMap:
 	db map_end
 
 MapSetupScript_LinkReturn:
+	db map_prepare_weather
 	db map_fade
 	db map_lcd_off
 	db map_sound_off
+	db map_clear_weather
+	db map_default_weather
 	db map_change_callback
+	db map_set_weather
 	db map_load_blocks
 	db map_buffer_screen
 	db map_load_graphics
@@ -154,8 +170,11 @@ MapSetupScript_Continue:
 	db map_lcd_off
 	db map_sound_off
 	db map_load_attributes_2
+	db map_clear_weather
+	db map_default_weather
 	db map_anchor_screen
 	db map_start_callback
+	db map_set_weather
 	db map_load_blocks
 	db map_connection_blocks
 	db map_buffer_screen

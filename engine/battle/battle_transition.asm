@@ -10,6 +10,7 @@ BATTLETRANSITION_SQUARE EQU "8" ; $fe
 BATTLETRANSITION_BLACK  EQU "9" ; $ff
 
 DoBattleTransition:
+	farcall PrepareWeatherForFullScreen
 	call .InitGFX
 	ldh a, [rBGP]
 	ld [wBGP], a

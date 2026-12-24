@@ -690,3 +690,7 @@ INCLUDE "engine/abilities/unaware_calc.asm"
 SECTION "Dynamic Object Palettes", ROMX
 
 INCLUDE "engine/gfx/dynamic_pals.asm"
+
+SECTION "Overworld Weather", ROMX
+
+INCLUDE "engine/overworld/weather.asm"

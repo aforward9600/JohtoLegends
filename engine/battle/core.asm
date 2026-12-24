@@ -113,6 +113,8 @@ DoBattle:
 	farcall SetEnemyAbility
 	farcall SetPlayerAbility
 	farcall SentOutAbilityBoth
+	; after weather abilities, which take priority over the map's weather
+	farcall StartMapWeatherBattle
 	jp BattleTurn
 
 .tutorial_debug

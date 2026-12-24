@@ -34,6 +34,27 @@ CheckForUsedObjPals::
 	; then load the others into OBJ palettes that are not in use.
 	xor a
 	ld [wUsedObjectPals], a
+
+	; Reserve the overworld weather's OBJ palette, so that no object gets it.
+	; An object whose palette was there moves to another one.
+	ld a, [wWeatherPalSlot]
+	cp NUM_OBJ_PALS
+	jr nc, .no_weather_pal
+	ld c, a
+	ld b, 0
+	ld hl, wLoadedObjPals
+	add hl, bc
+	ld [hl], -1
+	inc c
+	xor a
+	scf
+.weather_bit ; a = 1 << slot
+	rla
+	dec c
+	jr nz, .weather_bit
+	ld [wUsedObjectPals], a
+.no_weather_pal
+
 	ld hl, wPalFlags
 	set SCAN_OBJECTS_FIRST_F, [hl]
 	call ScanObjectStructPals
@@ -169,7 +190,8 @@ MarkUsedPal:
 	bit SCAN_OBJECTS_FIRST_F, a
 	jr nz, .not_loaded
 
-	; Take the first OBJ palette not in use; if all are, share the last one.
+	; Take the first OBJ palette not in use; if all are, share the last one
+	; that isn't the weather's.
 	ld a, [wUsedObjectPals]
 	ld c, -1
 .free
@@ -180,6 +202,10 @@ MarkUsedPal:
 	cp NUM_OBJ_PALS
 	jr c, .got_free
 	ld c, NUM_OBJ_PALS - 1
+	ld a, [wWeatherPalSlot]
+	cp c
+	jr nz, .got_free
+	dec c
 .got_free
 	ld b, 0
 	ld hl, wLoadedObjPals
@@ -216,11 +242,19 @@ MarkUsedPal:
 	ret
 
 LoadObjPal:
-; Copy palette a into OBJ palette c of wOBPals1, and of wOBPals2 unless
-; NO_DYN_PAL_APPLY_F or HOLD_DYN_PAL_APPLY_F is set. WRAM bank 1 must be mapped.
+; Copy palette a into OBJ palette c of wOBPals1, tinted for the overworld
+; weather, and of wOBPals2 unless NO_DYN_PAL_APPLY_F or HOLD_DYN_PAL_APPLY_F
+; is set. WRAM bank 1 must be mapped.
 	push bc
+	push af
 	call GetObjPalPointer
+	pop af
 	pop bc
+	ld b, 0
+	cp FIRST_COPY_BG_PAL
+	jr nc, .got_tint ; copies of BG palettes already have the map's tint
+	ld b, 1 << 7
+.got_tint
 	ld a, c
 	add a
 	add a
@@ -229,6 +263,7 @@ LoadObjPal:
 	ld d, 0
 	ld a, [wPalFlags]
 	and (1 << NO_DYN_PAL_APPLY_F) | (1 << HOLD_DYN_PAL_APPLY_F)
+	or b
 	ld b, a
 	ldh a, [rSVBK]
 	push af
@@ -240,16 +275,28 @@ LoadObjPal:
 	ld d, h
 	ld e, l
 	pop hl
-	push hl
+	push de
 	call .copy
+	pop hl ; the palette in wOBPals1
+	bit 7, b
+	jr z, .tinted
+	push bc
+	push hl
+	ld d, h
+	ld e, l
+	ld c, 1
+	farcall ApplyWeatherTint_DE
 	pop hl
-	inc b
-	dec b
+	pop bc
+.tinted
+	ld a, b
+	and $ff ^ (1 << 7)
 	jr nz, .done
-	ld a, e
-	add LOW(wOBPals2 - wOBPals1 - 1 palettes)
+	assert wOBPals2 - wOBPals1 == $80
+	ld a, l
+	add LOW(wOBPals2 - wOBPals1)
 	ld e, a
-	adc d
+	adc h
 	sub e
 	ld d, a
 	call .copy

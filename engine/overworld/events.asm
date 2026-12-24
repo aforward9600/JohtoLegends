@@ -147,6 +147,7 @@ HandleMap:
 	call NextOverworldFrame
 	call HandleMapBackground
 	call CheckPlayerState
+	farcall UpdateOverworldWeatherFrame
 	xor a
 	ret
 

@@ -1727,6 +1727,9 @@ StepType15:
 	dw .Run
 
 .Init:
+	; screen shake moves the camera, not the player: weather stays put
+	ld hl, wWeatherFlags
+	set WEATHER_IGNORE_PLAYER_Y_F, [hl]
 	xor a
 	ld hl, OBJECT_1D
 	add hl, bc
@@ -1742,7 +1745,11 @@ StepType15:
 	ld hl, OBJECT_STEP_DURATION
 	add hl, bc
 	dec [hl]
-	jp z, DeleteMapObject
+	jr nz, .shaking
+	ld hl, wWeatherFlags
+	res WEATHER_IGNORE_PLAYER_Y_F, [hl]
+	jp DeleteMapObject
+.shaking
 	ld a, [hl]
 	call .GetSign
 	ld hl, OBJECT_1D
@@ -2732,24 +2739,51 @@ _UpdateSprites::
 	ret
 
 .fill
+; Hide the unused OAM entries, but not the overworld weather particles in
+; the last MAX_OVERWORLD_WEATHER_PARTICLES of them.
 	ld a, [wVramState]
 	bit 1, a
 	ld b, LOW(wVirtualOAMEnd)
 	jr z, .ok
-	ld b, 28 * SPRITEOAMSTRUCT_LENGTH
+	ld b, (NUM_SPRITE_OAM_STRUCTS - RESERVED_OAM_STRUCTS) * SPRITEOAMSTRUCT_LENGTH
 .ok
 	ldh a, [hUsedSpriteIndex]
 	cp b
 	ret nc
 	ld l, a
 	ld h, HIGH(wVirtualOAM)
-	ld de, SPRITEOAMSTRUCT_LENGTH
 	ld a, b
-	ld c, SCREEN_HEIGHT_PX + 2 * TILE_WIDTH
+	sub MAX_OVERWORLD_WEATHER_PARTICLES * SPRITEOAMSTRUCT_LENGTH
+	ld c, a ; the first entry a particle may use
 .loop
-	ld [hl], c ; y
-	add hl, de
-	cp l
+	ld a, l
+	cp c
+	jr c, .hide
+	; a particle has a weather tile and the weather's OBJ palette
+	inc l
+	inc l
+	ld a, [hli]
+	sub OVERWORLD_WEATHER_TILE
+	cp NUM_OVERWORLD_WEATHER_TILES
+	jr nc, .not_weather
+	ld a, [wWeatherPalSlot]
+	cp [hl]
+	jr z, .next_after_attributes
+.not_weather
+	dec l
+	dec l
+	dec l
+.hide
+	ld [hl], SCREEN_HEIGHT_PX + 2 * TILE_WIDTH ; y
+	ld a, l
+	add SPRITEOAMSTRUCT_LENGTH
+	jr .next
+.next_after_attributes
+	ld a, l
+	inc a
+.next
+	ld l, a
+	cp b
 	jr nz, .loop
 	ret
 

@@ -41,9 +41,11 @@ CloseText::
 	call ReplaceKrisSprite
 	farcall ReturnFromMapSetupScript
 	farcall LoadOverworldFont
+	farcall ResumeWeatherAfterText
 	ret
 
 OpenText::
+	farcall PauseWeather
 	call ClearWindowData
 	ldh a, [hROMBank]
 	push af

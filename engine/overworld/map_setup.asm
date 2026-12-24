@@ -112,6 +112,13 @@ MapSetupCommands:
 	dba RetainOldPalettes ; 2b
 	dba DontScrollText ; 2c
 	dba ReturnFromMapSetupScript ; 2d
+	dba ClearWeather ; 2e
+	dba HandleMapDefaultWeather ; 2f
+	dba LoadObjectsWeather ; 30
+	dba SaveWeatherFadeSource ; 31
+	dba MapConnWeatherFade ; 32
+	dba PrepareWeatherForFullScreen ; 33
+	dba ResumeWeather ; 34
 
 DontScrollText:
 	xor a
@@ -133,6 +140,8 @@ LoadObjectsRunCallback_02:
 	call RunMapCallback
 	farcall LoadObjectMasks
 	farcall InitializeVisibleSprites
+	; map callbacks can change the weather
+	farcall LoadObjectsWeather
 	ret
 
 DelayClearingOldSprites:

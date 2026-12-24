@@ -76,6 +76,7 @@ GBPRINTER_DARKEST  EQU $7f
 	const NURSE_HEAL      ; 3
 	const FAST_BATTLES    ; 4
 	const MAX_DVS         ; 5
+	const OW_WEATHER_OFF_F ; 6: "Weather" Off: no overworld weather particles or tints
 
 ; wWalkingDirection:: ; d043
 	const_def -1
