@@ -4,7 +4,7 @@ the weather carries into wild battles for 5 turns."""
 
 import unittest
 
-from harness import ROOT, Game, const_values, first_warp, map_table
+from harness import MAPSTATUS_HANDLE, ROOT, Game, const_values, first_warp, map_table
 
 WEATHER = const_values(ROOT / "constants/battle_constants.asm",
                        {"WEATHER_NONE", "WEATHER_RAIN", "WEATHER_HAIL"})
@@ -30,6 +30,11 @@ NUM_OBJECT_STRUCTS = 13
 OBJECT_SPRITE = 0x00
 OBJECT_PALETTE = 0x06
 OW_WEATHER_OFF = 1 << 6
+WEATHER_FADE_ACTIVE = 1 << 2  # wWeatherFlags
+WEATHER_REROLL_SECONDS = 600
+WEATHER_FADE_STEPS = 15
+WEATHER_FADE_FRAMES = WEATHER_FADE_STEPS * 4
+NUM_BG_FADE_PALS = 8
 
 LOADWILDMON, STARTBATTLE, RELOADMAPAFTERBATTLE, END = 0x5D, 0x5F, 0x60, 0x91
 
@@ -122,6 +127,144 @@ class OverworldWeather(unittest.TestCase):
             self.assertTrue(self.weather_oam(), "particles do not come back when turned on")
         finally:
             self.set_weather_option(True)
+
+    # Ten-minute reroll
+
+    def reroll_seconds(self):
+        return int.from_bytes(self.game.read("wWeatherRerollSeconds", 2), "little")
+
+    def set_reroll_seconds(self, seconds):
+        self.game.write("wWeatherRerollSeconds", seconds.to_bytes(2, "little"))
+
+    def test_reroll_countdown(self):
+        g = self.game
+        self.go("Route43")
+        start = self.reroll_seconds()
+        self.assertGreater(start, WEATHER_REROLL_SECONDS - 10, "timer not restarted on arrival")
+        g.tick(60 * 5)
+        self.assertIn(start - self.reroll_seconds(), range(4, 7), "timer does not count seconds")
+
+    def test_reroll_kept_across_building_visit(self):
+        g = self.game
+        self.go("Route43")
+        self.set_reroll_seconds(300)
+        self.go("Route43Gate")
+        self.assertEqual(g.read("wFieldWeather")[0], WEATHER["WEATHER_NONE"])
+        self.go("Route43")
+        self.assertEqual(g.read("wFieldWeather")[0], WEATHER["WEATHER_RAIN"])
+        self.assertLess(self.reroll_seconds(), 300, "a building visit rerolled the weather")
+
+    def force_reroll(self, name, weather_before):
+        """Change a map's weather, let the timer run out; return the palette
+        colors seen while the reroll fades."""
+        g = self.game
+        self.go(name)
+        self.addCleanup(self.restart)  # don't leave the forced weather to other tests
+        g.write("wFieldWeather", bytes([weather_before]))
+        g.write("wGroupWeather", bytes([weather_before]))
+        g.write("wTimeOfDayPal", b"\xff")  # reload the map palettes with that tint
+        g.tick(120)
+        self.set_reroll_seconds(0)
+        g.tick(1)
+        self.assertGreater(self.reroll_seconds(), 0, "reroll did not happen")
+        return self.watch_fade()
+
+    def test_reroll_starts_weather(self):
+        g = self.game
+        seen = self.force_reroll("Route43", WEATHER["WEATHER_NONE"])
+        self.assertEqual(g.read("wFieldWeather")[0], WEATHER["WEATHER_RAIN"])
+        self.assertGreater(self.reroll_seconds(), WEATHER_REROLL_SECONDS - 10)
+        self.assertGreater(len(seen), 2, "no fade into the rain tint")
+        g.tick(60)
+        self.assertTrue(self.weather_oam(), "no particles after the reroll")
+
+    def test_reroll_clears_unlisted_map(self):
+        g = self.game
+        seen = self.force_reroll("Route30", WEATHER["WEATHER_RAIN"])
+        self.assertEqual(g.read("wFieldWeather")[0], WEATHER["WEATHER_NONE"])
+        self.assertGreater(len(seen), 2, "no fade out of the rain tint")
+        g.tick(60)
+        self.assertFalse(self.weather_oam(), "particles after the weather cleared")
+
+    # Map connection fades
+
+    def bg_pals(self, label):
+        return self.game.read(label, NUM_BG_FADE_PALS * 8)
+
+    def watch_fade(self):
+        """Wait for a weather fade to end; return the BG colors it showed."""
+        g = self.game
+        seen = []
+        for _ in range(WEATHER_FADE_FRAMES + 30):
+            if not g.read("wWeatherFlags")[0] & WEATHER_FADE_ACTIVE:
+                break
+            pals = self.bg_pals("wBGPals2")
+            if not seen or seen[-1] != pals:
+                seen.append(pals)
+            g.tick(1)
+        else:
+            self.fail("weather fade did not end")
+        self.assertEqual(self.bg_pals("wBGPals2"), self.bg_pals("wBGPals1"),
+                         "fade did not end on the new map's palettes")
+        return seen
+
+    def cross(self, start, x, direction, target):
+        """Walk from start's edge column x across its connection to target.
+        Return (palettes before, colors seen during the crossing)."""
+        g = self.game
+        group, number = self.table[target]
+        for y in range(1, 18):
+            if not g.wait_idle(60) and not g.settle():
+                self.restart()
+            g.warp(*self.table[start], x, y)
+            if not g.settle():
+                continue
+            before = self.bg_pals("wBGPals2")
+            seen = []
+            fade = False
+            g.gb.button_press(direction)
+            for _ in range(90):
+                g.tick(1)
+                if g.on_map(group, number):
+                    break
+            g.gb.button_release(direction)
+            if not g.on_map(group, number):
+                continue
+            # The new map's number is set early in the connection's map setup;
+            # the fade starts at its end.
+            for _ in range(30):
+                fade = bool(g.read("wWeatherFlags")[0] & WEATHER_FADE_ACTIVE)
+                if fade:
+                    break
+                g.tick(1)
+            self.assertEqual(g.read("wMapStatus")[0], MAPSTATUS_HANDLE)
+            if fade:
+                self.assertEqual(g.read("wWeatherFadeStartPalettes", NUM_BG_FADE_PALS * 8),
+                                 before, "fade does not start from the shown palettes")
+                self.assertEqual(g.read("wOBPals2", 64), g.read("wOBPals1", 64),
+                                 "OBJ palettes should not fade")
+                seen = self.watch_fade()
+            return before, seen
+        self.fail(f"could not walk from {start} to {target}")
+
+    def test_connection_fade_to_clear(self):
+        g = self.game
+        before, seen = self.cross("MahoganyTown", 0, "left", "Route42")
+        self.assertEqual(g.read("wFieldWeather")[0], WEATHER["WEATHER_NONE"])
+        self.assertGreater(len(seen), 4, "snow tint did not fade out over several frames")
+        after = self.bg_pals("wBGPals2")
+        # Each shown frame lies between the snowy start and the clear end.
+        for pals in seen[1:-1]:
+            self.assertNotIn(pals, (before, after))
+        g.tick(60)
+        self.assertFalse(self.weather_oam(), "snow particles on Route 42")
+
+    def test_connection_same_tint_no_fade(self):
+        g = self.game
+        before, seen = self.cross("MahoganyTown", 19, "right", "Route44")
+        self.assertEqual(g.read("wFieldWeather")[0], WEATHER["WEATHER_HAIL"])
+        self.assertEqual(seen, [], "faded between two snowy maps")
+        self.assertEqual(self.bg_pals("wBGPals2"), self.bg_pals("wBGPals1"))
 
     def wild_battle(self, name):
         """Start a wild battle on a map; return the battle weather and its turns."""
