@@ -52,12 +52,8 @@ object_event: MACRO
 ;\3: sprite: a SPRITE_* constant
 ;\4: movement function: a SPRITEMOVEDATA_* constant
 ;\5, \6: movement radius: x, y
-;\7, \8: hour limits: h1, h2 (0-23)
-;  * if h1 < h2, the object_event will only appear from h1 to h2
-;  * if h1 > h2, the object_event will not appear from h2 to h1
-;  * if h1 == h2, the object_event will always appear
-;  * if h1 == -1, h2 is treated as a time-of-day value:
-;    a combo of MORN, DAY, and/or NITE, or -1 to always appear
+;\7: -1 (hour limits are not supported: the byte holds the color)
+;\8: time of day: a combo of MORN, DAY, and/or NITE, or -1 to always appear
 ;\9: color: a PAL_NPC_* constant, or 0 for sprite default
 ;\10: function: a OBJECTTYPE_* constant
 ;\11: sight range: applies to OBJECTTYPE_TRAINER
@@ -65,9 +61,12 @@ object_event: MACRO
 ;\13: event flag: an EVENT_* constant, or -1 to always appear
 	db \3, \2 + 4, \1 + 4, \4
 	dn \6, \5
-	db \7, \8
+if (\7) != -1
+	fail "object_event hour limits are not supported"
+endc
+	db \9, \8
 	shift
-	dn \8, \9
+	db \9
 	shift
 	db \9
 	shift

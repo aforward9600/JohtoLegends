@@ -965,7 +965,7 @@ FallIntoMapScript:
 	newloadmap MAPSETUP_FALL
 	callasm CheckIfPlayerIsSurfing
 	iffalse .AfterBlue
-	setval (PAL_NPC_BLUE << 4)
+	setval PAL_NPC_BLUE
 	special SetPlayerPalette
 .AfterBlue:
 	playsound SFX_KINESIS

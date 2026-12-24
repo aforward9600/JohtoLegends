@@ -33,7 +33,8 @@
 	const OBJECT_1E                  ; 1e
 	const OBJECT_1F                  ; 1f
 	const OBJECT_RANGE               ; 20
-	; 21-27 are not used
+	const OBJECT_PAL_INDEX           ; 21 PAL_NPC_* (0: from OBJECT_PALETTE, in old saves)
+	; 22-27 are not used
 OBJECT_STRUCT_LENGTH EQU 40
 NUM_OBJECT_STRUCTS EQU 13 ; see wObjectStructs
 
@@ -106,7 +107,7 @@ ABSOLUTE_TILE_ID    EQU 1 << ABSOLUTE_TILE_ID_F
 	const MAPOBJECT_X_COORD ; 3
 	const MAPOBJECT_MOVEMENT ; 4
 	const MAPOBJECT_RADIUS ; 5
-	const MAPOBJECT_HOUR ; 6
+	const MAPOBJECT_PALETTE ; 6 PAL_NPC_* (0 or -1: sprite default)
 	const MAPOBJECT_TIMEOFDAY ; 7
 	const MAPOBJECT_COLOR ; 8
 	const MAPOBJECT_RANGE ; 9

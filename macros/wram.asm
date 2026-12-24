@@ -315,7 +315,8 @@ object_struct: MACRO
 \1Field1e::           ds 1
 \1Field1f::           ds 1
 \1Range::             db
-	ds 7
+\1PalIndex::          db
+	ds 6
 \1StructEnd::
 ENDM
 
@@ -326,7 +327,7 @@ map_object: MACRO
 \1ObjectXCoord::    db
 \1ObjectMovement::  db
 \1ObjectRadius::    db
-\1ObjectHour::      db
+\1ObjectPalette::   db
 \1ObjectTimeOfDay:: db
 \1ObjectColor::     db
 \1ObjectRange::     db

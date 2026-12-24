@@ -410,7 +410,7 @@ UsedSurfScript:
 
 	callasm .empty_fn ; empty function
 
-	setval (PAL_NPC_BLUE << 4)
+	setval PAL_NPC_BLUE
 	special SetPlayerPalette
 
 	readmem wBuffer2
@@ -620,6 +620,7 @@ FlyFunction:
 	farcall Function561d
 	call DelayFrame
 	call ReplaceKrisSprite
+	farcall CheckForUsedObjPals
 	farcall LoadOverworldFont
 	ret
 

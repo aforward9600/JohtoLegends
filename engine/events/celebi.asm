@@ -44,6 +44,7 @@ CelebiShrineEvent:
 .done
 	pop af
 	ld [wVramState], a
+	farcall CheckForUsedObjPals
 	call .RestorePlayerSprite_DespawnLeaves
 	jp CelebiEvent_SetBattleType
 
@@ -66,6 +67,8 @@ endr
 
 LoadCelebiGFX:
 	farcall ClearSpriteAnims
+	ld e, PAL_OW_GREEN ; OAMData_Celebi
+	farcall PinObjPal
 	ld de, SpecialCelebiLeafGFX
 	ld hl, vTiles1
 	lb bc, BANK(SpecialCelebiLeafGFX), 4

@@ -22,6 +22,7 @@ BlindingFlash:
 
 ShakeHeadbuttTree:
 	farcall ClearSpriteAnims
+	call PinTreeObjPal
 	ld de, CutGrassGFX
 	ld hl, vTiles0 tile FIELDMOVE_GRASS
 	lb bc, BANK(CutGrassGFX), 4
@@ -71,6 +72,7 @@ ShakeHeadbuttTree:
 	ld hl, vTiles1
 	lb bc, BANK(Font), 12
 	call Get1bpp
+	farcall CheckForUsedObjPals
 	jp ReplaceKrisSprite
 
 HeadbuttTreeGFX:
@@ -122,7 +124,7 @@ OWCutAnimation:
 .loop
 	ld a, [wJumptableIndex]
 	bit 7, a
-	ret nz
+	jr nz, .done
 	ld a, 36 * SPRITEOAMSTRUCT_LENGTH
 	ld [wCurSpriteOAMAddr], a
 	callfar DoNextFrameForAllSprites
@@ -130,8 +132,13 @@ OWCutAnimation:
 	call DelayFrame
 	jr .loop
 
+.done
+	farcall CheckForUsedObjPals
+	ret
+
 .LoadCutGFX:
 	callfar ClearSpriteAnims ; pointless to farcall
+	call PinTreeObjPal
 	ld de, CutGrassGFX
 	ld hl, vTiles0 tile FIELDMOVE_GRASS
 	lb bc, BANK(CutGrassGFX), 4
@@ -388,6 +395,9 @@ endr
 
 FlyFunction_InitGFX:
 	callfar ClearSpriteAnims
+	ld e, PAL_OW_RED ; the mon icon
+	farcall PinObjPal
+	call PinTreeObjPal
 	ld de, CutGrassGFX
 	ld hl, vTiles0 tile FIELDMOVE_GRASS
 	lb bc, BANK(CutGrassGFX), 4
@@ -396,6 +406,12 @@ FlyFunction_InitGFX:
 	farcall FlyFunction_GetMonIcon
 	xor a
 	ld [wJumptableIndex], a
+	ret
+
+PinTreeObjPal:
+; for the OAM of the effects of field moves
+	ld e, PAL_OW_TREE
+	farcall PinObjPal
 	ret
 
 FlyFunction_FrameTimer:

@@ -26,19 +26,22 @@ SpawnPlayer:
 	call PlayerSpawn_ConvertCoords
 	ld a, PLAYER_OBJECT
 	call GetMapObject
-	ld hl, MAPOBJECT_COLOR
+	ld hl, MAPOBJECT_PALETTE
 	add hl, bc
-	ln e, PAL_NPC_BLUE, OBJECTTYPE_SCRIPT
+	ld e, PAL_NPC_BLUE
 	ld a, [wPlayerSpriteSetupFlags]
 	bit PLAYERSPRITESETUP_FEMALE_TO_MALE_F, a
 	jr nz, .ok
 	ld a, [wPlayerGender]
 	bit PLAYERGENDER_FEMALE_F, a
 	jr z, .ok
-	ln e, PAL_NPC_RED, OBJECTTYPE_SCRIPT
+	ld e, PAL_NPC_RED
 
 .ok
 	ld [hl], e
+	ld hl, MAPOBJECT_COLOR
+	add hl, bc
+	ld [hl], OBJECTTYPE_SCRIPT
 	ld a, PLAYER_OBJECT
 	ldh [hMapObjectIndexBuffer], a
 	ld bc, wMapObjects
@@ -180,13 +183,25 @@ CopyMapObjectToObjectStruct:
 	call GetSpritePalette
 	ld [wTempObjectCopyPalette], a
 
+	ld hl, MAPOBJECT_PALETTE
+	add hl, bc
+	ld a, [hl]
+	inc a
+	jr nz, .got_color
+	; -1: a map object from an old save, with the color in MAPOBJECT_COLOR
+	; (PAL_NPC_RED to PAL_NPC_ROCK were $8 to $f in the high nybble)
 	ld hl, MAPOBJECT_COLOR
 	add hl, bc
 	ld a, [hl]
-	and $f0
-	jr z, .skip_color_override
 	swap a
-	and PALETTE_MASK
+	and $f
+	sub $8 - 1
+	jr c, .skip_color_override
+	inc a
+.got_color
+	dec a
+	jr z, .skip_color_override
+	dec a
 	ld [wTempObjectCopyPalette], a
 
 .skip_color_override
@@ -410,10 +425,11 @@ CopyTempObjectToObjectStruct:
 	ld a, [wTempObjectCopyMovement]
 	call CopySpriteMovementData
 
+	; CheckForUsedObjPals gives it an OBJ palette, below
 	ld a, [wTempObjectCopyPalette]
-	ld hl, OBJECT_PALETTE
+	inc a ; PAL_OW_* to PAL_NPC_*
+	ld hl, OBJECT_PAL_INDEX
 	add hl, de
-	or [hl]
 	ld [hl], a
 
 	ld a, [wTempObjectCopyY]
@@ -448,6 +464,9 @@ CopyTempObjectToObjectStruct:
 	add hl, de
 	ld [hl], a
 
+	push de
+	farcall CheckForUsedObjPals
+	pop de
 	and a
 	ret
 

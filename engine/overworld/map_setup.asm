@@ -1,4 +1,7 @@
 RunMapSetupScript::
+	; Object palettes load into wOBPals1 only, until the script applies them.
+	ld hl, wPalFlags
+	set HOLD_DYN_PAL_APPLY_F, [hl]
 	ldh a, [hMapEntryMethod]
 	and $f
 	dec a
@@ -15,7 +18,7 @@ ReadMapSetupScript:
 .loop
 	ld a, [hli]
 	cp -1
-	ret z
+	jr z, .done
 
 	push hl
 
@@ -53,6 +56,11 @@ ReadMapSetupScript:
 
 	pop hl
 	jr .loop
+
+.done
+	ld hl, wPalFlags
+	res HOLD_DYN_PAL_APPLY_F, [hl]
+	ret
 
 INCLUDE "data/maps/setup_scripts.asm"
 

@@ -1116,18 +1116,12 @@ LoadMapPals:
 	ldh [rSVBK], a
 
 .got_pals
-	ld a, [wTimeOfDayPal]
-	maskbits NUM_DAYTIMES
-	ld bc, 8 palettes
-	ld hl, MapObjectPals
-	call AddNTimes
-	ld de, wOBPals1
-	ld bc, 8 palettes
-	ld a, BANK(wOBPals1)
-	call FarCopyWRAM
+	call .LoadRoofPal
+	; after the BG palettes, which COPY_BG_* object palettes copy
+	farcall ReloadObjPals
+	ret
 
-	farcall LoadSpecialNPCPalette
-
+.LoadRoofPal:
 	ld a, [wEnvironment]
 	cp TOWN
 	jr z, .outside
@@ -1259,9 +1253,6 @@ INCLUDE "gfx/stats/party_menu_bg.pal"
 
 TilesetBGPalette:
 INCLUDE "gfx/tilesets/bg_tiles.pal"
-
-MapObjectPals::
-INCLUDE "gfx/overworld/npc_sprites.pal"
 
 RoofPals:
 INCLUDE "gfx/tilesets/roofs.pal"

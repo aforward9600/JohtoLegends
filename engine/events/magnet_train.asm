@@ -418,6 +418,11 @@ MagnetTrain_Jumptable_FirstRunThrough:
 	ld [wEnvironment], a
 	ld b, SCGB_MAPPALS
 	call GetSGBLayout
+	; the player sprite anims (a warp follows, which reloads object palettes)
+	ld e, PAL_OW_RED
+	farcall PinObjPal
+	ld e, PAL_OW_BLUE
+	farcall PinObjPal
 	call UpdateTimePals
 
 	ldh a, [rBGP]

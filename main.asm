@@ -686,3 +686,7 @@ INCLUDE "engine/abilities/ability_prints.asm"
 INCLUDE "engine/abilities/battle_abilities.asm"
 INCLUDE "data/moves/sound_moves.asm"
 INCLUDE "engine/abilities/unaware_calc.asm"
+
+SECTION "Dynamic Object Palettes", ROMX
+
+INCLUDE "engine/gfx/dynamic_pals.asm"

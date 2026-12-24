@@ -2144,8 +2144,11 @@ wPlayerStepDirection:: db ; d151
 wBGMapAnchor:: dw ; d152
 
 UNION ; d154
-wUsedSprites:: ds SPRITE_GFX_LIST_CAPACITY * 2
-wUsedSpritesEnd::
+; dynamic object palettes (see engine/gfx/dynamic_pals.asm)
+wPalFlags:: db
+wUsedObjectPals:: db ; bit n: an object uses OBJ palette n
+wLoadedObjPals:: ds NUM_OBJ_PALS ; PAL_OW_* in each OBJ palette, or -1
+	ds SPRITE_GFX_LIST_CAPACITY * 2 - (2 + NUM_OBJ_PALS) ; unused
 
 NEXTU ; d154
 	ds SPRITE_GFX_LIST_CAPACITY - 1

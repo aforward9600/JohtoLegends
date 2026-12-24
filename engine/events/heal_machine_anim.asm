@@ -21,6 +21,16 @@ HealMachineAnim:
 	ldh a, [rOBP1]
 	ld [wBuffer2], a
 	call .DoJumptableFunctions
+	; Give back the OBJ palette the healing machine took.
+	ldh a, [rSVBK]
+	push af
+	ld a, BANK(wLoadedObjPals)
+	ldh [rSVBK], a
+	ld a, -1
+	ld [wLoadedObjPals + PAL_OW_TREE], a
+	pop af
+	ldh [rSVBK], a
+	farcall CheckForUsedObjPals
 	ld a, [wBuffer2]
 	jp DmgToCgbObjPal1
 

@@ -2516,20 +2516,12 @@ ContinueSpawnFacing:
 	jp SetSpriteDirection
 
 _SetPlayerPalette:
+; d: a PAL_NPC_* constant, or 0 for no change
 	ld a, d
-	and 1 << 7
+	and a
 	ret z
-	ld a, d
-	swap a
-	and PALETTE_MASK
-	ld d, a
-	ld bc, wPlayerStruct
-	ld hl, OBJECT_PALETTE
-	add hl, bc
-	ld a, [hl]
-	and $ff ^ PALETTE_MASK
-	or d
-	ld [hl], a
+	ld [wPlayerPalIndex], a
+	farcall CheckForUsedObjPals
 	ret
 
 StartFollow::

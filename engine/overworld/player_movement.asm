@@ -984,7 +984,7 @@ ResetPlayerPalette::
 	jr nz, .ResetFemaleColor
 	ret
 .ResetFemaleColor
-	ld d, (PAL_NPC_RED << 4)
+	ld d, PAL_NPC_RED
 	farcall _SetPlayerPalette
 	ret
 

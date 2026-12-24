@@ -6,6 +6,12 @@ AUTO_INPUT EQU $ff
 	const DEBUG_BATTLE_F
 	const DEBUG_FIELD_F
 
+; wPalFlags:: ; d154
+	const_def
+	const NO_DYN_PAL_APPLY_F   ; 0: load the next object palettes into wOBPals1 only
+	const SCAN_OBJECTS_FIRST_F ; 1: CheckForUsedObjPals is marking loaded palettes
+	const HOLD_DYN_PAL_APPLY_F ; 2: load object palettes into wOBPals1 only (map setup)
+
 ; wCurDexMode:: ; c7d4
 	const_def
 	const DEXMODE_NEW

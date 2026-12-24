@@ -404,6 +404,7 @@ Continue_CheckRTC_RestartClock:
 
 FinishContinueFunction:
 .loop
+	farcall ClearSavedObjPals
 	xor a
 	ld [wDontPlayMapMusicOnReload], a
 	ld [wLinkMode], a
