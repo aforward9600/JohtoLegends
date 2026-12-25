@@ -16,14 +16,6 @@ Function115d99:
 	ld [wc308], a
 	ret
 
-Function115dc3:
-	xor a
-	ld [wc305], a
-	ld a, $a0
-	ld hl, wVirtualOAMSprite31
-	ld bc, 8 * SPRITEOAMSTRUCT_LENGTH
-	jp ByteFill
-
 Function115dd3:
 	ld a, [wc305]
 	and a
@@ -71,13 +63,6 @@ Function115dd3:
 	dec a
 	jr nz, .asm_115e04
 	ret
-
-Function115e18:
-	ld a, c
-	ld [wc30a], a
-	xor a
-	ld [wc30b], a
-	jr Function115e2b
 
 Function115e22:
 	ld hl, wc30c

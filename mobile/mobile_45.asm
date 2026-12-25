@@ -10,12 +10,6 @@ GiveOddEgg:
 
 ;Can delete section below later
 
-MobileStudium:
-DummySpecial_17021d:
-Function1700ba:
-Function117ab4:
-Function118233:
-Function118329:
 Function170114:
 Function11765d:
 Function11837a:
