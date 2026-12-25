@@ -694,3 +694,9 @@ INCLUDE "engine/gfx/dynamic_pals.asm"
 SECTION "Overworld Weather", ROMX
 
 INCLUDE "engine/overworld/weather.asm"
+
+SECTION "Item Icons", ROMX
+
+INCLUDE "engine/items/item_icons.asm"
+
+INCLUDE "gfx/items.asm"

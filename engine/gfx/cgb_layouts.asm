@@ -1246,7 +1246,7 @@ _CGB_PackPals:
 
 .got_gender
 	ld de, wBGPals1
-	ld bc, 8 palettes ; 6 palettes?
+	ld bc, 8 palettes
 	ld a, BANK(wBGPals1)
 	call FarCopyWRAM
 	call WipeAttrMap
@@ -1258,13 +1258,21 @@ _CGB_PackPals:
 	lb bc, 1, 10
 	ld a, $2
 	call FillBoxCGB
+	hlcoord 2, 0, wAttrMap
+	lb bc, 1, 5
+	ld a, PAL_PACK_NAME
+	call FillBoxCGB
 	hlcoord 7, 2, wAttrMap
 	lb bc, 9, 1
 	ld a, $3
 	call FillBoxCGB
-	hlcoord 0, 7, wAttrMap
-	lb bc, 3, 5
+	hlcoord 0, 6, wAttrMap
+	lb bc, 5, 5
 	ld a, $4
+	call FillBoxCGB
+	hlcoord 1, 7, wAttrMap
+	lb bc, 3, 3
+	ld a, PAL_PACK_ICON
 	call FillBoxCGB
 	hlcoord 0, 3, wAttrMap
 	lb bc, 3, 5

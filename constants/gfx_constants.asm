@@ -50,6 +50,11 @@ SPRITE_SLOT_UNITS EQU 24 / 4 ; a walking sprite: 12 standing + 12 walking tiles
 FIRST_VRAM0_OBJECT_STRUCT EQU 10
 VRAM0_SPRITE_SLOT_BASE EQU $40
 
+; Bag item icon (see engine/items/item_icons.asm)
+PACK_ICON_TILE EQU $40 ; 3x3 tiles in vTiles2, blank in gfx/pack/pack_menu.png
+PAL_PACK_NAME  EQU 6   ; pocket name in the header
+PAL_PACK_ICON  EQU 7
+
 ; PokeAnims indexes (see engine/gfx/pic_animation.asm)
 	const_def
 	const ANIM_MON_SLOW

@@ -1131,7 +1131,7 @@ TutorialPack:
 	dbw 0, wDudeNumItems
 	dba PlaceMenuItemName
 	dba PlaceMenuItemQuantity
-	dba UpdateItemDescription
+	dba UpdateItemIconAndDescription
 
 .KeyItems:
 	ld a, KEY_ITEM_POCKET
@@ -1151,7 +1151,7 @@ TutorialPack:
 	dbw 0, wDudeNumKeyItems
 	dba PlaceMenuItemName
 	dba PlaceMenuItemQuantity
-	dba UpdateItemDescription
+	dba UpdateItemIconAndDescription
 
 .TMHM:
 	ld a, TM_HM_POCKET
@@ -1180,7 +1180,7 @@ TutorialPack:
 	dbw 0, wDudeNumBalls
 	dba PlaceMenuItemName
 	dba PlaceMenuItemQuantity
-	dba UpdateItemDescription
+	dba UpdateItemIconAndDescription
 
 .Berries:
 	ld a, BERRY_POCKET
@@ -1200,7 +1200,7 @@ TutorialPack:
 	dbw 0, wDudeNumBerries
 	dba PlaceMenuItemName
 	dba PlaceMenuItemQuantity
-	dba UpdateItemDescription
+	dba UpdateItemIconAndDescription
 
 .DisplayPocket:
 	push hl
@@ -1415,6 +1415,7 @@ Pack_InitGFX:
 	jr nz, .loop
 	call DrawPocketName
 	call PlacePackGFX
+	call PlacePackIconBox
 ; Place the textbox for displaying the item description
 	hlcoord 0, SCREEN_HEIGHT - 4 - 2
 	lb bc, 4, SCREEN_WIDTH - 2
@@ -1439,57 +1440,56 @@ PlacePackGFX:
 	jr nz, .row
 	ret
 
-DrawPocketName:
-	ld a, [wCurPocket]
-	; * 15
-	ld d, a
-	swap a
-	sub d
-	ld d, 0
-	ld e, a
-	ld hl, .tilemap
-	add hl, de
-	ld d, h
-	ld e, l
-	hlcoord 0, 7
-	ld c, 3
-.row
+PlacePackIconBox:
+; The item icon box sits where the pocket name box used to.
+	hlcoord 0, 6
+	ld de, .tilemap
 	ld b, 5
+.row
+	ld c, 5
 .col
 	ld a, [de]
 	inc de
 	ld [hli], a
-	dec b
-	jr nz, .col
-	ld a, c
-	ld c, SCREEN_WIDTH - 5
-	add hl, bc
-	ld c, a
 	dec c
+	jr nz, .col
+	ld a, b
+	ld bc, SCREEN_WIDTH - 5
+	add hl, bc
+	ld b, a
+	dec b
 	jr nz, .row
 	ret
 
 .tilemap
-; ITEM_POCKET
-	db $00, $04, $04, $04, $01 ; top border
-	db $06, $07, $08, $09, $0a ; Items
-	db $02, $05, $05, $05, $03 ; bottom border
-; BALL_POCKET
-	db $00, $04, $04, $04, $01 ; top border
-	db $15, $16, $17, $18, $19 ; Balls
-	db $02, $05, $05, $05, $03 ; bottom border
-; KEY_ITEM_POCKET
-	db $00, $04, $04, $04, $01 ; top border
-	db $0b, $0c, $0d, $0e, $0f ; Key Items
-	db $02, $05, $05, $05, $03 ; bottom border
-; TM_HM_POCKET
-	db $00, $04, $04, $04, $01 ; top border
-	db $10, $11, $12, $13, $14 ; TM/HM
-	db $02, $05, $05, $05, $03 ; bottom border
-; BERRY_POCKET
-	db $00, $04, $04, $04, $01 ; top border
-	db $1a, $1b, $1c, $1d, $1e ; Berries
-	db $02, $05, $05, $05, $03 ; bottom border
+	db $00, $04, $04, $04, $01
+	db $06, PACK_ICON_TILE + 0, PACK_ICON_TILE + 1, PACK_ICON_TILE + 2, $0a
+	db $06, PACK_ICON_TILE + 3, PACK_ICON_TILE + 4, PACK_ICON_TILE + 5, $0a
+	db $06, PACK_ICON_TILE + 6, PACK_ICON_TILE + 7, PACK_ICON_TILE + 8, $0a
+	db $02, $05, $05, $05, $03
+
+DrawPocketName:
+; The pocket name replaces "POCKET" in the header.
+	ld a, [wCurPocket]
+	; * 5
+	ld e, a
+	add a
+	add a
+	add e
+	ld e, a
+	ld d, 0
+	ld hl, .tilemap
+	add hl, de
+	decoord 2, 0
+	ld bc, 5
+	jp CopyBytes
+
+.tilemap
+	db $06, $07, $08, $09, $0a ; ITEM_POCKET
+	db $15, $16, $17, $18, $19 ; BALL_POCKET
+	db $0b, $0c, $0d, $0e, $0f ; KEY_ITEM_POCKET
+	db $10, $11, $12, $13, $14 ; TM_HM_POCKET
+	db $1a, $1b, $1c, $1d, $1e ; BERRY_POCKET
 
 Pack_GetItemName:
 	ld a, [wCurItem]
@@ -1522,7 +1522,7 @@ ItemsPocketMenuHeader:
 	dbw 0, wNumItems
 	dba PlaceMenuItemName
 	dba PlaceMenuItemQuantity
-	dba UpdateItemDescription
+	dba UpdateItemIconAndDescription
 
 PC_Mart_ItemsPocketMenuHeader:
 	db MENU_BACKUP_TILES ; flags
@@ -1537,7 +1537,7 @@ PC_Mart_ItemsPocketMenuHeader:
 	dbw 0, wNumItems
 	dba PlaceMenuItemName
 	dba PlaceMenuItemQuantity
-	dba UpdateItemDescription
+	dba UpdateItemIconAndDescription
 
 KeyItemsPocketMenuHeader:
 	db MENU_BACKUP_TILES ; flags
@@ -1552,7 +1552,7 @@ KeyItemsPocketMenuHeader:
 	dbw 0, wNumKeyItems
 	dba PlaceMenuItemName
 	dba PlaceMenuItemQuantity
-	dba UpdateItemDescription
+	dba UpdateItemIconAndDescription
 
 PC_Mart_KeyItemsPocketMenuHeader:
 	db MENU_BACKUP_TILES ; flags
@@ -1567,7 +1567,7 @@ PC_Mart_KeyItemsPocketMenuHeader:
 	dbw 0, wNumKeyItems
 	dba PlaceMenuItemName
 	dba PlaceMenuItemQuantity
-	dba UpdateItemDescription
+	dba UpdateItemIconAndDescription
 
 BallsPocketMenuHeader:
 	db MENU_BACKUP_TILES ; flags
@@ -1582,7 +1582,7 @@ BallsPocketMenuHeader:
 	dbw 0, wNumBalls
 	dba PlaceMenuItemName
 	dba PlaceMenuItemQuantity
-	dba UpdateItemDescription
+	dba UpdateItemIconAndDescription
 
 PC_Mart_BallsPocketMenuHeader:
 	db MENU_BACKUP_TILES ; flags
@@ -1597,7 +1597,7 @@ PC_Mart_BallsPocketMenuHeader:
 	dbw 0, wNumBalls
 	dba PlaceMenuItemName
 	dba PlaceMenuItemQuantity
-	dba UpdateItemDescription
+	dba UpdateItemIconAndDescription
 
 BerryPocketMenuHeader:
 	db MENU_BACKUP_TILES ; flags
@@ -1612,7 +1612,7 @@ BerryPocketMenuHeader:
 	dbw 0, wNumBerries
 	dba PlaceMenuItemName
 	dba PlaceMenuItemQuantity
-	dba UpdateItemDescription
+	dba UpdateItemIconAndDescription
 
 PC_Mart_BerryPocketMenuHeader:
 	db MENU_BACKUP_TILES ; flags
@@ -1627,7 +1627,7 @@ PC_Mart_BerryPocketMenuHeader:
 	dbw 0, wNumBerries
 	dba PlaceMenuItemName
 	dba PlaceMenuItemQuantity
-	dba UpdateItemDescription
+	dba UpdateItemIconAndDescription
 
 Text_SortItems:
 	text "Sorting items…"

@@ -244,13 +244,18 @@ TMHM_ShowTMMoveDescription:
 	call Textbox
 	ld a, [wCurItem]
 	cp NUM_TMS + NUM_HMS + 1
-	jr nc, TMHM_JoypadLoop
+	jr nc, .cancel
 	ld [wTempTMHM], a
 	predef GetTMHMMove
+	farcall UpdateTMHMIcon
 	ld a, [wTempTMHM]
 	ld [wCurSpecies], a
 	hlcoord 1, 14
 	call PrintMoveDesc
+	jp TMHM_JoypadLoop
+
+.cancel
+	farcall ClearPackIcon
 	jp TMHM_JoypadLoop
 
 TMHM_ChooseTMorHM:

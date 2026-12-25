@@ -27,3 +27,15 @@
 	RGB 31, 14, 00
 	RGB 07, 11, 15
 	RGB 00, 00, 00
+
+; PAL_PACK_NAME: pocket name in the header (borders hidden)
+	RGB 31, 31, 31
+	RGB 00, 00, 00
+	RGB 00, 00, 00
+	RGB 00, 00, 00
+
+; PAL_PACK_ICON: item icon (colours 1 and 2 are set per item)
+	RGB 31, 31, 31
+	RGB 21, 21, 21
+	RGB 10, 10, 10
+	RGB 00, 00, 00
