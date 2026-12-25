@@ -724,7 +724,7 @@ MenuHeader_Buy:
 	dbw 0, wCurMart
 	dba PlaceMenuItemName
 	dba .PrintBCDPrices
-	dba UpdateItemDescription
+	dba UpdateMartItemIconAndDescription
 
 .PrintBCDPrices:
 	ld a, [wScrollingMenuCursorPosition]

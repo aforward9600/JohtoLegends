@@ -54,6 +54,16 @@ VRAM0_SPRITE_SLOT_BASE EQU $40
 PACK_ICON_TILE EQU $40 ; 3x3 tiles in vTiles2, blank in gfx/pack/pack_menu.png
 PAL_PACK_NAME  EQU 6   ; pocket name in the header
 PAL_PACK_ICON  EQU 7
+; Mart buy menu icon: PACK_ICON_TILE and PAL_PACK_ICON, top left
+MART_ICON_X    EQU 1
+MART_ICON_Y    EQU 0
+; Overworld and summary icons replace the font glyphs "à" to "ï" ($c0-$c8),
+; which only French text uses
+ACCENT_ICON_TILE EQU $c0
+OW_ICON_X      EQU 16 ; right of the textbox
+OW_ICON_Y      EQU 13
+SUMMARY_ICON_X EQU 5 ; item page, between the labels and the item name
+SUMMARY_ICON_Y EQU 8
 
 ; PokeAnims indexes (see engine/gfx/pic_animation.asm)
 	const_def

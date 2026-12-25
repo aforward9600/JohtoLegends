@@ -32,6 +32,7 @@ HiddenItemScript::
 	giveitem ITEM_FROM_MEM
 	iffalse .bag_full
 	callasm SetMemEvent
+	callasm ShowItemIcon
 	specialsound
 	itemnotify
 	sjump .finish

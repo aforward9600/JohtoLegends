@@ -19,6 +19,7 @@ FindItemInBallScript::
 	disappear LAST_TALKED
 	opentext
 	writetext .text_found
+	callasm ShowItemIcon
 	playsound SFX_ITEM
 	pause 60
 	itemnotify
@@ -58,6 +59,7 @@ FindItemInBallScript::
 	disappear LAST_TALKED
 	opentext
 	writetext .text_found
+	callasm ShowItemIcon
 	playsound SFX_ITEM
 	pause 60
 	itemnotify

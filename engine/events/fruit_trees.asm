@@ -61,6 +61,7 @@ FruitTreeScript::
 	writetext ObtainedFruitText
 .continue
 	callasm PickedFruitTree
+	callasm ShowItemIcon
 	specialsound
 	itemnotify
 	sjump .end

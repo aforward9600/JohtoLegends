@@ -528,6 +528,7 @@ GiveItemScript:
 	callasm ret_96f76
 	writetext ReceivedItemText
 	iffalse .Full
+	callasm ShowItemIcon
 	waitsfx
 	specialsound
 	waitbutton

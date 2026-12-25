@@ -481,10 +481,19 @@ StatsScreen_LoadGFX:
 	ld hl, wcf64
 	bit 4, [hl]
 	jr nz, .place_frontpic
-	jp SetPalettes
+	call SetPalettes
+	jr .item_icon
 
 .place_frontpic
-	jp StatsScreen_PlaceFrontpic
+	call StatsScreen_PlaceFrontpic
+.item_icon
+; after the palettes are applied, since the icon's colours go in wBGPals2
+	ld a, [wcf64]
+	maskbits NUM_STAT_PAGES
+	cp GREEN_PAGE
+	ret nz
+	farcall LoadSummaryItemIcon
+	ret
 
 .ClearBox:
 	ld a, [wcf64]
