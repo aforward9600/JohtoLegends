@@ -46,7 +46,7 @@ class TaurosFormTest(unittest.TestCase):
     def setUp(self):
         self.game.gb.load_state(BytesIO(self.state))
 
-    def call(self, name, a=0, bc=0, de=0, hl=0, wram_bank=None):
+    def call(self, name, a=0, bc=0, de=0, hl=0, wram_bank=None, frames=30):
         """Run routine `name` (switching to its ROM bank) until it returns."""
         gb = self.game.gb
         bank, address = self.game.symbol(name)
@@ -63,7 +63,7 @@ class TaurosFormTest(unittest.TestCase):
         regs.A, regs.B, regs.C = a, bc >> 8, bc & 0xFF
         regs.D, regs.E, regs.HL = de >> 8, de & 0xFF, hl
         regs.PC = address
-        for _ in range(30):
+        for _ in range(frames):
             self.game.tick(1)
             if regs.PC in (self.spin, self.spin + 1):
                 return regs
@@ -207,6 +207,38 @@ class TaurosFormTest(unittest.TestCase):
             self.assertEqual(got & 0b11110011, 0b11110000)
             seen.add(got & (FORM_1 | FORM_2))
         self.assertEqual(seen, {0, FORM_1, FORM_2})
+
+    def assert_trade_pic_form(self, form, types):
+        self.assertEqual(self.game.read("wUnownLetter")[0], form)  # pic and animation
+        self.assertEqual(self.game.read("wBufferMonForm")[0], form | NOISE)  # base data
+        got = self.game.read("wBaseType1", 2)
+        self.assertEqual(tuple(got), tuple(TYPES[t] for t in types))
+
+    def test_received_trademon_pic_uses_form(self):
+        """GetTrademonFrontpic used to give GetUnownLetter no form pointer."""
+        for form, (_, types) in FORMS.items():
+            with self.subTest(form=form):
+                self.setUp()
+                self.game.write("wOTTrademonSpecies", bytes([self.tauros_id()]))
+                self.game.write("wOTTrademonCaughtTime", bytes([form | NOISE]))
+                self.game.write("wBufferMonForm", bytes([0xFF ^ form]))  # stale form
+                self.game.write("wUnownLetter", bytes([0xFF]))
+                self.call("GetTrademonFrontpic", frames=120)
+                self.assert_trade_pic_form(form, types)
+
+    def test_trade_animation_pics_use_form(self):
+        for side in ("wPlayerTrademonCaughtTime", "wOTTrademonCaughtTime"):
+            _, pointer = self.game.symbol(side)
+            _, dvs = self.game.symbol("wOTTrademonDVs")
+            tiles = 0x8000  # vTiles0
+            for form, (_, types) in FORMS.items():
+                with self.subTest(side=side, form=form):
+                    self.setUp()
+                    self.game.write(side, bytes([form | NOISE]))
+                    self.game.write("wBufferMonForm", bytes([0xFF ^ form]))
+                    self.call("TradeAnim_GetFrontpic", a=self.tauros_id(), bc=pointer,
+                              de=tiles, hl=dvs, frames=120)
+                    self.assert_trade_pic_form(form, types)
 
     def party_struct_length(self):
         _, first = self.game.symbol("wPartyMon1")

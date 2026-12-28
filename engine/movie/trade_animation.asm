@@ -183,10 +183,12 @@ RunTradeAnimScript:
 	call LoadTradeBallAndCableGFX
 	ld a, [wPlayerTrademonSpecies]
 	ld hl, wPlayerTrademonDVs
+	ld bc, wPlayerTrademonCaughtTime
 	ld de, vTiles0
 	call TradeAnim_GetFrontpic
 	ld a, [wOTTrademonSpecies]
 	ld hl, wOTTrademonDVs
+	ld bc, wOTTrademonCaughtTime
 	ld de, vTiles0 tile $31
 	call TradeAnim_GetFrontpic
 	ld a, [wPlayerTrademonSpecies]
@@ -727,6 +729,8 @@ TradeAnim_ShowGivemonData:
 	ld [wTempMonDVs], a
 	ld a, [wPlayerTrademonDVs + 1]
 	ld [wTempMonDVs + 1], a
+	ld a, [wPlayerTrademonCaughtTime]
+	ld [wTempMonCaughtTime], a ; form and shininess for the palette
 	ld b, SCGB_PLAYER_OR_MON_FRONTPIC_PALS
 	call GetSGBLayout
 	ld a, %11100100 ; 3,2,1,0
@@ -751,6 +755,8 @@ TradeAnim_ShowGetmonData:
 	ld [wTempMonDVs], a
 	ld a, [wOTTrademonDVs + 1]
 	ld [wTempMonDVs + 1], a
+	ld a, [wOTTrademonCaughtTime]
+	ld [wTempMonCaughtTime], a ; form and shininess for the palette
 	ld b, SCGB_PLAYER_OR_MON_FRONTPIC_PALS
 	call GetSGBLayout
 	ld a, %11100100 ; 3,2,1,0
@@ -763,12 +769,13 @@ TradeAnim_AnimateFrontpic:
 	jp TradeAnim_AdvanceScriptPointer
 
 TradeAnim_GetFrontpic:
+; in: a = species, hl = DVs, bc = caught time byte (form), de = tiles
 	push de
-	push af
-	predef GetUnownLetter
-	pop af
-	ld [wCurPartySpecies], a
+	ld [wCurPartySpecies], a ; GetUnownLetter checks it
 	ld [wCurSpecies], a
+	ld a, [bc]
+	ld [wBufferMonForm], a ; for GetBaseData
+	predef GetUnownLetter
 	call GetBaseData
 	pop de
 	predef GetMonFrontpic

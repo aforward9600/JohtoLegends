@@ -852,6 +852,9 @@ wLinkPlayer1Name:: ds NAME_LENGTH
 wLinkPlayer2Name:: ds NAME_LENGTH
 wLinkTradeSendmonSpecies:: db
 wLinkTradeGetmonSpecies::  db
+; caught time, gender, shiny and form bits (after the fields above, so none move)
+wPlayerTrademonCaughtTime:: db
+wOTTrademonCaughtTime::     db
 
 NEXTU ; c6d0
 ; naming screen

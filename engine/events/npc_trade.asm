@@ -187,6 +187,12 @@ DoNPCTrade:
 	ld a, c
 	ld [wPlayerTrademonCaughtData], a
 
+	ld hl, wPartyMon1CaughtTime
+	ld bc, PARTYMON_STRUCT_LENGTH
+	call Trade_GetAttributeOfCurrentPartymon
+	ld a, [hl]
+	ld [wPlayerTrademonCaughtTime], a
+
 	ld e, NPCTRADE_DIALOG
 	call GetTradeAttribute
 	ld a, [hl]
@@ -260,6 +266,12 @@ DoNPCTrade:
 	call Trade_GetAttributeOfLastPartymon
 	ld hl, wOTTrademonDVs
 	call Trade_CopyTwoBytes
+
+	ld hl, wPartyMon1CaughtTime
+	ld bc, PARTYMON_STRUCT_LENGTH
+	call Trade_GetAttributeOfLastPartymon
+	ld a, [de]
+	ld [wOTTrademonCaughtTime], a
 
 	ld e, NPCTRADE_OT_ID
 	call GetTradeAttribute

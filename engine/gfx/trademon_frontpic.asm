@@ -1,13 +1,14 @@
 GetTrademonFrontpic:
+	ld a, [wOTTrademonCaughtTime]
+	ld [wBufferMonForm], a ; for GetBaseData
 	ld a, [wOTTrademonSpecies]
+	ld [wCurPartySpecies], a ; GetUnownLetter checks it
+	ld [wCurSpecies], a
 	ld hl, wOTTrademonDVs
+	ld bc, wOTTrademonCaughtTime
 	ld de, vTiles2
 	push de
-	push af
 	predef GetUnownLetter
-	pop af
-	ld [wCurPartySpecies], a
-	ld [wCurSpecies], a
 	call GetBaseData
 	pop de
 	predef GetAnimatedFrontpic
@@ -24,6 +25,8 @@ AnimateTrademonFrontpic:
 	ld [wTempMonDVs], a
 	ld a, [wOTTrademonDVs + 1]
 	ld [wTempMonDVs + 1], a
+	ld a, [wOTTrademonCaughtTime]
+	ld [wTempMonCaughtTime], a ; form and shininess for the palette
 	ld b, SCGB_PLAYER_OR_MON_FRONTPIC_PALS
 	call GetSGBLayout
 	ld a, %11100100 ; 3,2,1,0

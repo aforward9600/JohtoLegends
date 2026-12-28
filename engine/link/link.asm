@@ -2058,6 +2058,11 @@ LinkTrade:
 	farcall GetCaughtGender
 	ld a, c
 	ld [wPlayerTrademonCaughtData], a
+	ld a, [wd002]
+	ld hl, wPartyMon1CaughtTime
+	call GetPartyLocation
+	ld a, [hl]
+	ld [wPlayerTrademonCaughtTime], a
 	ld hl, wOTPlayerName
 	ld de, wOTTrademonSenderName
 	ld bc, NAME_LENGTH
@@ -2097,6 +2102,11 @@ LinkTrade:
 	farcall GetCaughtGender
 	ld a, c
 	ld [wOTTrademonCaughtData], a
+	ld a, [wd003]
+	ld hl, wOTPartyMon1CaughtTime
+	call GetPartyLocation
+	ld a, [hl]
+	ld [wOTTrademonCaughtTime], a
 	ld a, [wd002]
 	ld [wCurPartyMon], a
 	ld hl, wPartySpecies
