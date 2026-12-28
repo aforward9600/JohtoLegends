@@ -30,5 +30,9 @@ FarSkipEvolutions::
 	ret
 
 GetTaurosForm2::
-	homecall _GetTaurosForm
+; Put the form bits of the byte at bc in wUnownLetter (0 = plain);
+; ApplyMonForm turns them into the form's index.
+	ld a, [bc]
+	and CAUGHT_FORM_1_MASK | CAUGHT_FORM_2_MASK
+	ld [wUnownLetter], a
 	ret

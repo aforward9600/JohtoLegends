@@ -10,32 +10,12 @@ GetBaseData::
 	cp EGG
 	jr z, .egg
 
-;	ld b,b
-
-	farcall PaldeanTaurosCheck
-	jr nc, .NotTauros
-
-	ld a, [wBufferMonForm]
-	and CAUGHT_FORM_1_MASK
-	jr z, .TrySecond
-	ld bc, TAUROS_P_FIRE
-	jr .GotTauros
-
-.TrySecond
-	ld a, [wBufferMonForm]
-	and CAUGHT_FORM_2_MASK
-	jr z, .NotTauros
-	ld bc, TAUROS_P_WATER
-	jr .GotTauros
-
 ; Get BaseData
-.NotTauros
-	ld a, [wCurSpecies]
 	call GetPokemonIndexFromID
-
+	ld a, [wBufferMonForm]
+	call ApplyMonForm
 	ld b, h
 	ld c, l
-.GotTauros
 	ld a, BANK(BaseData)
 	ld hl, BaseData
 	call LoadIndirectPointer
@@ -75,6 +55,43 @@ GetBaseData::
 	pop de
 	pop bc
 	ret
+
+if HIGH(TAUROS_P) != 0
+	fail "ApplyMonForm assumes HIGH(TAUROS_P) == 0"
+endc
+if CAUGHT_FORM_1_MASK != %1000 || CAUGHT_FORM_2_MASK != %0100
+	fail "ApplyMonForm assumes the form bits are bits 3 and 2"
+endc
+
+ApplyMonForm::
+; in: hl = species index, a = byte holding the CAUGHT_FORM_*_MASK bits
+; out: hl = the index of that form (unchanged unless Paldean Tauros)
+; Preserves bc and de.
+	push de
+	ld e, a
+	ld a, l
+	sub LOW(TAUROS_P)
+	or h
+	ld a, e
+	pop de
+	ret nz
+GetTaurosFormIndex::
+; in: a = byte holding the CAUGHT_FORM_*_MASK bits
+; out: hl = the index of that Paldean Tauros form. Preserves bc and de.
+	and CAUGHT_FORM_1_MASK | CAUGHT_FORM_2_MASK
+	rrca ; word offset: 0 plain, 2 water, 4 fire, 6 both (fire)
+	add LOW(TaurosFormIndexes)
+	ld l, a
+	adc HIGH(TaurosFormIndexes)
+	sub l
+	ld h, a
+	ld a, [hli]
+	ld h, [hl]
+	ld l, a
+	ret
+
+TaurosFormIndexes:
+	dw TAUROS_P, TAUROS_P_WATER, TAUROS_P_FIRE, TAUROS_P_FIRE
 
 GetCurNick::
 	ld a, [wCurPartyMon]

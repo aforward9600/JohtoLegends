@@ -549,51 +549,17 @@ ReadMonMenuIcon:
 	ret
 
 CheckTaurosIcon:
-	ld b, h
-	ld c, l
+; in: hl = species index
+; out: hl = icon index, using wCurPartyMon's form if Paldean Tauros
 	ld a, l
 	sub LOW(TAUROS_P)
-	if HIGH(TAUROS_P) == 0
-		or h
-	else
-		jr nz, .NotTauros
-		if HIGH(TAUROS_P) == 1
-			dec h
-		else
-			ld a, h
-			cp HIGH(TAUROS_P)
-		endc
-	endc
-	jr nz, .NotTauros
-	ld a, MON_CAUGHTTIME
-	ld hl, wPartyMons
-	ld c, a
-	ld b, 0
-	add hl, bc
+	or h ; HIGH(TAUROS_P) == 0 (asserted by ApplyMonForm)
+	ret nz
 	ld a, [wCurPartyMon]
+	ld hl, wPartyMon1CaughtTime
 	call GetPartyLocation
 	ld a, [hl]
-	and CAUGHT_FORM_1_MASK
-	jr z, .Water
-	ld hl, TAUROS_P_FIRE
-	ret
-
-.Water:
-	ld a, [hl]
-	and CAUGHT_FORM_2_MASK
-	jr z, .Plain
-	ld hl, TAUROS_P_WATER
-	ret
-
-.Plain:
-	ld hl, TAUROS_P
-	ret
-
-.NotTauros:
-;	pop bc
-	ld h, b
-	ld l, c
-	ret
+	jp GetTaurosFormIndex
 
 INCLUDE "data/pokemon/menu_icons_pals.asm"
 

@@ -591,47 +591,12 @@ BattleObjectPals:
 INCLUDE "gfx/battle_anims/battle_anims.pal"
 
 _GetMonPalettePointer:
+; in: a = species, bc = pointer to its form byte
 	push af
 	call GetPokemonIndexFromID
-;	push hl
-	ld a, l
-	sub LOW(TAUROS_P)
-	if HIGH(TAUROS_P) == 0
-		or h
-	else
-		jr nz, .NotTauros2
-		if HIGH(TAUROS_P) == 1
-			dec h
-		else
-			ld a, h
-			cp HIGH(TAUROS_P)
-		endc
-	endc
-	jr nz, .NotTauros2
 	ld a, [bc]
-	and CAUGHT_FORM_1_MASK
-	jr z, .TrySecond
-	ld hl, TAUROS_P_FIRE
+	call ApplyMonForm
 	pop af
-	jr .FinishPalette
-
-.TrySecond
-	ld a, [bc]
-	and CAUGHT_FORM_2_MASK
-	jr z, .NotTauros3
-	ld hl, TAUROS_P_WATER
-	pop af
-	jr .FinishPalette
-
-.NotTauros3
-	ld hl, TAUROS_P
-	pop af
-	jr .FinishPalette
-
-.NotTauros2
-	pop af
-	call GetPokemonIndexFromID
-.FinishPalette
 	; hl = palette
 	add hl, hl
 	add hl, hl

@@ -291,34 +291,10 @@ SetGenderShininess:
 	and a
 	jr z, .Random
 	pop hl
+; copy the battle mon's gender, shininess and form
 	ld a, [wEnemyForm]
-	and CAUGHT_MON_GENDER_MASK
-	jr z, .Male
-	ld a, [hl]
-	or CAUGHT_MON_GENDER_MASK
-	ld [hl], a
-.Male
-	ld a, [wEnemyForm]
-	and CAUGHT_SHINY_MASK
-	jr z, .NotShiny
-	ld a, [hl]
-	or CAUGHT_SHINY_MASK
-	ld [hl], a
-.NotShiny
-	ld a, [wEnemyForm]
-	and CAUGHT_FORM_1_MASK
-	jr z, .TrySecond
-	ld a, [hl]
-	or CAUGHT_FORM_1_MASK
-	ld [hl], a
-	ret
-
-.TrySecond
-	ld a, [wEnemyForm]
-	and CAUGHT_FORM_2_MASK
-	ret z
-	ld a, [hl]
-	or CAUGHT_FORM_2_MASK
+	and CAUGHT_MON_GENDER_MASK | CAUGHT_SHINY_MASK | CAUGHT_FORM_1_MASK | CAUGHT_FORM_2_MASK
+	or [hl]
 	ld [hl], a
 	ret
 
@@ -355,28 +331,23 @@ SetGenderShininess:
 	push hl
 	farcall SetPartyPokemonForm
 .FinishShiny
-	jr nc, .NotTauros
+	pop hl
+	ret nc
+	; fallthrough
+
+RollTaurosForm:
+; Give the Paldean Tauros whose caught byte is at hl a random form (1/3 each).
 	call BattleRandom
 	cp 33 percent + 1
-	jr c, .NotTauros
+	ret c
 	call BattleRandom
 	cp 50 percent
-	jr nc, .Water
-	pop hl
-	ld a, [hl]
-	or CAUGHT_FORM_1_MASK
+	ld a, CAUGHT_FORM_1_MASK
+	jr c, .got_form
+	ld a, CAUGHT_FORM_2_MASK
+.got_form
+	or [hl]
 	ld [hl], a
-	ret
-
-.Water
-	pop hl
-	ld a, [hl]
-	or CAUGHT_FORM_2_MASK
-	ld [hl], a
-	ret
-
-.NotTauros
-	pop hl
 	ret
 
 SetGenderShininessEgg:
@@ -420,26 +391,6 @@ SetGenderShininessEgg:
 	push de
 	push hl
 	farcall SetPartyPokemonForm
-	jr nc, .NotTauros
-	call BattleRandom
-	cp 33 percent + 1
-	jr c, .NotTauros
-	call BattleRandom
-	cp 50 percent
-	jr nc, .Water
 	pop hl
-	ld a, [hl]
-	or CAUGHT_FORM_1_MASK
-	ld [hl], a
-	ret
-
-.Water
-	pop hl
-	ld a, [hl]
-	or CAUGHT_FORM_2_MASK
-	ld [hl], a
-	ret
-
-.NotTauros
-	pop hl
-	ret
+	ret nc
+	jr RollTaurosForm

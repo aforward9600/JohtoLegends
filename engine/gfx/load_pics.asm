@@ -1,46 +1,6 @@
-GetTaurosForm::
-	ld a, [bc]
-	and CAUGHT_FORM_1_MASK
-	jr z, .TrySecond
-	ld a, 1
-	ld [wUnownLetter], a
-	ret
-
-.TrySecond
-	ld a, [bc]
-	and CAUGHT_FORM_2_MASK
-	jr z, .PlainTauros
-	ld a, 2
-	ld [wUnownLetter], a
-	ret
-.PlainTauros
-	xor a
-	ld [wUnownLetter], a
-	ret
-
-_GetTaurosForm::
-	ld a, [bc]
-	and CAUGHT_FORM_1_MASK
-	jr z, .TrySecond
-	ld a, 1
-	ld [wUnownLetter], a
-	ret
-
-.TrySecond
-;	ld a, [wBufferMonForm]
-	ld a, [bc]
-	and CAUGHT_FORM_2_MASK
-	jr z, .PlainTauros
-	ld a, 2
-	ld [wUnownLetter], a
-	ret
-.PlainTauros
-	xor a
-	ld [wUnownLetter], a
-	ret
-
 GetUnownLetter:
 ; Return Unown letter in wUnownLetter based on DVs at hl
+; For Paldean Tauros, return its form bits from the byte at bc instead.
 
 ; Take the middle 2 bits of each DV and place them in order:
 ;	atk  def  spd  spc
@@ -49,31 +9,17 @@ GetUnownLetter:
 	push bc
 	push hl
 	ld a, [wCurPartySpecies]
-	call GetPokemonIndexFromID
-	ld b, h
-	ld c, l
+	call GetPokemonIndexFromID ; preserves bc
 	ld a, l
-	push af
 	sub LOW(TAUROS_P)
-	if HIGH(TAUROS_P) == 0
-		or h
-	else
-		jr nz, .NotTauros
-		if HIGH(TAUROS_P) == 1
-			dec h
-		else
-			ld a, h
-			cp HIGH(TAUROS_P)
-		endc
-	endc
+	or h ; HIGH(TAUROS_P) == 0 (asserted by ApplyMonForm)
 	jr nz, .NotTauros
-	pop af
 	pop hl
 	pop bc
-	jr GetTaurosForm
+	jp GetTaurosForm2
 
 .NotTauros
-	pop af
+	ld a, l
 	sub LOW(UNOWN)
 	if HIGH(UNOWN) == 0
 		or h
@@ -227,44 +173,11 @@ GetPicIndirectPointer:
 ;	push bc
 	ld a, [wCurPartySpecies]
 	call GetPokemonIndexFromID
+	ld a, [wUnownLetter] ; Paldean Tauros form (see GetUnownLetter)
+	call ApplyMonForm
 	ld b, h
 	ld c, l
 	ld a, l
-	push af
-	sub LOW(TAUROS_P)
-	if HIGH(TAUROS_P) == 0
-		or h
-	else
-		jr nz, .NotTauros
-		if HIGH(TAUROS_P) == 1
-			dec h
-		else
-			ld a, h
-			cp HIGH(TAUROS_P)
-		endc
-	endc
-	jr nz, .NotTauros
-	ld a, [wUnownLetter]
-	cp 0
-	jr z, .PlainTauros
-	cp 1
-	jr z, .FireTauros
-	ld bc, TAUROS_P_WATER
-	jr .FinishTauros
-
-.FireTauros
-	ld bc, TAUROS_P_FIRE
-	jr .FinishTauros
-
-.PlainTauros
-	ld bc, TAUROS_P
-.FinishTauros
-	pop af
-	jr .not_unown
-
-.NotTauros
-;	pop bc
-	pop af
 	sub LOW(UNOWN)
 	if HIGH(UNOWN) == 0
 		or h

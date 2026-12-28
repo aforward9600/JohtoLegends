@@ -431,34 +431,11 @@ PokeAnim_StopWaitAnim:
 	ret
 
 AnimTaurosCheck:
+; in: a = species; out: hl = its index, using the Paldean Tauros form
+; in wPokeAnimUnownLetter. Preserves bc and de.
 	call GetPokemonIndexFromID
-	ld a, l
-	cp LOW(TAUROS_P)
-	ld a, h
-	ret nz
-	if HIGH(TAUROS_P) == 0
-		and a
-	elif HIGH(TAUROS_P) == 1
-		dec a
-	else
-		cp HIGH(TAUROS_P)
-	endc
-	ret nz
 	ld a, [wPokeAnimUnownLetter]
-	cp 0
-	jr z, .Plain
-	cp 1
-	jr z, .Fire
-	ld hl, TAUROS_P_WATER
-	ret
-
-.Fire
-	ld hl, TAUROS_P_FIRE
-	ret
-
-.Plain
-	ld hl, TAUROS_P
-	ret
+	jp ApplyMonForm
 
 PokeAnim_IsUnown:
 	ld a, [wPokeAnimSpecies]

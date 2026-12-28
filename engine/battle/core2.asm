@@ -724,9 +724,6 @@ CurPartyUrsalunaCheck::
 	call GetPokemonIndexFromID
 	jr FinishUrsalunaCheck
 
-PaldeanTaurosCheck::
-	ld a, [wCurSpecies]
-	call GetPokemonIndexFromID
 FinishTaurosCheck:
 	ld a, l
 	sub LOW(TAUROS_P)
@@ -777,36 +774,13 @@ SetPokemonForm::
 	call GetPokemonIndexFromID
 	ld a, l
 	sub LOW(TAUROS_P)
-	if HIGH(TAUROS_P) == 0
-		or h
-	else
-		jr nz, .NotTauros
-		ld a, h
-		if HIGH(TAUROS_P) == 1
-			dec a
-		else
-			cp HIGH(TAUROS_P)
-		endc
-	endc
-	jr nz, .NotTauros
+	or h ; HIGH(TAUROS_P) == 0 (asserted by ApplyMonForm)
+	ret nz
 	ld a, [wBufferMonForm]
-	and CAUGHT_FORM_1_MASK
-	jr z, .Water
+	and CAUGHT_FORM_1_MASK | CAUGHT_FORM_2_MASK
 	ld hl, wEnemyMonForm
-	ld a, [hl]
-	or CAUGHT_FORM_1_MASK
+	or [hl]
 	ld [hl], a
-	ret
-
-.Water
-	ld a, [wBufferMonForm]
-	and CAUGHT_FORM_2_MASK
-	ret z
-	ld hl, wEnemyMonForm
-	ld a, [hl]
-	or CAUGHT_FORM_2_MASK
-	ld [hl], a
-.NotTauros
 	ret
 
 SetTempMonTime::

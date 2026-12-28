@@ -1277,23 +1277,8 @@ BillsPC_GetBufferMonIndex:
 ; Returns the index of wBufferMon in hl, taking its form into account.
 	ld a, [wBufferMonSpecies]
 	call GetPokemonIndexFromID
-	ld a, l
-	cp LOW(TAUROS_P)
-	ret nz
-	ld a, h
-	cp HIGH(TAUROS_P)
-	ret nz
 	ld a, [wBufferMonCaughtTime]
-	and CAUGHT_FORM_1_MASK
-	jr nz, .fire
-	ld a, [wBufferMonCaughtTime]
-	and CAUGHT_FORM_2_MASK
-	ret z
-	ld hl, TAUROS_P_WATER
-	ret
-.fire
-	ld hl, TAUROS_P_FIRE
-	ret
+	jp ApplyMonForm
 
 SetIcon:
 ; Loads the icon for wBufferMon to box b, slot c. Preserves bc and de.
