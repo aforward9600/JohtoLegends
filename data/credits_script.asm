@@ -190,6 +190,7 @@ CreditsScript:
 	db         MEGAMANOMEGA, 2
 	db         FRENCHORANGE, 3
 	db             TOM_WANG, 4
+	db         LEO_PETRUCCI, 5
 
 	db CREDITS_WAIT, 12
 

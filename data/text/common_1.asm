@@ -630,7 +630,7 @@ _SavingRecordText::
 
 _ReceiveItemText::
 	text_ram wPlayerName
-	text " received"
+	text " got the"
 	line "@"
 	text_ram wStringBuffer1
 	text "!@"

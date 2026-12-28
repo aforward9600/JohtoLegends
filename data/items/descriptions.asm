@@ -649,7 +649,7 @@ SpellTagDesc:
 
 GSBallDesc:
 	db   "The mysterious"
-	next "Berry.@"
+	next "Ball.@"
 
 DuskBallDesc:
 	db   "Catches #mon"

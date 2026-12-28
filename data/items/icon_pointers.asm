@@ -79,7 +79,7 @@ ItemIconPointers:
 	dba KingsRockIcon        ; KINGS_ROCK
 	dba PersimBerryIcon      ; PERSIM_BERRY
 	dba ChestoBerryIcon      ; CHESTO_BERRY
-	dba PlaceholderIcon      ; DAWN_STONE
+	dba DawnStoneIcon        ; DAWN_STONE
 	dba TinymushroomIcon     ; TINYMUSHROOM
 	dba BigMushroomIcon      ; BIG_MUSHROOM
 	dba PowderIcon           ; SILVERPOWDER
@@ -118,8 +118,8 @@ ItemIconPointers:
 	dba AirBalloonIcon       ; AIR_BALLOON
 	dba HardStoneIcon        ; HARD_STONE
 	dba LuckyEggIcon         ; LUCKY_EGG
-	dba PlaceholderIcon      ; BATTLE_CARD
-	dba PlaceholderIcon      ; STRANGE_HAIR
+	dba BattleCardIcon       ; BATTLE_CARD
+	dba StrangeHairIcon      ; STRANGE_HAIR
 	dba PowerBandIcon        ; POWER_BAND
 	dba ScarfIcon            ; CHOICE_SCARF
 	dba SandIcon             ; STARDUST
@@ -151,7 +151,7 @@ ItemIconPointers:
 	dba UpgradeIcon          ; UP_GRADE
 	dba OranBerryIcon        ; ORAN_BERRY
 	dba SitrusBerryIcon      ; SITRUS_BERRY
-	dba PlaceholderIcon      ; FLAME_DOWN
+	dba FlameDownIcon        ; FLAME_DOWN
 	dba ParkBallIcon         ; PARK_BALL
 	dba RainbowWingIcon      ; RAINBOW_WING
 	dba DuskStoneIcon        ; DUSK_STONE
@@ -164,17 +164,17 @@ ItemIconPointers:
 	dba RazorClawIcon        ; RAZOR_CLAW
 	dba RazorFangIcon        ; RAZOR_FANG
 	dba ProtectorIcon        ; PROTECTOR
-	dba PlaceholderIcon      ; ODD_KEYSTONE
-	dba PlaceholderIcon      ; PEAT_BLOCK
-	dba PlaceholderIcon      ; SCYTHER_CALL
-	dba PlaceholderIcon      ; GOLEM_CALL
-	dba PlaceholderIcon      ; VOLTORB_CALL
-	dba PlaceholderIcon      ; MACHAMP_CALL
-	dba PlaceholderIcon      ; SNUBBULLCALL
-	dba PlaceholderIcon      ; LAPRAS_CALLA
+	dba OddKeystoneIcon      ; ODD_KEYSTONE
+	dba PeatBlockIcon        ; PEAT_BLOCK
+	dba FluteIcon            ; SCYTHER_CALL
+	dba FluteIcon            ; GOLEM_CALL
+	dba FluteIcon            ; VOLTORB_CALL
+	dba FluteIcon            ; MACHAMP_CALL
+	dba FluteIcon            ; SNUBBULLCALL
+	dba FluteIcon            ; LAPRAS_CALLA
 	dba SalacBerryIcon       ; SALAC_BERRY
 	dba ApicotBerryIcon      ; APICOT_BERRY
-	dba PlaceholderIcon      ; PIDGEOT_CALL
+	dba FluteIcon            ; PIDGEOT_CALL
 	dba EvioliteIcon         ; EVIOLITE
 	dba PomegBerryIcon       ; POMEG_BERRY
 	dba KelpsyBerryIcon      ; KELPSY_BERRY

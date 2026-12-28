@@ -13,9 +13,21 @@ ITEMS = const_values(ROOT / "constants/item_constants.asm",
 POCKETS = const_values(ROOT / "constants/item_data_constants.asm",
                        {"ITEM_POCKET", "TM_HM_POCKET"})
 
+START_MENU_ITEMS = const_values(ROOT / "engine/menus/start_menu.asm",
+                                {"STARTMENUITEM_POKEMON", "STARTMENUITEM_PACK"})
+
+
+def start_menu_cursor(g, item):
+    """Move the open start menu's cursor to item; the save keeps the last choice."""
+    items = g.read("wMenuItemsList", 16)
+    target = list(items[1:1 + items[0]]).index(START_MENU_ITEMS[item]) + 1
+    cursor = g.read("wMenuCursorY")[0]
+    for _ in range(abs(target - cursor)):
+        g.press("down" if target > cursor else "up", 4, 10)
+
 PACK_ICON_TILE = 0x40
 VTILES2 = 0x9000
-PAL_PACK_NAME, PAL_PACK_ICON = 6, 7
+PAL_ICON_BOX, PAL_PACK_NAME, PAL_PACK_ICON = 4, 6, 7
 ICON_BYTES = 9 * 16
 SCREEN_WIDTH = 20
 HEADER_LEFT_ARROW = 0x28
@@ -63,11 +75,7 @@ def tm_move_types():
 
 
 def expected_icon(stem):
-    data = bytearray((ROOT / f"gfx/items/{stem}.2bpp").read_bytes())
-    for tile, row, bit in ((0, 0, 0x80), (2, 0, 0x01), (6, 7, 0x80), (8, 7, 0x01)):
-        for plane in range(2):
-            data[tile * 16 + row * 2 + plane] |= bit
-    return bytes(data)
+    return (ROOT / f"gfx/items/{stem}.2bpp").read_bytes()
 
 
 def rgb_bytes(colors):
@@ -85,6 +93,8 @@ class ItemIcons(unittest.TestCase):
         cls.files = icon_files()
         cls.item_pals = palettes(ROOT / "gfx/items/items.pal")
         cls.type_pals = palettes(ROOT / "gfx/items/tm_hm_types.pal")
+        # an item with no icon of its own, if any are left
+        cls.placeholder = next((n for n in cls.names if cls.files.get(n) == "placeholder"), None)
         cls.game = Game()
         cls.game.continue_game()
         cls.in_bag = False
@@ -95,7 +105,7 @@ class ItemIcons(unittest.TestCase):
 
     def fill_bag(self):
         g = self.game
-        items = [ITEMS["POTION"], ITEMS["STICK"], ITEMS["PEAT_BLOCK"]]
+        items = [ITEMS["POTION"], ITEMS["STICK"], self.names.index(self.placeholder or "ORAN_BERRY")]
         data = bytes([len(items)]) + b"".join(bytes([i, 1]) for i in items) + b"\xff"
         g.write("wNumItems", data)
         tms = bytearray(g.symbol("wTMsHMsEnd")[1] - g.symbol("wTMsHMs")[1])
@@ -113,7 +123,7 @@ class ItemIcons(unittest.TestCase):
         else:
             self.fill_bag()
             g.press("start", 4, 30)
-            g.press("down", 4, 10)
+            start_menu_cursor(g, "STARTMENUITEM_PACK")
         g.write("wLastPocket", bytes([POCKETS[pocket]]))
         g.write("wItemsPocketCursor", b"\x00")
         g.write("wTMHMPocketCursor", b"\x00")
@@ -144,6 +154,9 @@ class ItemIcons(unittest.TestCase):
             self.assertEqual([self.tile(x, 6 + y) for x in range(5)], row, f"icon box row {y}")
         for y in range(3):
             self.assertEqual([self.tile(1 + x, 7 + y, True) & 7 for x in range(3)], [PAL_PACK_ICON] * 3)
+        # the box frame's inner fill (colour 3) is white, like the icon's background
+        self.assertEqual(self.game.read("wBGPals2", 2, PAL_ICON_BOX * 8 + 6), rgb_bytes([(31, 31, 31)]))
+        self.assertEqual(self.game.read("wBGPals2", 2, PAL_PACK_ICON * 8), rgb_bytes([(31, 31, 31)]))
         self.assertEqual([self.tile(x, 0) for x in range(2, 7)], POCKET_NAMES["ITEM_POCKET"])
         self.assertEqual([self.tile(x, 0, True) & 7 for x in range(2, 7)], [PAL_PACK_NAME] * 5)
 
@@ -152,9 +165,10 @@ class ItemIcons(unittest.TestCase):
         self.assert_item_icon("STICK")  # near match: Polished Crystal's Leek
         self.assertEqual(self.files["STICK"], "leek")
         self.down()
-        self.assert_item_icon("PEAT_BLOCK")  # no match: shared placeholder
-        self.assertEqual(self.files["PEAT_BLOCK"], "placeholder")
-        self.assertEqual(self.icon_colors(), rgb_bytes(self.item_pals[self.names.index("ORAN_BERRY")]))
+        self.assert_item_icon(self.placeholder or "ORAN_BERRY")
+        if self.placeholder:  # no match: shared placeholder in Oran Berry colours
+            self.assertEqual(self.icon_colors(),
+                             rgb_bytes(self.item_pals[self.names.index("ORAN_BERRY")]))
         self.down()  # Cancel
         self.assertEqual(self.icon_vram(), expected_icon("no_item"))
 

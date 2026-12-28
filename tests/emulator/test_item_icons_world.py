@@ -6,7 +6,7 @@ import unittest
 
 from harness import ROOT, Game, map_table
 from test_item_icons import (GREY, MONOCHROME, SCREEN_WIDTH, icon_files, item_names,
-                             palettes, rgb_bytes, tm_move_types)
+                             palettes, rgb_bytes, start_menu_cursor, tm_move_types)
 
 PACK_ICON_TILE = 0x40
 ACCENT_ICON_TILE = 0xC0
@@ -132,7 +132,8 @@ class WorldItemIcons(unittest.TestCase):
         g = self.game
         g.write("wPartyMon1Item", bytes([item]))
         g.press("start", 4, 30)
-        g.press("a", 4, 40)   # Pokemon
+        start_menu_cursor(g, "STARTMENUITEM_POKEMON")
+        g.press("a", 4, 40)
         g.press("a", 4, 20)   # first mon
         g.press("a", 4, 90)   # Stats
         g.press("right", 4, 30)  # item page

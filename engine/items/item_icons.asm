@@ -206,31 +206,10 @@ ClearPackIcon:
 	; fallthrough
 
 LoadPackIcon:
-; Load the icon at b:hl into the pack's icon box, blacking out its corner
-; pixels so it sits inside the rounded box.
+; Load the icon at b:hl into the pack's icon box.
 	call DecompressItemIcon
-	ld hl, sScratch
-	call .Left
-	ld hl, sScratch + 2 tiles
-	call .Right
-	ld hl, sScratch + 6 tiles + 7 * 2
-	call .Left
-	ld hl, sScratch + 8 tiles + 7 * 2
-	call .Right
 	ld hl, vTiles2 tile PACK_ICON_TILE
 	jr RequestItemIcon
-
-.Left:
-	set 7, [hl]
-	inc hl
-	set 7, [hl]
-	ret
-
-.Right:
-	set 0, [hl]
-	inc hl
-	set 0, [hl]
-	ret
 
 LoadPackIconPalette:
 ; Load the two icon colours at hl into palette PAL_PACK_ICON.

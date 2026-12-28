@@ -7,6 +7,10 @@ Fake Out
 
 Newbox: Rangi, FIQ, Vulcandth.
 
+Overworld weather: SoupPotato
+
+Item icons: Leo Petrucci
+
 KDLPro for the status appearance change.
 
 Dark Zeta, Celadonk and cardboardbox for Evolution moves for Pokecrystal16.

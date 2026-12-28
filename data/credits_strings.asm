@@ -91,7 +91,7 @@ CreditsStrings:
 	dw .ProductTesting
 	dw .SpecialThanks
 	dw .Producers
-	dw .ExecutiveProducer
+	dw .LeoPetrucci
 	dw .PokemonAnimation
 	dw .PokedexText
 	dw .JustinNuggets
@@ -221,7 +221,7 @@ CreditsStrings:
 .ProductTesting:      db "  PRODUCT TESTING@"         ; "デバッグプレイ@"
 .SpecialThanks:       db "   Special Thanks@"         ; "スぺシャルサンクス@"
 .Producers:           db "     PRODUCERS@"            ; "プロデューサー@"
-.ExecutiveProducer:   db " EXECUTIVE PRODUCER@"       ; "エグゼクティブ　プロデューサー@"
+.LeoPetrucci:         db "   Leo Petrucci@"       ; "エグゼクティブ　プロデューサー@"
 .PokemonAnimation:    db " #MON ANIMATION@"           ; "#　アニメーション@"
 .PokedexText:         db "    #dex Text@"             ; "ずかん　テキスト@"
 .JustinNuggets:       db "   JustinNuggets@"       ; "モバイルプロジェクト　りーダー@"

@@ -166,8 +166,8 @@ PersimBerryIcon:: INCBIN "gfx/items/persim_berry.2bpp.lz"
 SECTION "ChestoBerryIcon", ROMX
 ChestoBerryIcon:: INCBIN "gfx/items/chesto_berry.2bpp.lz"
 
-SECTION "PlaceholderIcon", ROMX
-PlaceholderIcon:: INCBIN "gfx/items/placeholder.2bpp.lz"
+SECTION "DawnStoneIcon", ROMX
+DawnStoneIcon:: INCBIN "gfx/items/dawn_stone.2bpp.lz"
 
 SECTION "TinymushroomIcon", ROMX
 TinymushroomIcon:: INCBIN "gfx/items/tinymushroom.2bpp.lz"
@@ -283,6 +283,12 @@ HardStoneIcon:: INCBIN "gfx/items/hard_stone.2bpp.lz"
 SECTION "LuckyEggIcon", ROMX
 LuckyEggIcon:: INCBIN "gfx/items/lucky_egg.2bpp.lz"
 
+SECTION "BattleCardIcon", ROMX
+BattleCardIcon:: INCBIN "gfx/items/battle_card.2bpp.lz"
+
+SECTION "StrangeHairIcon", ROMX
+StrangeHairIcon:: INCBIN "gfx/items/strange_hair.2bpp.lz"
+
 SECTION "PowerBandIcon", ROMX
 PowerBandIcon:: INCBIN "gfx/items/power_band.2bpp.lz"
 
@@ -364,6 +370,9 @@ OranBerryIcon:: INCBIN "gfx/items/oran_berry.2bpp.lz"
 SECTION "SitrusBerryIcon", ROMX
 SitrusBerryIcon:: INCBIN "gfx/items/sitrus_berry.2bpp.lz"
 
+SECTION "FlameDownIcon", ROMX
+FlameDownIcon:: INCBIN "gfx/items/flame_down.2bpp.lz"
+
 SECTION "ParkBallIcon", ROMX
 ParkBallIcon:: INCBIN "gfx/items/park_ball.2bpp.lz"
 
@@ -399,6 +408,15 @@ RazorFangIcon:: INCBIN "gfx/items/razor_fang.2bpp.lz"
 
 SECTION "ProtectorIcon", ROMX
 ProtectorIcon:: INCBIN "gfx/items/protector.2bpp.lz"
+
+SECTION "OddKeystoneIcon", ROMX
+OddKeystoneIcon:: INCBIN "gfx/items/odd_keystone.2bpp.lz"
+
+SECTION "PeatBlockIcon", ROMX
+PeatBlockIcon:: INCBIN "gfx/items/peat_block.2bpp.lz"
+
+SECTION "FluteIcon", ROMX
+FluteIcon:: INCBIN "gfx/items/flute.2bpp.lz"
 
 SECTION "SalacBerryIcon", ROMX
 SalacBerryIcon:: INCBIN "gfx/items/salac_berry.2bpp.lz"

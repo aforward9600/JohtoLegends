@@ -21,7 +21,7 @@
 	RGB 31, 31, 31
 	RGB 31, 14, 31
 	RGB 31, 00, 00
-	RGB 00, 00, 00
+	RGB 31, 31, 31 ; icon box fill, white behind the item icon
 
 	RGB 31, 31, 31
 	RGB 07, 19, 07

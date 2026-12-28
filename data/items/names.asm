@@ -105,7 +105,7 @@ ItemNames::
 	db "Everstone@"
 	db "Spell Tag@"
 	db "Ragecandybar@"
-	db "GS Berry@"
+	db "GS Ball@"
 	db "Dusk Ball@"
 	db "Miracle Seed@"
 	db "Thick Club@"
