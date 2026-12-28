@@ -8658,7 +8658,7 @@ InitEnemyTrainer:
 	ld a, TRAINER_BATTLE
 	ld [wBattleMode], a
 
-	call IsGymLeader
+	farcall IsGymLeader ; in another bank
 	ret nc
 	xor a
 	ld [wCurPartyMon], a
