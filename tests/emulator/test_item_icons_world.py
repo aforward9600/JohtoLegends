@@ -14,6 +14,15 @@ VTILES1, VTILES2 = 0x8800, 0x9000
 PAL_TEXT = 7
 ICON_BYTES = 9 * 16
 ITEM_ICON_PAL_F = 2  # wVramState
+PAL_SUMMARY_ICON, PAL_PAGE = 7, 0
+
+
+def gfx_constant(name):
+    text = (ROOT / "constants/gfx_constants.asm").read_text()
+    return int(re.search(rf"^{name}\s+EQU\s+(\d+)", text, re.M).group(1))
+
+
+SUMMARY_X, SUMMARY_Y = gfx_constant("SUMMARY_ICON_X"), gfx_constant("SUMMARY_ICON_Y")
 
 
 def icon_gfx(stem):
@@ -130,6 +139,7 @@ class WorldItemIcons(unittest.TestCase):
 
     def summary_page(self, item):
         g = self.game
+        g.ensure_party()
         g.write("wPartyMon1Item", bytes([item]))
         g.press("start", 4, 30)
         start_menu_cursor(g, "STARTMENUITEM_POKEMON")
@@ -142,18 +152,29 @@ class WorldItemIcons(unittest.TestCase):
         g = self.game
         item = self.names.index("LEFTOVERS")
         self.summary_page(item)
-        self.assertEqual(self.tiles(5, 8), tile_block(ACCENT_ICON_TILE), "icon tiles")
+        self.assertEqual(self.tiles(SUMMARY_X, SUMMARY_Y), tile_block(ACCENT_ICON_TILE), "icon tiles")
         self.assertEqual(g.vram(0, VTILES1 + (ACCENT_ICON_TILE - 0x80) * 16, ICON_BYTES),
                          icon_gfx(self.files["LEFTOVERS"]))
-        self.assertEqual(self.colors("wBGPals2", 0), self.item_colors(item))
-        # the first page gets palette 0's own colours back for its HP bar
+        # its own palette: white behind the icon, the item's colours, black
+        self.assertEqual(self.icon_attrs(), [[PAL_SUMMARY_ICON] * 3] * 3)
+        for buffer in ("wBGPals1", "wBGPals2"):
+            pal = g.read(buffer, 8, PAL_SUMMARY_ICON * 8)
+            self.assertEqual(pal[:2], rgb_bytes([(31, 31, 31)]), buffer)
+            self.assertEqual(pal[2:6], self.item_colors(item), buffer)
+            self.assertEqual(pal[6:], rgb_bytes([(0, 0, 0)]), buffer)
+        # other pages put the page palette back on those cells
         g.press("left", 4, 30)
-        self.assertNotEqual(self.tiles(5, 8), tile_block(ACCENT_ICON_TILE))
-        self.assertEqual(self.colors("wBGPals2", 0), self.colors("wBGPals1", 0))
+        self.assertNotEqual(self.tiles(SUMMARY_X, SUMMARY_Y), tile_block(ACCENT_ICON_TILE))
+        self.assertEqual(self.icon_attrs(), [[PAL_PAGE] * 3] * 3)
 
     def test_summary_no_item(self):
         self.summary_page(0)
-        self.assertEqual(self.tiles(5, 8), [[0x7F] * 3] * 3)
+        self.assertEqual(self.tiles(SUMMARY_X, SUMMARY_Y), [[0x7F] * 3] * 3)
+        self.assertEqual(self.icon_attrs(), [[PAL_PAGE] * 3] * 3)
+
+    def icon_attrs(self):
+        return [[a & 7 for a in self.game.read("wAttrMap", 3, (SUMMARY_Y + y) * SCREEN_WIDTH + SUMMARY_X)]
+                for y in range(3)]
 
 
 if __name__ == "__main__":

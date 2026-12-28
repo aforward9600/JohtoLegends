@@ -487,12 +487,16 @@ StatsScreen_LoadGFX:
 .place_frontpic
 	call StatsScreen_PlaceFrontpic
 .item_icon
-; after the palettes are applied, since the icon's colours go in wBGPals2
+; the item page shows the held item's icon; other pages clear its palette
+	ld e, NO_ITEM
 	ld a, [wcf64]
 	maskbits NUM_STAT_PAGES
 	cp GREEN_PAGE
-	ret nz
-	farcall LoadSummaryItemIcon
+	jr nz, .got_icon
+	ld a, [wTempMonItem]
+	ld e, a
+.got_icon
+	farcall UpdateSummaryItemIcon
 	ret
 
 .ClearBox:

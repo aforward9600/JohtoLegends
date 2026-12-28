@@ -270,6 +270,7 @@ class OverworldWeather(unittest.TestCase):
         """Start a wild battle on a map; return the battle weather and its turns."""
         self.go(name)
         g = self.game
+        g.ensure_party()  # a battle needs a Pokemon to send out
         species = SPECIES["RATTATA"]
         script = bytes([LOADWILDMON, species & 0xFF, species >> 8, 2,
                         STARTBATTLE, RELOADMAPAFTERBATTLE, END])

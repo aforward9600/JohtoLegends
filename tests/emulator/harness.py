@@ -22,6 +22,7 @@ SAVE = Path(os.environ.get("JL_SAVE", ROOT / "johtolegendsv0.1.sav"))
 MAPSTATUS_ENTER = 1
 MAPSTATUS_HANDLE = 2
 MAPSETUP_WARP = 0xF1
+GIVEPOKE, SCRIPT_END = 0x2D, 0x91  # script commands (macros/scripts/events.asm)
 
 
 def const_values(path, names):
@@ -192,6 +193,32 @@ class Game:
         ok = self.wait_idle(3000)
         self.tick(30)
         return ok
+
+    def run_script(self, script):
+        """Queue script bytes to run on the current map, as a map reentry script."""
+        _, address = self.symbol("wUnusedMapBuffer")
+        self.write("wUnusedMapBuffer", bytes(script))
+        self.write("wMapReentryScriptQueueFlag", bytes([1, 0, address & 0xFF, address >> 8]))
+
+    def ensure_party(self, species=None, level=10):
+        """Give the player a Pokemon (Snorlax by default) if the save's party is
+        empty, so tests that need one also run from an early save."""
+        if self.read("wPartyCount")[0]:
+            return
+        if species is None:
+            species = const_values(ROOT / "constants/pokemon_constants.asm",
+                                   {"SNORLAX"})["SNORLAX"]
+        self.run_script([GIVEPOKE, species & 0xFF, species >> 8, level, 0, 0, SCRIPT_END])
+        for _ in range(300):
+            self.tick(1)
+            if self.read("wPartyCount")[0]:
+                break
+        assert self.read("wPartyCount")[0], "could not give a Pokemon"
+        for _ in range(10):  # B through the text and "No" to the nickname question
+            if self.idle():
+                break
+            self.press("b", 4, 30)
+        assert self.wait_idle(), "the givepoke script did not finish"
 
     def screenshot(self, path):
         self.gb.tick(1, True)

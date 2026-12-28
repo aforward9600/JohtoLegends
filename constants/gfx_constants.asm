@@ -62,8 +62,9 @@ MART_ICON_Y    EQU 0
 ACCENT_ICON_TILE EQU $c0
 OW_ICON_X      EQU 16 ; right of the textbox
 OW_ICON_Y      EQU 13
-SUMMARY_ICON_X EQU 5 ; item page, between the labels and the item name
-SUMMARY_ICON_Y EQU 8
+SUMMARY_ICON_X EQU 2 ; item page: centred in the empty area under "Move"
+SUMMARY_ICON_Y EQU 13 ; (columns 0-7, rows 11-17)
+PAL_SUMMARY_ICON EQU 7 ; unused elsewhere on the summary screen
 
 ; PokeAnims indexes (see engine/gfx/pic_animation.asm)
 	const_def

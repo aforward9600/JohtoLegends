@@ -79,21 +79,57 @@ RestoreItemIconTextPal::
 	ldh [hCGBPalUpdate], a
 	ret
 
-LoadSummaryItemIcon::
-; Show the icon of the held item [wTempMonItem] on the summary's item page.
-; Its colours go in the hardware copy of palette 0, whose colours 1-2 are
-; unused on this page; changing pages reapplies wBGPals1.
-if !DEF(_FRENCH)
-	ld a, [wTempMonItem]
+UpdateSummaryItemIcon::
+; Show the icon of held item e on the summary's item page, or none if e is 0
+; (other pages pass 0). The icon has its own palette, PAL_SUMMARY_ICON, white
+; behind it like in the bag; the summary screen uses no other palette 7.
+if DEF(_FRENCH)
+	ld e, NO_ITEM
+endc
+	ld a, e
 	and a
-	ret z
+	jr z, .got_pal ; the page's palette 0
+	ld a, PAL_SUMMARY_ICON
+.got_pal
+	hlcoord SUMMARY_ICON_X, SUMMARY_ICON_Y, wAttrMap
+	ld bc, SCREEN_WIDTH - 3
+	ld d, 3
+.row
+	ld [hli], a
+	ld [hli], a
+	ld [hli], a
+	add hl, bc
+	dec d
+	jr nz, .row
+	ld a, e
+	and a
+	jr z, .transfer
+	push de
+	ld hl, .Palette
+	ld de, wBGPals1 palette PAL_SUMMARY_ICON
+	ld bc, 1 palettes
+	ld a, BANK(wBGPals1)
+	call FarCopyWRAM
+	ld hl, .Palette
+	ld de, wBGPals2 palette PAL_SUMMARY_ICON
+	ld bc, 1 palettes
+	ld a, BANK(wBGPals2)
+	call FarCopyWRAM
+	pop de
+	ld a, e
 	hlcoord SUMMARY_ICON_X, SUMMARY_ICON_Y
 	call LoadAccentItemIcon
-	ld de, wBGPals2 palette 0 + PAL_COLOR_SIZE
-	jp LoadItemIconColors_Pals2
-else
+	assert PAL_SUMMARY_ICON == PAL_PACK_ICON
+	call LoadPackIconPalette ; the item's colours 1-2 in both buffers
+.transfer
+	farcall HDMATransferAttrMapAndTileMapToWRAMBank3
 	ret
-endc
+
+.Palette:
+	RGB 31, 31, 31
+	RGB 31, 31, 31 ; colours 1-2 are the item's
+	RGB 31, 31, 31
+	RGB 00, 00, 00
 
 LoadAccentItemIcon:
 ; Load the icon of item a over the glyphs at ACCENT_ICON_TILE and place it
