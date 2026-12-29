@@ -468,14 +468,13 @@ StartMenu_Pokedex:
 
 StartMenu_Pokegear:
 	call FadeToMenu
-	farcall PokeGear
-	call CloseSubmenu
-	ld a, 0
-	ret
+	farcall PokeGear ; sets wPackUsedItem if a PPS Call queued a script
+	jr StartMenu_Pack.check_used
 
 StartMenu_Pack:
 	call FadeToMenu
 	farcall Pack
+.check_used
 	ld a, [wPackUsedItem]
 	and a
 	jr nz, .used_item

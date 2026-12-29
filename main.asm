@@ -640,6 +640,10 @@ INCLUDE "data/battle_tower/unknown.asm"
 INCLUDE "engine/battle/ai/scoring.asm"
 INCLUDE "engine/events/field_moves.asm"
 
+SECTION "PPS", ROMX
+
+INCLUDE "engine/pokegear/pps.asm"
+
 SECTION "Mobile News Data", ROMX
 
 INCLUDE "engine/events/magnet_train.asm"

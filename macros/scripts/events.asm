@@ -1130,3 +1130,9 @@ writetextend: MACRO
 	db writetextend_command
 	dw \1
 ENDM
+
+; not a command: unlock a PPS Call (ENGINE_*_CALL*), with the received text and jingle
+givecall: MACRO
+	setval \1 - ENGINE_PIDGEOT_CALL
+	farscall ReceivePPSCallScript
+ENDM

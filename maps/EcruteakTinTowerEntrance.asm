@@ -207,7 +207,7 @@ GetScytherCall:
 	opentext
 	writetext ThankYouAgainText
 	buttonsound
-	verbosegiveitem SCYTHER_CALL
+	givecall ENGINE_SCYTHER_CALL
 	setevent EVENT_GOT_SCYTHER_CALL
 	writetext ThatsScytherCallText
 	waitbutton

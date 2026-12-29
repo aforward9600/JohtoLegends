@@ -56,7 +56,7 @@ RivalWalksUpLeft:
 	opentext
 	writetext YouWonOnceAgainText
 	buttonsound
-	verbosegiveitem PIDGEOT_CALL
+	givecall ENGINE_PIDGEOT_CALL
 	setevent EVENT_GOT_PIDGEOT_CALL
 	writetext PidgeotCallText
 	waitbutton

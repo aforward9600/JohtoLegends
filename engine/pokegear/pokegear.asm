@@ -1,9 +1,10 @@
 ; Pokégear cards
 	const_def
-	const POKEGEARCARD_CLOCK ; 0
-	const POKEGEARCARD_MAP   ; 1
-	const POKEGEARCARD_RADIO ; 2
-	const POKEGEARCARD_PHONE ; 3
+	const POKEGEARCARD_PPS   ; 0
+	const POKEGEARCARD_CLOCK ; 1
+	const POKEGEARCARD_MAP   ; 2
+	const POKEGEARCARD_RADIO ; 3
+	const POKEGEARCARD_PHONE ; 4 (kept, but no card leads to it)
 NUM_POKEGEAR_CARDS EQU const_value
 
 ; PokegearJumptable.Jumptable indexes
@@ -23,6 +24,8 @@ NUM_POKEGEAR_CARDS EQU const_value
 	const POKEGEARSTATE_PHONEJOYPAD     ; 8
 	const POKEGEARSTATE_MAKEPHONECALL   ; 9
 	const POKEGEARSTATE_FINISHPHONECALL ; a
+	const POKEGEARSTATE_PPSINIT
+	const POKEGEARSTATE_PPSJOYPAD
 
 PokeGear:
 	ld hl, wOptions
@@ -88,10 +91,8 @@ PokeGear:
 	ldh [rLCDC], a
 	call TownMap_InitCursorAndPlayerIconPositions
 	xor a
-	ld [wJumptableIndex], a ; POKEGEARSTATE_CLOCKINIT
-	ld [wPokegearCard], a ; POKEGEARCARD_CLOCK
 	ld [wPokegearMapRegion], a ; JOHTO_REGION
-	ld [wcf66], a
+	ld [wPackUsedItem], a ; set when a PPS Call is used
 	ld [wPokegearPhoneScrollPosition], a
 	ld [wPokegearPhoneCursorPosition], a
 	ld [wPokegearPhoneSelectedPerson], a
@@ -174,10 +175,11 @@ AnimatePokegearModeIndicatorArrow:
 	ret
 
 .XCoords:
-	db $00 ; POKEGEARCARD_CLOCK
-	db $10 ; POKEGEARCARD_MAP
-	db $20 ; POKEGEARCARD_PHONE
+	db $00 ; POKEGEARCARD_PPS
+	db $10 ; POKEGEARCARD_CLOCK
+	db $20 ; POKEGEARCARD_MAP
 	db $30 ; POKEGEARCARD_RADIO
+	db $00 ; POKEGEARCARD_PHONE
 
 TownMap_GetCurrentLandmark:
 	ld a, [wMapGroup]
@@ -218,9 +220,16 @@ TownMap_InitCursorAndPlayerIconPositions:
 	ret
 
 Pokegear_InitJumptableIndices:
-	ld a, POKEGEARSTATE_CLOCKINIT
+; Open on the PPS card, or on the clock without it.
+	ld a, [wPokegearFlags]
+	bit POKEGEAR_PPS_CARD_F, a
+	lb bc, POKEGEARCARD_PPS, POKEGEARSTATE_PPSINIT
+	jr nz, .got_card
+	lb bc, POKEGEARCARD_CLOCK, POKEGEARSTATE_CLOCKINIT
+.got_card
+	ld a, c
 	ld [wJumptableIndex], a
-	xor a ; POKEGEARCARD_CLOCK
+	ld a, b
 	ld [wPokegearCard], a
 	ret
 
@@ -288,10 +297,17 @@ InitPokegearTilemap:
 
 .Jumptable:
 ; entries correspond to POKEGEARCARD_* constants
+	dw .PPS
 	dw .Clock
 	dw .Map
 	dw .Radio
 	dw .Phone
+
+.PPS:
+; uses the phone layout, without the signal bars
+	call .PhoneLayout
+	farcall PokegearPPS_DrawCard
+	ret
 
 .Clock:
 	ld de, ClockTilemapRLE
@@ -336,13 +352,16 @@ InitPokegearTilemap:
 	jp Textbox
 
 .Phone:
+	call .PhoneLayout
+	call .PlacePhoneBars
+	jp PokegearPhone_UpdateDisplayList
+
+.PhoneLayout:
 	ld de, PhoneTilemapRLE
 	call Pokegear_LoadTilemapRLE
 	hlcoord 0, 12
 	lb bc, 4, 18
-	call Textbox
-	call .PlacePhoneBars
-	jp PokegearPhone_UpdateDisplayList
+	jp Textbox
 
 .PlacePhoneBars:
 	hlcoord 17, 1
@@ -371,30 +390,31 @@ Pokegear_FinishTilemap:
 	call ByteFill
 	ld de, wPokegearFlags
 	ld a, [de]
+	bit POKEGEAR_PPS_CARD_F, a
+	call nz, .PlacePPSIcon
+	ld a, [de]
 	bit POKEGEAR_MAP_CARD_F, a
 	call nz, .PlaceMapIcon
 	ld a, [de]
-	bit POKEGEAR_PHONE_CARD_F, a
-	call nz, .PlacePhoneIcon
-	ld a, [de]
 	bit POKEGEAR_RADIO_CARD_F, a
 	call nz, .PlaceRadioIcon
-	hlcoord 0, 0
+	hlcoord 2, 0
 	ld a, $46
 	jr .PlacePokegearCardIcon
 
-.PlaceMapIcon:
-	hlcoord 2, 0
-	ld a, $40
-	jr .PlacePokegearCardIcon
-
-.PlacePhoneIcon:
-	hlcoord 6, 0
+.PlacePPSIcon:
+; the phone icon, until the PPS has its own
+	hlcoord 0, 0
 	ld a, $44
 	jr .PlacePokegearCardIcon
 
-.PlaceRadioIcon:
+.PlaceMapIcon:
 	hlcoord 4, 0
+	ld a, $40
+	jr .PlacePokegearCardIcon
+
+.PlaceRadioIcon:
+	hlcoord 6, 0
 	ld a, $42
 .PlacePokegearCardIcon:
 	ld [hli], a
@@ -437,6 +457,12 @@ PokegearJumptable:
 	dw PokegearPhone_Joypad
 	dw PokegearPhone_MakePhoneCall
 	dw PokegearPhone_FinishPhoneCall
+	dw PokegearPPS
+	dw PokegearPPS
+
+PokegearPPS:
+	farcall _PokegearPPS
+	ret
 
 PokegearClock_Init:
 	call InitPokegearTilemap
@@ -453,29 +479,25 @@ PokegearClock_Joypad:
 	and A_BUTTON | B_BUTTON | START | SELECT
 	jr nz, .quit
 	ld a, [hl]
+	and D_LEFT
+	jr nz, .left
+	ld a, [hl]
 	and D_RIGHT
 	ret z
 	ld a, [wPokegearFlags]
 	bit POKEGEAR_MAP_CARD_F, a
-	jr z, .no_map_card
-	ld c, POKEGEARSTATE_MAPCHECKREGION
-	ld b, POKEGEARCARD_MAP
-	jr .done
-
-.no_map_card
-	ld a, [wPokegearFlags]
-	bit POKEGEAR_PHONE_CARD_F, a
-	jr z, .no_phone_card
-	ld c, POKEGEARSTATE_PHONEINIT
-	ld b, POKEGEARCARD_PHONE
-	jr .done
-
-.no_phone_card
-	ld a, [wPokegearFlags]
+	lb bc, POKEGEARCARD_MAP, POKEGEARSTATE_MAPCHECKREGION
+	jr nz, .done
 	bit POKEGEAR_RADIO_CARD_F, a
 	ret z
-	ld c, POKEGEARSTATE_RADIOINIT
-	ld b, POKEGEARCARD_RADIO
+	lb bc, POKEGEARCARD_RADIO, POKEGEARSTATE_RADIOINIT
+	jr .done
+
+.left
+	ld a, [wPokegearFlags]
+	bit POKEGEAR_PPS_CARD_F, a
+	ret z
+	lb bc, POKEGEARCARD_PPS, POKEGEARSTATE_PPSINIT
 .done
 	jp Pokegear_SwitchPage
 
@@ -572,18 +594,9 @@ PokegearMap_ContinueMap:
 
 .right
 	ld a, [wPokegearFlags]
-	bit POKEGEAR_PHONE_CARD_F, a
-	jr z, .no_phone
-	ld c, POKEGEARSTATE_PHONEINIT
-	ld b, POKEGEARCARD_PHONE
-	jr .done
-
-.no_phone
-	ld a, [wPokegearFlags]
 	bit POKEGEAR_RADIO_CARD_F, a
 	ret z
-	ld c, POKEGEARSTATE_RADIOINIT
-	ld b, POKEGEARCARD_RADIO
+	lb bc, POKEGEARCARD_RADIO, POKEGEARSTATE_RADIOINIT
 	jr .done
 
 .left
@@ -763,23 +776,10 @@ PokegearRadio_Joypad:
 
 .left
 	ld a, [wPokegearFlags]
-	bit POKEGEAR_PHONE_CARD_F, a
-	jr z, .no_phone
-	ld c, POKEGEARSTATE_PHONEINIT
-	ld b, POKEGEARCARD_PHONE
-	jr .switch_page
-
-.no_phone
-	ld a, [wPokegearFlags]
 	bit POKEGEAR_MAP_CARD_F, a
-	jr z, .no_map
-	ld c, POKEGEARSTATE_MAPCHECKREGION
-	ld b, POKEGEARCARD_MAP
-	jr .switch_page
-
-.no_map
-	ld c, POKEGEARSTATE_CLOCKINIT
-	ld b, POKEGEARCARD_CLOCK
+	lb bc, POKEGEARCARD_MAP, POKEGEARSTATE_MAPCHECKREGION
+	jr nz, .switch_page
+	lb bc, POKEGEARCARD_CLOCK, POKEGEARSTATE_CLOCKINIT
 .switch_page
 	jp Pokegear_SwitchPage
 

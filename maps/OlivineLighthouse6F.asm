@@ -105,12 +105,12 @@ OlivineLighthouse6F_MapScripts:
 	opentext
 	writetext HeresSurfText
 	buttonsound
-	giveitem LAPRAS_CALLA
+	setflag ENGINE_LAPRAS_CALLA
 	writetext ReceivedLaprasCallText
 	waitsfx
-	specialsound
+	playsound SFX_ITEM
+	waitsfx
 	waitbutton
-	itemnotify
 	setevent EVENT_GOT_LAPRAS_CALLA
 	disappear OLIVINELIGHTHOUSE6F_MONSTER2
 	writetext ThatsSurfText

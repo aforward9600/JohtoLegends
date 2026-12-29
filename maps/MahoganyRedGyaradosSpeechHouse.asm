@@ -18,13 +18,11 @@ MahoganyRedGyaradosSpeechHouseTeacherScript:
 	iftrue .AlreadyGotSnubbullCall
 	writetext SnubbullCallIntroText
 	buttonsound
-	verbosegiveitem SNUBBULLCALL
-	iffalse .BagFull
+	givecall ENGINE_SNUBBULLCALL
 	setevent EVENT_GOT_SNUBBULLCALL
 .AlreadyGotSnubbullCall:
 	writetext SnubbullCallDoneText
 	waitbutton
-.BagFull:
 	closetext
 	end
 

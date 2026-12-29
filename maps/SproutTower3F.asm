@@ -44,7 +44,7 @@ SageLiScript:
 	opentext
 	writetext SageLiTakeThisFlashText
 	buttonsound
-	verbosegiveitem VOLTORB_CALL
+	givecall ENGINE_VOLTORB_CALL
 	setevent EVENT_GOT_HM05_FLASH
 	setevent EVENT_BEAT_SAGE_LI
 	writetextend SageLiFlashExplanationText

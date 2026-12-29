@@ -32,14 +32,10 @@ MountMortarB1FKiyoScript:
 .BeatKiyo:
 	writetext UnknownText_0x7e2c0
 	buttonsound
-	verbosegiveitem GOLEM_CALL
-	iffalse .NoRoom
+	givecall ENGINE_GOLEM_CALL
 	setevent EVENT_GOT_GOLEM_CALL
 .GotTyrogue:
 	writetextend UnknownText_0x7e36a
-
-.NoRoom:
-	writetextend UnknownText_0x7e3df
 
 MountMortarB1FBoulder:
 	jumpstd strengthboulder
@@ -111,11 +107,6 @@ UnknownText_0x7e36a:
 
 	para "Try using it on"
 	line "this rock!"
-	done
-
-UnknownText_0x7e3df:
-	text "You have no room"
-	line "in your pack!"
 	done
 
 MountMortarB1F_MapEvents:

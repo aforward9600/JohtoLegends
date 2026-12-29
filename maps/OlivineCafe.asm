@@ -17,7 +17,7 @@ OlivineCafeStrengthSailorScript:
 	iftrue .GotStrength
 	writetext OlivineCafeStrengthSailorText
 	buttonsound
-	verbosegiveitem MACHAMP_CALL
+	givecall ENGINE_MACHAMP_CALL
 	setevent EVENT_GOT_HM04_STRENGTH
 .GotStrength:
 	writetextend OlivineCafeStrengthSailorText_GotStrength
