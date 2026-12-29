@@ -115,6 +115,8 @@ Function17d0f3:
 	farcall GetCaughtGender
 	ld a, c
 	ld [wOTTrademonCaughtData], a
+	ld a, [wc608 + 5 + MON_CAUGHTTIME]
+	ld [wOTTrademonCaughtTime], a
 	call SpeechTextbox
 	call FadeToMenu
 	farcall Function17d1f1
