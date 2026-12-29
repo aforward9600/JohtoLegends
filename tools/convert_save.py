@@ -4,6 +4,9 @@ Usage: python3 convert_save.py old.sav [new.sav]
 
 Converts a save file from before the new storage system (Johto Legends with the
 original PC) to the current save format. All versions of the game are supported.
+It also moves the Call key items to the PPS: each Call in the bag is taken out
+and unlocked in the PPS, a Call registered to Select is unregistered, and the
+Pokégear gets the PPS card.
 
 The old file is never modified. The converted one is written to new.sav, or next
 to the old one as "<name>-converted.sav". Existing files are never overwritten.
@@ -77,6 +80,30 @@ NEW_STORAGE_AREAS = [
 	(sram(2, 0xa000), sram(2, 0xc000)),
 	(sram(3, 0xa000), sram(3, 0xc000)),
 ]
+# Player data (wPlayerData, saved at sPlayerData). Its layout is the same in both
+# versions; the PPS flags byte was unused before.
+def player_data(wram_address):
+	return sram(1, 0xa009) + wram_address - 0xd47f # wPlayerData
+NUM_KEY_ITEMS = player_data(0xd8c4) # wNumKeyItems, then wKeyItems, then $ff
+MAX_KEY_ITEMS = 25
+POKEGEAR_FLAGS = player_data(0xd98b) # wPokegearFlags
+POKEGEAR_OBTAINED_F = 7
+POKEGEAR_PPS_CARD_F = 3
+PPS_FLAGS = player_data(0xd98e) # wPPSFlags
+WHICH_REGISTERED_ITEM = player_data(0xd98f) # wWhichRegisteredItem
+REGISTERED_ITEM = player_data(0xd990) # wRegisteredItem
+# Call item ids, in PPS row order (PPS_*_F in constants/wram_constants.asm).
+# The same in both versions. (The comments in item_constants.asm are out of date.)
+PPS_CALLS = [
+	0xae, # PIDGEOT_CALL
+	0xa8, # VOLTORB_CALL
+	0xa6, # SCYTHER_CALL
+	0xa7, # GOLEM_CALL
+	0xa9, # MACHAMP_CALL
+	0xaa, # SNUBBULLCALL
+	0xab, # LAPRAS_CALLA
+]
+
 # see data/pc/default_box_themes.asm
 DEFAULT_THEMES = [18, 16, 17, 19, 8, 20, 7, 9, 13, 10, 11, 12, 21, 14, 22, 23, 15, 0, 1, 2]
 
@@ -175,8 +202,32 @@ def read_old_box(save, number):
 	return mons
 
 
+def move_calls_to_pps(new):
+	"""Takes the Calls out of the key items and unlocks them in the PPS.
+	Returns the number of Calls moved."""
+	count = new[NUM_KEY_ITEMS]
+	items = new[NUM_KEY_ITEMS + 1:NUM_KEY_ITEMS + 1 + count]
+	if count > MAX_KEY_ITEMS or new[NUM_KEY_ITEMS + 1 + count] != 0xff:
+		raise ConversionError('The key items are damaged, or this save file is from a version that is too old.')
+	pps = 0
+	for row, item in enumerate(PPS_CALLS):
+		if item in items:
+			pps |= 1 << row
+	kept = bytes(item for item in items if item not in PPS_CALLS)
+	new[NUM_KEY_ITEMS:NUM_KEY_ITEMS + MAX_KEY_ITEMS + 2] = (
+		bytes([len(kept)]) + kept + b'\xff').ljust(MAX_KEY_ITEMS + 2, b'\x00')
+	new[PPS_FLAGS] = pps
+	if new[REGISTERED_ITEM] in PPS_CALLS:
+		new[WHICH_REGISTERED_ITEM] = 0
+		new[REGISTERED_ITEM] = 0
+	if new[POKEGEAR_FLAGS] & 1 << POKEGEAR_OBTAINED_F:
+		new[POKEGEAR_FLAGS] |= 1 << POKEGEAR_PPS_CARD_F
+	return bin(pps).count('1')
+
+
 def convert(save):
-	"""Returns the converted save, and the number of Pokémon in each box."""
+	"""Returns the converted save, the number of Pokémon in each box, and the
+	number of Calls moved to the PPS."""
 	check_old_save(save)
 	boxes = [read_old_box(save, number) for number in range(NUM_BOXES)]
 
@@ -210,9 +261,10 @@ def convert(save):
 		summary.append(len(mons))
 
 	new[BOX_NAMES:BOX_NAMES + BOX_NAME_LENGTH * NUM_BOXES] = bytes(BOX_NAME_LENGTH * NUM_BOXES)
+	calls = move_calls_to_pps(new)
 	new[SAVE_CHECKSUM:SAVE_CHECKSUM + 2] = checksum(new[slice(*SAVE_DATA)])
 	assert len(new) == len(save)
-	return bytes(new), summary
+	return bytes(new), summary, calls
 
 
 def main():
@@ -224,7 +276,7 @@ def main():
 	try:
 		with open(old_name, 'rb') as file:
 			save = file.read()
-		new, summary = convert(save)
+		new, summary, calls = convert(save)
 		with open(new_name, 'xb') as file:
 			file.write(new)
 	except ConversionError as error:
@@ -239,6 +291,7 @@ def main():
 	for number, count in enumerate(summary):
 		if count:
 			print(f'Box {number + 1}: {count} Pokémon')
+	print(f'Moved {calls} Calls from the bag to the PPS.')
 	print(f'Converted {sum(summary)} boxed Pokémon. The new save file is {new_name}')
 	print('Keep the old one as a backup. To use the new one, give it the same name as the new ROM.')
 	print('After continuing, leave the map that you are on before talking to anyone.')
