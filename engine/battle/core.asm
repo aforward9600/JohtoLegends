@@ -6364,11 +6364,23 @@ LoadEnemyMon:
 
 .SkipShine
 	farcall SetPokemonForm
-	ld a, [wBattleType]
-	cp BATTLETYPE_SUICUNE
-	jr z, .NotUnown
-	ld a, [wMapTileset]
-	cp TILESET_RUINS_OF_ALPH
+; Unown always roll random DVs: max DVs would fix the letter at Z,
+; and CheckUnownLetter would retry forever if Z isn't unlocked.
+	ld a, [wTempEnemyMonSpecies]
+	call GetPokemonIndexFromID
+	ld a, l
+	sub LOW(UNOWN)
+	if HIGH(UNOWN) == 0
+		or h
+	else
+		jr nz, .NotUnown
+		ld a, h
+		if HIGH(UNOWN) == 1
+			dec a
+		else
+			cp HIGH(UNOWN)
+		endc
+	endc
 	jr z, .SkipUnown
 .NotUnown
 	ld de, ENGINE_ACTIVATED_MAX_DVS
