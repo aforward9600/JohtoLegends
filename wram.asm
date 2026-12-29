@@ -2689,12 +2689,12 @@ wPokegearFlags::
 ; bit 0: map
 ; bit 1: radio
 ; bit 2: phone
-; bit 3: expn
+; bit 3: pps
 ; bit 7: on/off
 	db
 wRadioTuningKnob:: db
 wLastDexMode:: db
-	ds 1
+wPPSFlags:: db ; PPS_*_F (unused before the PPS)
 wWhichRegisteredItem:: db ; d95b
 wRegisteredItem:: db ; d95c
 

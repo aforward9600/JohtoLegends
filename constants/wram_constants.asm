@@ -255,9 +255,21 @@ NUM_BADGES EQU NUM_JOHTO_BADGES + NUM_KANTO_BADGES
 	const POKEGEAR_MAP_CARD_F   ; 0
 	const POKEGEAR_RADIO_CARD_F ; 1
 	const POKEGEAR_PHONE_CARD_F ; 2
-	const POKEGEAR_EXPN_CARD_F  ; 3
+	const POKEGEAR_PPS_CARD_F   ; 3 (was the unused expn card)
 
 POKEGEAR_OBTAINED_F EQU 7
+
+; wPPSFlags:: ; d95a
+; PPS rows, in list order (see data/pokegear/pps.asm)
+	const_def
+	const PPS_PIDGEOT_CALL_F ; 0
+	const PPS_VOLTORB_CALL_F ; 1
+	const PPS_SCYTHER_CALL_F ; 2
+	const PPS_GOLEM_CALL_F   ; 3
+	const PPS_MACHAMP_CALL_F ; 4
+	const PPS_SNUBBULLCALL_F ; 5
+	const PPS_LAPRAS_CALLA_F ; 6
+NUM_PPS_ROWS EQU const_value
 
 ; wWhichRegisteredItem:: ; d95b
 REGISTERED_POCKET EQU %11000000

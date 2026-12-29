@@ -178,15 +178,16 @@ ItemEffects:
 	dw NoEffect            ; PROTECTOR
 	dw NoEffect            ; ODD_KEYSTONE
 	dw NoEffect            ; PEAT_BLOCK
-	dw ScytherCallEffect   ; SCYTHER_CALL
-	dw GolemCallEffect     ; GOLEM_CALL
-	dw VoltorbCallEffect   ; VOLTORB_CALL
-	dw MachampCallEffect   ; MACHAMP_CALL
-	dw SnubbullCallEffect  ; SNUBBULLCALL
-	dw LaprasCallAEffect   ; LAPRAS_CALLA
+	; the Calls are placeholders now: the PPS uses their effects (data/pokegear/pps.asm)
+	dw NoEffect            ; SCYTHER_CALL
+	dw NoEffect            ; GOLEM_CALL
+	dw NoEffect            ; VOLTORB_CALL
+	dw NoEffect            ; MACHAMP_CALL
+	dw NoEffect            ; SNUBBULLCALL
+	dw NoEffect            ; LAPRAS_CALLA
 	dw LaprasCallBEffect   ; LAPRAS_CALLB
 	dw LaprasCallCEffect   ; LAPRAS_CALLC
-	dw PidgeotCallEffect   ; PIDGEOT_CALL
+	dw NoEffect            ; PIDGEOT_CALL
 	dw NoEffect            ; EVIOLITE
 	dw EVLoweringBerryEffect ; POMEG_BERRY
 	dw EVLoweringBerryEffect ; KELPSY_BERRY

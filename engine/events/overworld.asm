@@ -495,11 +495,9 @@ TrySurfOW::
 	call CheckDirection
 	jr c, .quit
 
-	ld a, LAPRAS_CALLA
-	ld [wCurItem], a
-	ld hl, wNumItems
-	call CheckItem
-	jr nc, .quit
+	ld de, ENGINE_LAPRAS_CALLA
+	call CheckEngineFlag
+	jr c, .quit
 
 	ld hl, wBikeFlags
 	bit BIKEFLAGS_ALWAYS_ON_BIKE_F, [hl]
@@ -1063,11 +1061,9 @@ UnknownText_0xcd73:
 	text_end
 
 TryStrengthOW:
-	ld a, MACHAMP_CALL
-	ld [wCurItem], a
-	ld hl, wNumItems
-	call CheckItem
-	jr nc, .nope
+	ld de, ENGINE_MACHAMP_CALL
+	call CheckEngineFlag
+	jr c, .nope
 
 	ld hl, wBikeFlags
 	bit BIKEFLAGS_STRENGTH_ACTIVE_F, [hl]
@@ -1294,11 +1290,9 @@ HeadbuttScript:
 	end
 
 TryHeadbuttOW::
-	ld a, SNUBBULLCALL
-	ld [wCurItem], a
-	ld hl, wNumItems
-	call CheckItem
-	jr nc, .no
+	ld de, ENGINE_SNUBBULLCALL
+	call CheckEngineFlag
+	jr c, .no
 
 	ld a, BANK(AskHeadbuttScript)
 	ld hl, AskHeadbuttScript
@@ -1435,13 +1429,11 @@ UnknownText_0xcf77:
 	text_end
 
 HasRockSmash:
-	ld a, GOLEM_CALL
-	ld [wCurItem], a
-	ld hl, wNumItems
-	call CheckItem
-; if carry then a=1 else a=0
+	ld de, ENGINE_GOLEM_CALL
+	call CheckEngineFlag
+; if carry (not set) then a=0 else a=1
 	sbc a
-	and 1
+	inc a
 	ld [wScriptVar], a
 	ret
 
@@ -1781,11 +1773,9 @@ GotOffTheBikeText:
 	text_end
 
 TryCutOW::
-	ld a, SCYTHER_CALL
-	ld [wCurItem], a
-	ld hl, wNumItems
-	call CheckItem
-	jr nc, .cant_cut
+	ld de, ENGINE_SCYTHER_CALL
+	call CheckEngineFlag
+	jr c, .cant_cut
 
 	ld a, BANK(AskCutScript)
 	ld hl, AskCutScript

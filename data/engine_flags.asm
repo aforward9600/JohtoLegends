@@ -11,7 +11,7 @@ EngineFlags:
 	engine_flag wPokegearFlags, POKEGEAR_RADIO_CARD_F ; $0
 	engine_flag wPokegearFlags, POKEGEAR_MAP_CARD_F
 	engine_flag wPokegearFlags, POKEGEAR_PHONE_CARD_F
-	engine_flag wPokegearFlags, POKEGEAR_EXPN_CARD_F
+	engine_flag wPokegearFlags, POKEGEAR_PPS_CARD_F
 	engine_flag wPokegearFlags, POKEGEAR_OBTAINED_F
 
 	; day-care
@@ -214,3 +214,12 @@ EngineFlags:
 	engine_flag wSwarmFlags, SWARMFLAGS_DUNSPARCE_SWARM_F ; $a0
 	engine_flag wSwarmFlags, SWARMFLAGS_DAILY_TELEVISION_F
 	engine_flag wSwarmFlags, SWARMFLAGS_ALT_SWARM_F
+
+	; pps calls (in PPS row order)
+	engine_flag wPPSFlags, PPS_PIDGEOT_CALL_F
+	engine_flag wPPSFlags, PPS_VOLTORB_CALL_F
+	engine_flag wPPSFlags, PPS_SCYTHER_CALL_F
+	engine_flag wPPSFlags, PPS_GOLEM_CALL_F
+	engine_flag wPPSFlags, PPS_MACHAMP_CALL_F
+	engine_flag wPPSFlags, PPS_SNUBBULLCALL_F
+	engine_flag wPPSFlags, PPS_LAPRAS_CALLA_F
