@@ -32,6 +32,10 @@ MountMortarB1FKiyoScript:
 .BeatKiyo:
 	writetext UnknownText_0x7e2c0
 	buttonsound
+	closetext
+	cry GOLEM
+	waitsfx
+	opentext
 	givecall ENGINE_GOLEM_CALL
 	setevent EVENT_GOT_GOLEM_CALL
 .GotTyrogue:
@@ -65,7 +69,7 @@ UnknownText_0x7e24d:
 	text "Hey!"
 
 	para "I have a great"
-	line "item here for you."
+	line "call here for you."
 
 	para "If you want it,"
 	line "then you need to"
@@ -86,18 +90,13 @@ UnknownText_0x7e2c0:
 
 	para "here, take this."
 
-	para "This item will let"
-	line "you call a Golem"
+	para "This call will let"
+	line "you summon a Golem"
 	cont "to you."
 	done
 
-UnknownText_0x7e355:
-	text "<PLAYER> received"
-	line "Golem Call."
-	done
-
 UnknownText_0x7e36a:
-	text "Golems are as hard"
+	text "Golem are as hard"
 	line "as rocks, and can"
 	cont "break rocks as"
 	cont "well!"

@@ -168,6 +168,10 @@ HoOhTank:
 	getmonname STRING_BUFFER_5, HO_OH
 	writetext ICaughtHoOhText
 	buttonsound
+	closetext
+	cry LAPRAS
+	waitsfx
+	opentext
 	writetext LearnWaterfallText
 	buttonsound
 	playsound SFX_GET_TM
@@ -233,6 +237,10 @@ LugiaTank:
 	getmonname STRING_BUFFER_5, LUGIA
 	writetext ICaughtHoOhText
 	buttonsound
+	closetext
+	cry LAPRAS
+	waitsfx
+	opentext
 	writetext LearnWaterfallText
 	buttonsound
 	playsound SFX_GET_TM
@@ -642,8 +650,8 @@ ICaughtHoOhText:
 	done
 
 LearnWaterfallText:
-	text "You learned a new"
-	line "tune!"
+	text "You got Lapras"
+	line "Call C!"
 	done
 
 ThatsALaprasCallText:

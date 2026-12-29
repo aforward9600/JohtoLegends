@@ -56,6 +56,10 @@ RivalWalksUpLeft:
 	opentext
 	writetext YouWonOnceAgainText
 	buttonsound
+	closetext
+	cry PIDGEOT
+	waitsfx
+	opentext
 	givecall ENGINE_PIDGEOT_CALL
 	setevent EVENT_GOT_PIDGEOT_CALL
 	writetext PidgeotCallText

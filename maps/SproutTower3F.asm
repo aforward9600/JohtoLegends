@@ -44,6 +44,10 @@ SageLiScript:
 	opentext
 	writetext SageLiTakeThisFlashText
 	buttonsound
+	closetext
+	cry VOLTORB
+	waitsfx
+	opentext
 	givecall ENGINE_VOLTORB_CALL
 	setevent EVENT_GOT_HM05_FLASH
 	setevent EVENT_BEAT_SAGE_LI
@@ -121,10 +125,7 @@ SageLiBeatenText:
 SageLiTakeThisFlashText:
 	text "You should have no"
 	line "problem using this"
-	cont "item."
-
-	para "Take this Voltorb"
-	line "Call."
+	cont "call."
 	done
 
 SageLiFlashExplanationText:
@@ -179,7 +180,7 @@ SageTroyAfterBattleText:
 	done
 
 SageNealSeenText:
-	text "The Elder's item"
+	text "The Elder's call"
 	line "lights even pitch-"
 	cont "black darkness."
 	done

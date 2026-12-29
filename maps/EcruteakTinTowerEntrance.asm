@@ -207,6 +207,10 @@ GetScytherCall:
 	opentext
 	writetext ThankYouAgainText
 	buttonsound
+	closetext
+	cry SCYTHER
+	waitsfx
+	opentext
 	givecall ENGINE_SCYTHER_CALL
 	setevent EVENT_GOT_SCYTHER_CALL
 	writetext ThatsScytherCallText

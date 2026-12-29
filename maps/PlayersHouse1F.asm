@@ -56,7 +56,6 @@ MeetMomScript:
 	waitsfx
 	setflag ENGINE_POKEGEAR
 	setflag ENGINE_MAP_CARD
-	setflag ENGINE_PPS_CARD
 	setscene SCENE_PLAYERS_HOUSE_NOTHING
 	setevent EVENT_PLAYERS_HOUSE_MOM_1
 	clearevent EVENT_PLAYERS_HOUSE_MOM_2
@@ -297,7 +296,8 @@ ComeHomeForDSTText:
 	cont "Left or Right to"
 
 	para "switch between the"
-	line "clock and map."
+	line "calls, clock and"
+	cont "map."
 
 	para "See? Even I can"
 	line "understand it."
@@ -348,7 +348,14 @@ GetWatchText:
 	line "It will help you"
 	cont "keep track of time"
 
-	para "and location."
+	para "and location. It"
+	line "can even record"
+	cont "#mon calls."
+
+	para "It doesn't come"
+	line "with any calls, so"
+	cont "you'll need to get"
+	cont "them yourself."
 	done
 
 HurryUpElmIsWaitingText:

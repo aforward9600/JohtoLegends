@@ -82,8 +82,14 @@ HaveYouSeenHer:
 	opentext
 	writetext LearnWhirlpoolText
 	buttonsound
+	closetext
+	cry LAPRAS
+	waitsfx
+	opentext
+	writetext LearnedWhirlpoolText
 	playsound SFX_GET_TM
 	waitsfx
+	waitbutton
 	setflag ENGINE_LAPRAS_CALLB
 	writetext HaveYouSeenHerText
 	waitbutton
@@ -448,15 +454,16 @@ LearnWhirlpoolText:
 	text_ntag "<RIVAL>"
 	text "Oh, as a thanks,"
 	line "I can teach you a"
-	cont "new tune for your"
-	cont "Lapras Call!"
+	cont "new call!"
 
 	para "You'll be able to"
 	line "get rid of"
 	cont "whirlpools now!"
+	done
 
-	para "You learned a new"
-	line "tune!"
+LearnedWhirlpoolText:
+	text "You got Lapras"
+	line "Call B!"
 	done
 
 HaveYouSeenHerText:

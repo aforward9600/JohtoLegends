@@ -18,6 +18,10 @@ MahoganyRedGyaradosSpeechHouseTeacherScript:
 	iftrue .AlreadyGotSnubbullCall
 	writetext SnubbullCallIntroText
 	buttonsound
+	closetext
+	cry SNUBBULL
+	waitsfx
+	opentext
 	givecall ENGINE_SNUBBULLCALL
 	setevent EVENT_GOT_SNUBBULLCALL
 .AlreadyGotSnubbullCall:
@@ -51,19 +55,18 @@ SnubbullCallIntroText:
 	para "How can you get"
 	line "them out? Easy!"
 
-	para "Just one blow on"
-	line "this call will"
-	cont "summon a Snubbull"
+	para "Just one call of"
+	line "a Snubbull will"
+	cont "summon one to you."
 
-	para "to you. They'll"
-	line "headbutt trees and"
-	cont "knock them to the"
-	cont "ground."
+	para "They'll headbutt"
+	line "trees and knock"
+	cont "them down!"
 	done
 
 SnubbullCallDoneText:
 	text "Go out and enjoy"
-	line "using Snubbulls"
+	line "using Snubbull"
 	cont "to catch more"
 	cont "#mon!"
 	done

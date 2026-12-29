@@ -105,6 +105,10 @@ OlivineLighthouse6F_MapScripts:
 	opentext
 	writetext HeresSurfText
 	buttonsound
+	closetext
+	cry LAPRAS
+	waitsfx
+	opentext
 	setflag ENGINE_LAPRAS_CALLA
 	writetext ReceivedLaprasCallText
 	waitsfx
@@ -480,7 +484,7 @@ HeresSurfText:
 	text_ntag "Opal"
 	text "Oh, before I go,"
 	line "here, you can both"
-	cont "have one of these."
+	cont "use this."
 	done
 
 ThatsSurfText:
