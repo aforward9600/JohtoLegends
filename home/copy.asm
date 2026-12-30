@@ -123,6 +123,20 @@ FarCopyBytesDouble::
 
 Request2bpp::
 ; Load 2bpp at b:de to occupy c tiles of hl.
+	ld a, $8
+Request2bppAtRate::
+; Same, serving a tiles per VBlank (6 during mobile link).
+	push af
+	ld a, e
+	ld [wRequested2bppSource], a
+	ld a, d
+	ld [wRequested2bppSource + 1], a
+	ld a, l
+	ld [wRequested2bppDest], a
+	ld a, h
+	ld [wRequested2bppDest + 1], a
+	pop hl ; h = tiles per VBlank
+
 	ldh a, [hBGMapMode]
 	push af
 	xor a
@@ -135,29 +149,19 @@ Request2bpp::
 
 	ldh a, [hTilesPerCycle]
 	push af
-	ld a, $8
+	ld a, h
 	ldh [hTilesPerCycle], a
 
 	ld a, [wLinkMode]
 	cp LINK_MOBILE
-	jr nz, .NotMobile
+	jr nz, .loop
 	ldh a, [hMobile]
 	and a
-	jr nz, .NotMobile
+	jr nz, .loop
 	ld a, $6
 	ldh [hTilesPerCycle], a
 
-
 ; Battle Tower seems to get caught in a loop around here.
-.NotMobile:
-	ld a, e
-	ld [wRequested2bppSource], a
-	ld a, d
-	ld [wRequested2bppSource + 1], a
-	ld a, l
-	ld [wRequested2bppDest], a
-	ld a, h
-	ld [wRequested2bppDest + 1], a
 .loop
 	ld a, c
 	ld hl, hTilesPerCycle

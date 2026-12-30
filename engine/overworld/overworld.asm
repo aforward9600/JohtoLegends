@@ -295,6 +295,21 @@ GetUsedSprite::
 	ldh a, [hUsedSpriteIndex]
 	call SafeGetSprite
 	call .GetTileAddr
+; A 12-tile sprite whose two halves both get copied lies contiguously in
+; ROM and VRAM: copy it as one 24-tile request (two frames, see .CopyToVram).
+	ld a, c
+	cp 12
+	jr nz, .separate
+	ld a, [wSpriteFlags]
+	and (1 << 7) | (1 << 6)
+	jr nz, .separate
+	ldh a, [hUsedSpriteIndex]
+	call _DoesSpriteHaveFacings
+	jr c, .separate
+	ld c, 2 * 12
+	jr .CopyToVram
+
+.separate
 	push hl
 	push de
 	push bc
@@ -359,7 +374,22 @@ endr
 
 .bankswitch
 	ldh [rVBK], a
+	; The merged 24-tile copy is served 16 tiles per VBlank, two frames
+	; (double speed leaves time; 12 would cost an extra empty frame in
+	; Request2bpp's loop); everything else keeps Request2bpp's 8.
+	ld a, c
+	cp 2 * 12
+	jr nz, .default_rate
+	ldh a, [rLCDC]
+	bit rLCDC_ENABLE, a
+	jr z, .default_rate
+	ld a, 16
+	call Request2bppAtRate
+	jr .restore_vbk
+
+.default_rate
 	call Get2bpp
+.restore_vbk
 	pop af
 	ldh [rVBK], a
 	ret
