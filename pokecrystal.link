@@ -78,28 +78,8 @@ ROMX $13
 	"bank13"
 ROMX $14
 	"bank14"
-ROMX $15
-	"Map Scripts 1"
-ROMX $16
-	"Map Scripts 2"
-ROMX $17
-	"Map Scripts 3"
-ROMX $18
-	"Map Scripts 4"
 ROMX $19
 	"Crystal Phone Text"
-ROMX $1a
-	"Map Scripts 5"
-ROMX $1b
-	"Map Scripts 6"
-ROMX $1c
-	"Map Scripts 7"
-ROMX $1d
-	"Map Scripts 8"
-ROMX $1e
-	"Map Scripts 9"
-ROMX $1f
-	"Map Scripts 10"
 ROMX $20
 	"bank20"
 ROMX $21
@@ -113,10 +93,6 @@ ROMX $24
 ROMX $25
 	"Maps"
 	"Events"
-ROMX $26
-	"Map Scripts 11"
-ROMX $27
-	"Map Scripts 12"
 ROMX $28
 	"Phone Scripts 1"
 ROMX $29
@@ -236,64 +212,15 @@ ROMX $5e
 ROMX $5f
 	"Mobile 5F"
 ROMX $60
-	"Map Scripts 13"
 	"Pokedex Entries 001-064"
-ROMX $61
-	"Map Scripts 14"
-ROMX $62
-	"Map Scripts 15"
-ROMX $63
-	"Map Scripts 16"
-ROMX $64
-	"Map Scripts 17"
-ROMX $65
-	"Map Scripts 18"
-ROMX $66
-	"Map Scripts 19"
-ROMX $67
-	"Map Scripts 20"
-ROMX $68
-	"Map Scripts 21"
-ROMX $69
-	"Map Scripts 22"
-ROMX $6a
-	"Map Scripts 23"
-ROMX $6b
-	"Map Scripts 24"
 ROMX $6c
 	"Phone Text 2"
-	"Map Scripts 25"
 ROMX $6d
 	"Special Phone Text"
 ROMX $6e
 	"Pokedex Entries 065-128"
-ROMX $6f
-	"Text 1"
-ROMX $70
-	"Text 2"
-ROMX $71
-	"Text 3"
-ROMX $72
-	"Miscellaneous Text"
-ROMX $73
-	"Pokedex Entries 129-192"
 ROMX $74
 	"Pokedex Entries 193-251"
-ROMX $75
-	"16-bit ID stuff"
-ROMX $77
-	"bank77"
-	"Tileset Data 7"
-	"bank77_2"
-ROMX $78
-	"Tileset Data 8"
-ROMX $7b
-	"Battle Tower Text"
-ROMX $7c
-	"Battle Tower Trainer Data"
-	"PPS"
-ROMX $7d
-	"Mobile News Data"
 ROMX $7e
 	"Crystal Events"
 ROMX $7f

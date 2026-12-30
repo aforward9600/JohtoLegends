@@ -1,6 +1,7 @@
 # generated
 *.tx
 *.o
+/build/
 
 # precompiled python
 *.pyc

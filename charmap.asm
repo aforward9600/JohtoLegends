@@ -3,6 +3,8 @@
 ; Control characters (see home/text.asm)
 
 	charmap "<NULL>",    $00
+	charmap "<CTXT>",    $01 ; Huffman-compressed text follows (engine/text/huffman.asm)
+	charmap "<HFCONT>",  $02 ; decode the next character (used by the decoder only)
 	charmap "<PLAY_G>",  $14 ; "<PLAYER>くん" or "<PLAYER>ちゃん"; same as "<PLAYER>" in English
 	charmap "<MOBILE>",  $15
 	charmap "<CR>",      $16

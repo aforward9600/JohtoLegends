@@ -36,6 +36,12 @@ RGBFIX  ?= $(RGBDS)rgbfix
 RGBGFX  ?= $(RGBDS)rgbgfx
 RGBLINK ?= $(RGBDS)rgblink
 
+PYTHON ?= python3
+# English builds assemble dialogue compressed by tools/huffman.py, from copies in
+# build/huffman/ (HUFFMAN_FLAGS=--raw: uncompressed, to check the tool).
+HUFFMAN_DIR := build/huffman
+HUFFMAN_FLAGS ?=
+
 
 ### Build targets
 
@@ -60,6 +66,7 @@ clean: tidy
 
 tidy:
 	rm -f $(roms) $(crystal_obj) $(johtolegendsfaithful_obj) $(johtolegendschallenge_obj) $(johtolegendsfr_obj) $(johtolegendsfaithfulfr_obj) $(johtolegendschallengefr_obj) $(roms:.gbc=.map) $(roms:.gbc=.sym)
+	rm -rf $(HUFFMAN_DIR)
 	$(MAKE) clean -C tools/
 
 compare: $(roms)
@@ -87,17 +94,23 @@ endef
 
 # Build tools when building the rom.
 # This has to happen before the rules are processed, since that's when scan_includes is run.
-ifeq (,$(filter clean tools,$(MAKECMDGOALS)))
+ifeq (,$(filter clean tidy tools,$(MAKECMDGOALS)))
 
 $(info $(shell $(MAKE) -C tools))
 
-$(foreach obj, $(johtolegendsfaithful_obj), $(eval $(call DEP,$(obj),$(obj:faithful.o=.asm))))
-$(foreach obj, $(johtolegendschallenge_obj), $(eval $(call DEP,$(obj),$(obj:challenge.o=.asm))))
-$(foreach obj, $(johtolegendsnopss_obj), $(eval $(call DEP,$(obj),$(obj:nopss.o=.asm))))
+# Compress dialogue before the dependencies are scanned (French builds use the
+# original sources).
+ifneq (,$(shell $(PYTHON) tools/huffman.py gen $(HUFFMAN_FLAGS) || echo failed))
+$(error tools/huffman.py gen failed)
+endif
+
+$(foreach obj, $(johtolegendsfaithful_obj), $(eval $(call DEP,$(obj),$(HUFFMAN_DIR)/$(obj:faithful.o=.asm))))
+$(foreach obj, $(johtolegendschallenge_obj), $(eval $(call DEP,$(obj),$(HUFFMAN_DIR)/$(obj:challenge.o=.asm))))
+$(foreach obj, $(johtolegendsnopss_obj), $(eval $(call DEP,$(obj),$(HUFFMAN_DIR)/$(obj:nopss.o=.asm))))
 $(foreach obj, $(johtolegendsfr_obj), $(eval $(call DEP,$(obj),$(obj:french.o=.asm))))
 $(foreach obj, $(johtolegendsfaithfulfr_obj), $(eval $(call DEP,$(obj),$(obj:faithfulfr.o=.asm))))
 $(foreach obj, $(johtolegendschallengefr_obj), $(eval $(call DEP,$(obj),$(obj:challengefr.o=.asm))))
-$(foreach obj, $(crystal_obj), $(eval $(call DEP,$(obj),$(obj:.o=.asm))))
+$(foreach obj, $(crystal_obj), $(eval $(call DEP,$(obj),$(HUFFMAN_DIR)/$(obj:.o=.asm))))
 
 endif
 

@@ -171,3 +171,10 @@ hWeatherFadeProgress:: db ; weather palette fade scratch byte
 ; Contains a jump to the current LCD interrupt handler. This is LCD, except while
 ; the storage system screen is open (see engine/pc/bills_pc_ui.asm).
 hLCDInterruptFunction:: ds 3 ; ffed
+
+; Huffman text decoder state (engine/text/huffman.asm, home/text.asm)
+hHfBuf::   ds 2 ; the character being printed, "<HFCONT>"
+hHfBits::  db   ; bits left in the current source byte
+hHfBank::  db   ; the source's bank
+hHfSrcLo:: db   ; next source byte (low)
+hHfSrcHi:: db   ; next source byte (high)

@@ -250,9 +250,125 @@ ENDM
 	dict "<USER>",    PlaceMoveUsersName
 	dict "<ENEMY>",   PlaceEnemysName
 	dict "<PLAY_G>",  PlaceGenderedPlayerName
+if !DEF(_FRENCH)
+	dict "<HFCONT>",  HfContinue
+	dict "<CTXT>",    HfStart
+endc
+
+PlaceLiteralChar:
 	ld [hli], a
 	call PrintLetterDelay
 	jp NextChar
+
+if !DEF(_FRENCH)
+HfStart:
+; "<CTXT>" at de: Huffman-compressed text follows (engine/text/huffman.asm).
+; Each character is decoded into hHfBuf, followed by "<HFCONT>", and printed
+; through PlaceNextChar like any other; "<HFCONT>" decodes the next one.
+; Compressed text is only in ROM: a "<CTXT>" byte in RAM is placed as a tile.
+	bit 7, d
+	jr nz, PlaceLiteralChar
+	inc de
+	ld a, e
+	ldh [hHfSrcLo], a
+	ld a, d
+	ldh [hHfSrcHi], a
+	ld a, $80 ; no bits left
+	ldh [hHfBits], a
+	ld a, " " ; the first character is read in the space context
+	ldh [hHfBuf], a
+	ld a, "<HFCONT>"
+	ldh [hHfBuf + 1], a
+	ld de, hHfBuf + 1
+	jp PlaceNextChar
+
+HfContinue:
+	assert HIGH(hHfBuf + 1) == $ff
+; de = hHfBuf + 1: print the next character (or several) of the stream.
+; A "<HFCONT>" byte anywhere else is placed as a tile.
+	ld a, d
+	inc a ; hHfBuf is in HRAM ($ffxx)
+	jr nz, .tile
+	ld a, e
+	cp LOW(hHfBuf + 1)
+	jr z, .stream
+.tile
+	ld a, "<HFCONT>"
+	jr PlaceLiteralChar
+
+.stream
+	push hl
+	ldh a, [hROMBank]
+	ldh [hHfBank], a
+	ld a, BANK(HfReadToken)
+	rst Bankswitch
+	ldh a, [hHfBuf]
+	call HfReadToken
+	jr c, .several
+	ld b, a
+	ldh a, [hHfBank]
+	rst Bankswitch
+	ld a, b
+	pop hl
+	cp "@"
+	jr z, .end
+	ldh [hHfBuf], a
+	ld de, hHfBuf
+	jp PlaceNextChar
+
+.end
+; de = the stream's last byte, as for "@" in uncompressed text
+	ldh a, [hHfSrcLo]
+	ld e, a
+	ldh a, [hHfSrcHi]
+	ld d, a
+	dec de
+	ld b, h
+	ld c, l
+	pop hl
+	ret
+
+.several
+; plain characters, printed like PlaceLiteralChar does
+	ldh [hHfBuf], a
+	ld d, h
+	ld e, l
+	pop hl
+.loop
+	ld a, BANK(HfReadToken)
+	rst Bankswitch
+	ld a, [de]
+	inc de
+	ld b, a
+	ldh a, [hHfBank]
+	rst Bankswitch
+	ld a, b
+	and a
+	jr z, .done
+	ld [hli], a
+	call PrintLetterDelay
+	jr .loop
+
+.done
+	ld de, hHfBuf + 1
+	jp PlaceNextChar
+
+HfRefill::
+; Read the next source byte for HfReadToken: c = its bits above a 1, carry =
+; its first bit. Preserves a (Bankswitch keeps the flags); clobbers b.
+	ld b, a
+	ldh a, [hHfBank]
+	rst Bankswitch
+	ld a, [de]
+	inc de
+	scf
+	rla
+	ld c, a
+	ld a, BANK(HfReadToken)
+	rst Bankswitch
+	ld a, b
+	ret
+endc
 
 print_name: MACRO
 	push de

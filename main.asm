@@ -704,3 +704,9 @@ SECTION "Item Icons", ROMX
 INCLUDE "engine/items/item_icons.asm"
 
 INCLUDE "gfx/items.asm"
+
+if !DEF(_FRENCH)
+SECTION "Huffman Text", ROMX
+
+INCLUDE "engine/text/huffman.asm"
+endc
