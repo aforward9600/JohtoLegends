@@ -12,6 +12,15 @@ VBlank::
 	push de
 	push hl
 
+	; If nothing is waiting in DelayFrame, the last frame overran:
+	; let NextOverworldFrame skip its delay to catch up.
+	ld a, [wVBlankOccurred]
+	and a
+	jr nz, .waiting
+	dec a
+	ldh [hDelayFrameLY], a
+.waiting
+
 	ldh a, [hVBlank]
 	and 7
 
