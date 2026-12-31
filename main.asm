@@ -122,11 +122,11 @@ INCLUDE "engine/battle/returntobattle_useball.asm"
 INCLUDE "engine/battle/consume_held_item.asm"
 INCLUDE "data/moves/effects.asm"
 
-SECTION "Kurt Event", ROMX
+SECTION "Kurt Event", ROMX, ALIGN[4] ; aligns the trainer card graphics for GDMA
 
+INCLUDE "engine/menus/trainer_card.asm" ; first: its graphics lead the section
 INCLUDE "engine/events/kurt_selectquantity_interpretjoypad.asm"
 INCLUDE "data/text_buffers.asm"
-INCLUDE "engine/menus/trainer_card.asm"
 
 
 SECTION "bankA", ROMX
@@ -492,7 +492,7 @@ INCLUDE "engine/pokedex/new_pokedex_entry.asm"
 INCLUDE "engine/battle/hidden_power.asm"
 INCLUDE "engine/battle/misc.asm"
 
-SECTION "Load Font", ROMX
+SECTION "Load Font", ROMX, ALIGN[4] ; aligns FontBattleExtra etc. for GDMA
 
 INCLUDE "engine/gfx/load_font.asm"
 

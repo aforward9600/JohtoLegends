@@ -129,6 +129,8 @@ GetAnimatedFrontpic:
 	ldh [rSVBK], a
 	jp CloseSRAM
 
+	assert LOW(sPaddedEnemyFrontPic) & $f == 0, "sPaddedEnemyFrontPic must be 16-byte aligned for GDMA"
+
 _GetFrontpic:
 	push de
 	call _PrepareFrontpic

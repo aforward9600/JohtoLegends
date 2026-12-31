@@ -1,5 +1,11 @@
 INCLUDE "gfx/font.asm"
 
+; The "Load Font" section is ALIGN[4] and everything before these is a whole
+; number of 16-byte blocks, so Request2bpp copies them by GDMA.
+	assert LOW(FontBattleExtra) & $f == 0, "FontBattleExtra must be 16-byte aligned for GDMA"
+	assert LOW(StatsScreenPageTilesGFX) & $f == 0, "StatsScreenPageTilesGFX must be 16-byte aligned for GDMA"
+	assert LOW(ExpBarGFX) & $f == 0, "ExpBarGFX must be 16-byte aligned for GDMA"
+
 _LoadStandardFont::
 	ld de, Font
 	ld hl, vTiles1

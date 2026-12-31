@@ -5,8 +5,9 @@ sScratch:: ds $600 ; a000
 ; a600
 
 NEXTU ; a000
-sEnemyFrontPicTileCount:: db ; a000
-sPaddedEnemyFrontPic:: ds 7 * 7 tiles ; a001
+; At the start of SRAM so Request2bpp copies it by GDMA (16-byte aligned).
+sPaddedEnemyFrontPic:: ds 7 * 7 tiles ; a000
+sEnemyFrontPicTileCount:: db ; a310
 ; a311
 
 ENDU ; a600

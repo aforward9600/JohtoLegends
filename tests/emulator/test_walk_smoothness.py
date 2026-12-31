@@ -15,12 +15,15 @@ ceil(tiles / rate) frames, with no empty frame after an exact multiple.
 
 test_bag_pictures(_female) open the bag and switch pocket: each 15-tile
 pocket picture (PackGFX / PackFGFX, aligned at the start of their banks)
-must go by GDMA within a frame and match the ROM."""
+must go by GDMA within a frame and match the ROM. test_trainer_card_pages
+does the same for the trainer card's first two pages, and
+FrontpicCopies.test_stats_frontpic for a Pokemon's front pic on its stats."""
 
 import unittest
 
 import test_dynamic_sprites as dynamic_sprites  # module, so its suite isn't collected twice
 from harness import Game, map_table
+from test_item_icons import start_menu_cursor
 
 START_MAP, START_X, START_Y = "BlackthornCity", 12, 22
 TILES = 4
@@ -29,6 +32,7 @@ PIXELS = TILES * 16  # walking moves 1 pixel per frame
 NPC_X, NPC_Y, NPC_TILES = 23, 20, 5
 MAX_NPC_STALL = 0
 MAX_GDMA_FRAMES = 1  # SafeHDMATransfer waits a frame if the copy would reach VBlank
+STARTMENUITEM_STATUS = 3  # the trainer card
 LY_VBLANK = 144
 rLY = 0xFF44
 
@@ -37,7 +41,9 @@ def scroll_delta(a, b):
     return max(abs(((b[i] - a[i] + 128) & 0xFF) - 128) for i in (0, 1))
 
 
-class WalkSmoothness(unittest.TestCase):
+class CopyHooks(unittest.TestCase):
+    """A game with VBlank, object-spawn and Request2bpp/1bpp/GDMA hooks."""
+
     @classmethod
     def setUpClass(cls):
         cls.game = Game()
@@ -88,6 +94,20 @@ class WalkSmoothness(unittest.TestCase):
     def tearDownClass(cls):
         cls.game.__exit__()
 
+    def check_loop_requests(self):
+        for kind, tiles, rate, frames, path in self.requests:
+            if path != "gdma" and frames:
+                self.assertEqual(frames, -(-tiles // rate),
+                                 f"{kind} copy of {tiles} tiles at {rate} per VBlank waited {frames} frames")
+
+    def check_gdma(self, copies, what):
+        self.assertTrue(copies, f"no {what} copy: {self.requests}")
+        for _, tiles, _, frames, path in copies:
+            self.assertEqual(path, "gdma", f"{what} ({tiles} tiles) was not copied by GDMA (is it still aligned?)")
+            self.assertLessEqual(frames, MAX_GDMA_FRAMES, f"{what} ({tiles} tiles) took {frames} frames")
+
+
+class WalkSmoothness(CopyHooks):
     def walk(self, button):
         g = self.game
         self.assertTrue(g.warp(*self.start, START_X, START_Y), "warp failed")
@@ -167,12 +187,6 @@ class WalkSmoothness(unittest.TestCase):
             self.assertLessEqual(frames, MAX_GDMA_FRAMES, f"the font copy took {frames} frames")
         self.check_loop_requests()
 
-    def check_loop_requests(self):
-        for kind, tiles, rate, frames, path in self.requests:
-            if path != "gdma" and frames:
-                self.assertEqual(frames, -(-tiles // rate),
-                                 f"{kind} copy of {tiles} tiles at {rate} per VBlank waited {frames} frames")
-
     def bag_pictures(self, female):
         """Open the bag (this save's start menu cursor rests on it), switch
         pocket, close it: each 15-tile pocket picture goes by GDMA and lands."""
@@ -208,6 +222,39 @@ class WalkSmoothness(unittest.TestCase):
             self.assertLessEqual(frames, MAX_GDMA_FRAMES, f"a pocket picture took {frames} frames")
         self.check_loop_requests()
 
+    def test_trainer_card_pages(self):
+        """Open the trainer card and turn to page 2: its 86- and 44-tile page
+        graphics go by GDMA within a frame and land."""
+        g = self.game
+        self.assertTrue(g.warp(*self.start, START_X, START_Y), "warp failed")
+        self.assertTrue(g.settle(), "the overworld did not become idle")
+        g.press("start", 4, 40)  # read the start menu's item list, then close it
+        items = g.read("wMenuItemsList", 12)
+        g.press("b", 4, 40)
+        self.assertTrue(g.settle(), "the start menu did not close")
+        self.assertIn(STARTMENUITEM_STATUS, items[1:1 + items[0]], f"no trainer card entry: {items}")
+        g.write("wBattleMenuCursorBuffer", [items[1:].index(STARTMENUITEM_STATUS) + 1])
+
+        def rom(label, tiles):
+            bank, address = g.symbol(label)
+            return g.rom_bytes(bank, address, tiles * 16)
+        self.requests.clear()
+        g.press("start", 4, 40)
+        g.press("a", 4, 90)
+        self.assertEqual(g.vram(0, 0x9290, 86 * 16), rom("CardStatusGFX", 86), "page 1 did not land")
+        g.press("a", 4, 90)
+        self.assertEqual(g.vram(0, 0x9290, 86 * 16), rom("LeaderGFX", 86), "page 2 leaders did not land")
+        self.assertEqual(g.vram(0, 0x8000, 44 * 16), rom("BadgeGFX", 44), "page 2 badges did not land")
+        for _ in range(4):
+            g.press("b", 4, 40)
+        self.assertTrue(g.settle(), "the trainer card and start menu did not close")
+        card = [r for r in self.requests if r[0] == "2bpp" and r[1] in (86, 44)]
+        self.assertGreaterEqual(len(card), 3, f"the card pages did not load: {self.requests}")
+        for _, tiles, _, frames, path in card:
+            self.assertEqual(path, "gdma", f"a {tiles}-tile card page was not copied by GDMA")
+            self.assertLessEqual(frames, MAX_GDMA_FRAMES, f"a {tiles}-tile card page took {frames} frames")
+        self.check_loop_requests()
+
     def test_bag_pictures(self):
         self.bag_pictures(female=False)
 
@@ -225,6 +272,38 @@ class WalkSmoothness(unittest.TestCase):
 
     def test_walk_up(self):
         self.walk("up")
+
+
+class FrontpicCopies(CopyHooks):
+    """Its own game: giving the save a party changes the start menu."""
+
+    def test_stats_frontpic(self):
+        """Open a party Pokemon's stats: both 49-tile copies of its front pic
+        (sPaddedEnemyFrontPic, aligned at the start of SRAM, to VRAM banks 0
+        and 1) go by GDMA within a frame and land."""
+        g = self.game
+        self.assertTrue(g.warp(*map_table()[START_MAP], START_X, START_Y), "warp failed")
+        self.assertTrue(g.settle(), "the overworld did not become idle")
+        g.ensure_party()
+        self.assertTrue(g.settle(), "the overworld did not become idle")
+        g.press("start", 4, 30)
+        start_menu_cursor(g, "STARTMENUITEM_POKEMON")
+        g.press("a", 4, 90)  # party menu
+        g.press("a", 4, 30)  # first Pokemon
+        self.requests.clear()
+        g.press("a", 4, 120)  # stats
+        bank, address = g.symbol("sPaddedEnemyFrontPic")
+        pic = bytes(g.gb.memory[bank, address:address + 49 * 16])
+        self.assertNotEqual(pic, bytes(len(pic)), "no front pic in SRAM")
+        self.assertEqual(g.vram(0, 0x9000, len(pic)), pic, "the front pic did not land in VRAM bank 0")
+        self.assertEqual(g.vram(1, 0x9000, len(pic)), pic, "the front pic did not land in VRAM bank 1")
+        frontpic = [r for r in self.requests if r[0] == "2bpp" and r[1] == 49]
+        self.assertEqual(len(frontpic), 2, f"expected two front pic copies: {self.requests}")
+        self.check_gdma(frontpic, "the front pic")
+        self.check_loop_requests()
+        for _ in range(4):
+            g.press("b", 4, 60)
+        self.assertTrue(g.settle(), "the stats screen and menus did not close")
 
 
 if __name__ == "__main__":
