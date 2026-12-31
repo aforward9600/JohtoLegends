@@ -172,6 +172,13 @@ class ItemIcons(unittest.TestCase):
         self.down()  # Cancel
         self.assertEqual(self.icon_vram(), expected_icon("no_item"))
 
+    def test_icon_placeholder_tiles_white(self):
+        # The box shows the bag's own icon tiles until the first icon arrives;
+        # they must be colour 0 (white), not black.
+        bank, address = self.game.symbol("PackMenuGFX")
+        tiles = self.game.rom_bytes(bank, address + PACK_ICON_TILE * 16, ICON_BYTES)
+        self.assertEqual(tiles, bytes(ICON_BYTES))
+
     def test_tmhm_pocket(self):
         tms, types = tm_move_types()
         type_names = re.findall(r"^\s*const (\w+)",
