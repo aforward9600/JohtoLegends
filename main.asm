@@ -204,8 +204,8 @@ INCLUDE "data/trainers/class_names.asm"
 
 SECTION "Crystal Features 1", ROMX
 
+INCLUDE "engine/items/pack_kris.asm" ; first: keeps PackFGFX aligned
 INCLUDE "engine/menus/init_gender.asm"
-INCLUDE "engine/items/pack_kris.asm"
 
 
 SECTION "Crystal Layouts", ROMX
@@ -519,13 +519,13 @@ INCLUDE "engine/events/mom_phone.asm"
 
 SECTION "bank41", ROMX
 
+INCLUDE "engine/gfx/load_overworld_font.asm" ; first: keeps the font aligned
 INCLUDE "engine/gfx/dma_transfer.asm"
 INCLUDE "gfx/emotes.asm"
 INCLUDE "engine/overworld/warp_connection.asm"
 INCLUDE "engine/link/mystery_gift.asm"
 INCLUDE "engine/battle/used_move_text.asm"
 INCLUDE "mobile/mobile_41.asm"
-INCLUDE "engine/gfx/load_overworld_font.asm"
 INCLUDE "engine/link/init_list.asm"
 
 

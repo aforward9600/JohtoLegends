@@ -1,3 +1,12 @@
+; First in "bank4" (at $4000) so each pocket's picture is 16-byte aligned
+; and DrawPackGFX's Request2bpp copies it by GDMA.
+PackMenuGFX:
+INCBIN "gfx/pack/pack_menu.2bpp"
+PackGFX:
+INCBIN "gfx/pack/pack.2bpp"
+
+	assert LOW(PackGFX) & $f == 0, "PackGFX must be 16-byte aligned for GDMA"
+
 ; Pack.Jumptable and BattlePack.Jumptable indexes
 	const_def
 	const PACKSTATE_INITGFX            ;  0
@@ -1693,7 +1702,3 @@ TextJump_YouCantUseItInABattle:
 	text_far Text_YouCantUseItInABattle
 	text_end
 
-PackMenuGFX:
-INCBIN "gfx/pack/pack_menu.2bpp"
-PackGFX:
-INCBIN "gfx/pack/pack.2bpp"

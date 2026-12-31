@@ -9,9 +9,13 @@ copied by GDMA in H-Blanks (SafeHDMATransfer), so the walk must not stall,
 the VBlank interrupt must still arrive at LY_VBLANK, and the tiles must land.
 
 test_text_close_font_reload closes the start menu, which reloads the
-128-tile font through Request2bpp's VBlank loop (its source isn't aligned for
-GDMA): every loop copy must wait ceil(tiles / rate) frames, with no empty
-frame after an exact multiple."""
+128-tile font (aligned at the start of bank $41): it must go by GDMA within a
+frame. Every copy that still uses Request2bpp/1bpp's VBlank loop must wait
+ceil(tiles / rate) frames, with no empty frame after an exact multiple.
+
+test_bag_pictures(_female) open the bag and switch pocket: each 15-tile
+pocket picture (PackGFX / PackFGFX, aligned at the start of their banks)
+must go by GDMA within a frame and match the ROM."""
 
 import unittest
 
@@ -24,6 +28,7 @@ PIXELS = TILES * 16  # walking moves 1 pixel per frame
 # Walking down from here, an NPC comes into view at the end of the 5th tile.
 NPC_X, NPC_Y, NPC_TILES = 23, 20, 5
 MAX_NPC_STALL = 0
+MAX_GDMA_FRAMES = 1  # SafeHDMATransfer waits a frame if the copy would reach VBlank
 LY_VBLANK = 144
 rLY = 0xFF44
 
@@ -52,20 +57,32 @@ class WalkSmoothness(unittest.TestCase):
         gb.hook_register(*cls.game.symbol("CopyObjectStruct"),
                          lambda _: cls.spawned.append(True), None)
 
-        # Each pass of a .wait/.wait2 loop is one DelayFrame.
+        # Each pass of a .wait/.wait2 loop is one DelayFrame. A GDMA copy
+        # records the VBlanks between its call and SafeHDMATransfer.done.
         def start(kind):
             def cb(_):
                 rf = gb.register_file
-                cls.requests.append([kind, rf.C, rf.A if kind == "2bpp" else 8, 0])
+                cls.requests.append([kind, rf.C, rf.A if kind == "2bpp" else 8, 0, None])
             return cb
 
         def waited(_):
             if cls.requests:
                 cls.requests[-1][3] += 1
+
+        def gdma_start(_):
+            if cls.requests:
+                cls.requests[-1][4] = len(cls.vblank_ly)
+
+        def gdma_done(_):
+            if cls.requests and cls.requests[-1][4] is not None:
+                cls.requests[-1][3] = len(cls.vblank_ly) - cls.requests[-1][4]
+                cls.requests[-1][4] = "gdma"
         for kind, base in (("2bpp", "Request2bppAtRate"), ("1bpp", "Request1bpp")):
             gb.hook_register(*cls.game.symbol(base), start(kind), None)
             gb.hook_register(*cls.game.symbol(base + ".wait"), waited, None)
             gb.hook_register(*cls.game.symbol(base + ".wait2"), waited, None)
+        gb.hook_register(*cls.game.symbol("SafeHDMATransfer"), gdma_start, None)
+        gb.hook_register(*cls.game.symbol("SafeHDMATransfer.done"), gdma_done, None)
 
     @classmethod
     def tearDownClass(cls):
@@ -143,12 +160,59 @@ class WalkSmoothness(unittest.TestCase):
             g.gb.button_release(button)
             g.tick(wait)
         self.assertTrue(g.settle(), "the start menu did not close")
-        loop = [r for r in self.requests if r[3]]
-        self.assertTrue(any(kind == "2bpp" and tiles == 128 for kind, tiles, _, _ in loop),
-                        f"closing the menu did not reload the font: {self.requests}")
-        for kind, tiles, rate, frames in loop:
-            self.assertEqual(frames, -(-tiles // rate),
-                             f"{kind} copy of {tiles} tiles at {rate} per VBlank waited {frames} frames")
+        font = [r for r in self.requests if r[0] == "2bpp" and r[1] == 128]
+        self.assertTrue(font, f"closing the menu did not reload the font: {self.requests}")
+        for _, _, _, frames, path in font:
+            self.assertEqual(path, "gdma", "the font was not copied by GDMA (is it still aligned?)")
+            self.assertLessEqual(frames, MAX_GDMA_FRAMES, f"the font copy took {frames} frames")
+        self.check_loop_requests()
+
+    def check_loop_requests(self):
+        for kind, tiles, rate, frames, path in self.requests:
+            if path != "gdma" and frames:
+                self.assertEqual(frames, -(-tiles // rate),
+                                 f"{kind} copy of {tiles} tiles at {rate} per VBlank waited {frames} frames")
+
+    def bag_pictures(self, female):
+        """Open the bag (this save's start menu cursor rests on it), switch
+        pocket, close it: each 15-tile pocket picture goes by GDMA and lands."""
+        g = self.game
+        self.assertTrue(g.warp(*self.start, START_X, START_Y), "warp failed")
+        self.assertTrue(g.settle(), "the overworld did not become idle")
+        gender = g.read("wPlayerGender")[0]
+        g.write("wPlayerGender", [gender | 1 if female else gender & ~1])
+        pictures = "PackFGFX" if female else "PackGFX"
+        bank, base = g.symbol(pictures)
+        pointers = g.symbol(pictures + "Pointers")
+        try:
+            self.requests.clear()
+            g.press("start", 4, 40)
+            g.press("a", 4, 90)
+            for _ in range(2):  # the pocket shown on opening, then the next one
+                pocket = g.read("wCurPocket")[0]
+                lo, hi = g.rom_bytes(pointers[0], pointers[1] + 2 * pocket, 2)
+                source = lo | hi << 8
+                expected = g.rom_bytes(bank, source, 15 * 16)
+                self.assertEqual(g.vram(0, 0x9500, 15 * 16), expected,
+                                 f"{pictures} pocket {pocket} did not land in VRAM")
+                g.press("right", 4, 40)
+            g.press("b", 4, 60)
+            g.press("b", 4, 60)
+        finally:
+            g.write("wPlayerGender", [gender])
+        self.assertTrue(g.settle(), "the bag and start menu did not close")
+        bag = [r for r in self.requests if r[0] == "2bpp" and r[1] == 15]
+        self.assertGreaterEqual(len(bag), 2, f"the bag did not open or switch pocket: {self.requests}")
+        for _, _, _, frames, path in bag:
+            self.assertEqual(path, "gdma", f"{pictures} was not copied by GDMA (is it still aligned?)")
+            self.assertLessEqual(frames, MAX_GDMA_FRAMES, f"a pocket picture took {frames} frames")
+        self.check_loop_requests()
+
+    def test_bag_pictures(self):
+        self.bag_pictures(female=False)
+
+    def test_bag_pictures_female(self):
+        self.bag_pictures(female=True)
 
     def test_walk_right(self):
         self.walk("right")
