@@ -4,9 +4,14 @@ A step-start tick runs LoadMapPart and overruns a frame; without the
 catch-up the screen repeats a frame once per tile.
 
 The four walks start from the same spot and stay clear of NPCs coming into
-view. Loading an entering object's sprite blocks the loop while its tiles are
-copied: test_npc_entering_view caps that stall at 2 frames (one 24-tile copy
-at 16 tiles per VBlank, see GetUsedSprite) and checks the tiles landed."""
+view. test_npc_entering_view walks until one does: its 24-tile sprite is
+copied by GDMA in H-Blanks (SafeHDMATransfer), so the walk must not stall,
+the VBlank interrupt must still arrive at LY_VBLANK, and the tiles must land.
+
+test_text_close_font_reload closes the start menu, which reloads the
+128-tile font through Request2bpp's VBlank loop (its source isn't aligned for
+GDMA): every loop copy must wait ceil(tiles / rate) frames, with no empty
+frame after an exact multiple."""
 
 import unittest
 
@@ -18,7 +23,9 @@ TILES = 4
 PIXELS = TILES * 16  # walking moves 1 pixel per frame
 # Walking down from here, an NPC comes into view at the end of the 5th tile.
 NPC_X, NPC_Y, NPC_TILES = 23, 20, 5
-MAX_NPC_STALL = 2
+MAX_NPC_STALL = 0
+LY_VBLANK = 144
+rLY = 0xFF44
 
 
 def scroll_delta(a, b):
@@ -32,13 +39,33 @@ class WalkSmoothness(unittest.TestCase):
         cls.game.continue_game()
         cls.start = map_table()[START_MAP]
         cls.scroll = []
+        cls.vblank_ly = []
         cls.spawned = []
+        cls.requests = []  # [kind, tiles, rate, frames waited]
         gb, mem = cls.game.gb, cls.game.gb.memory
         scx, scy = cls.game.symbol("hSCX")[1], cls.game.symbol("hSCY")[1]
-        gb.hook_register(*cls.game.symbol("VBlank"),
-                         lambda _: cls.scroll.append((mem[scx], mem[scy])), None)
+
+        def vblank(_):
+            cls.scroll.append((mem[scx], mem[scy]))
+            cls.vblank_ly.append(mem[rLY])
+        gb.hook_register(*cls.game.symbol("VBlank"), vblank, None)
         gb.hook_register(*cls.game.symbol("CopyObjectStruct"),
                          lambda _: cls.spawned.append(True), None)
+
+        # Each pass of a .wait/.wait2 loop is one DelayFrame.
+        def start(kind):
+            def cb(_):
+                rf = gb.register_file
+                cls.requests.append([kind, rf.C, rf.A if kind == "2bpp" else 8, 0])
+            return cb
+
+        def waited(_):
+            if cls.requests:
+                cls.requests[-1][3] += 1
+        for kind, base in (("2bpp", "Request2bppAtRate"), ("1bpp", "Request1bpp")):
+            gb.hook_register(*cls.game.symbol(base), start(kind), None)
+            gb.hook_register(*cls.game.symbol(base + ".wait"), waited, None)
+            gb.hook_register(*cls.game.symbol(base + ".wait2"), waited, None)
 
     @classmethod
     def tearDownClass(cls):
@@ -76,6 +103,7 @@ class WalkSmoothness(unittest.TestCase):
         self.assertTrue(g.warp(*self.start, NPC_X, NPC_Y), "warp failed")
         self.assertTrue(g.settle(), "the overworld did not become idle")
         self.scroll.clear()
+        self.vblank_ly.clear()
         self.spawned.clear()
         g.gb.button_press("down")
         moved = 0
@@ -99,8 +127,28 @@ class WalkSmoothness(unittest.TestCase):
         self.assertLessEqual(longest, MAX_NPC_STALL,
                              f"loading the entering object's sprite held {longest} frames")
         self.assertEqual(max(run), 1, "the scroll skipped a frame")
+        late = sorted({ly for ly in self.vblank_ly if ly != LY_VBLANK})
+        self.assertFalse(late, f"VBlank interrupt entered at LY {late}, not {LY_VBLANK}")
         self.assertTrue(g.settle(), "the overworld did not become idle")
         self.assertGreater(self.check_objects("after the NPC came into view"), 0)
+
+    def test_text_close_font_reload(self):
+        g = self.game
+        self.assertTrue(g.warp(*self.start, START_X, START_Y), "warp failed")
+        self.assertTrue(g.settle(), "the overworld did not become idle")
+        self.requests.clear()
+        for button, wait in (("start", 40), ("b", 60)):
+            g.gb.button_press(button)
+            g.tick(4)
+            g.gb.button_release(button)
+            g.tick(wait)
+        self.assertTrue(g.settle(), "the start menu did not close")
+        loop = [r for r in self.requests if r[3]]
+        self.assertTrue(any(kind == "2bpp" and tiles == 128 for kind, tiles, _, _ in loop),
+                        f"closing the menu did not reload the font: {self.requests}")
+        for kind, tiles, rate, frames in loop:
+            self.assertEqual(frames, -(-tiles // rate),
+                             f"{kind} copy of {tiles} tiles at {rate} per VBlank waited {frames} frames")
 
     def test_walk_right(self):
         self.walk("right")

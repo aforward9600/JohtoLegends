@@ -121,12 +121,147 @@ FarCopyBytesDouble::
 	rst Bankswitch
 	ret
 
+CheckGDMA:
+; Return carry if c 2bpp tiles from de to hl can be copied by GDMA in H-Blanks
+; (from Johto Frontier's Newbox base). Preserves bc, de and hl.
+	ldh a, [hCGB]
+	and a
+	ret z
+	; Interrupts are off during the copy: not while LCD interrupt effects run.
+	ldh a, [hLCDCPointer]
+	and a
+	ret nz
+	; Source and destination must be 16-byte aligned.
+	ld a, e
+	or l
+	and $f
+	ret nz
+	; GDMA can't read VRAM or $e000 and above.
+	ld a, d
+	cp $e0
+	ret nc
+	sub HIGH(VRAM_Begin)
+	cp $20
+	ccf
+	ret nc
+	; The destination must be VRAM.
+	ld a, h
+	sub HIGH(VRAM_Begin)
+	cp $20
+	ret nc
+	; 1 to $80 tiles.
+	ld a, c
+	dec a
+	add a
+	ccf
+	ret
+
+SafeHDMATransfer:
+; Copy c 2bpp tiles from b:de to hl using GDMA, 3 tiles per H-Blank.
+; Assumes CheckGDMA passed ($00 < c <= $80).
+	dec c
+	ldh a, [hBGMapMode]
+	push af
+	xor a
+	ldh [hBGMapMode], a
+	ldh a, [hROMBank]
+	push af
+	ld a, b
+	rst Bankswitch
+
+	ldh a, [rLCDC]
+	bit rLCDC_ENABLE, a
+	jr z, .start
+
+	; Interrupts are off while waiting for each H-Blank, and there are none
+	; in VBlank: a copy reaching it would delay that frame's VBlank work.
+	; Starting in VBlank is fine once its interrupt has run (the first H-Blank
+	; is line 0's); otherwise it needs a line per 3 tiles before LY_VBLANK,
+	; or a frame's wait.
+	ldh a, [rLY]
+	cp LY_VBLANK + 1
+	jr nc, .start
+	push bc
+	ld b, a
+	ld a, c
+.count_lines
+	inc b
+	sub 3
+	jr nc, .count_lines
+	ld a, b
+	pop bc
+	cp LY_VBLANK - 2
+	call nc, DelayFrame
+
+.start
+	; load the source and target MSB and LSB
+	ld a, d
+	ldh [rHDMA1], a ; source MSB
+	ld a, e
+	ldh [rHDMA2], a ; source LSB
+	ld a, h
+	ldh [rHDMA3], a ; target MSB
+	ld a, l
+	ldh [rHDMA4], a ; target LSB
+
+	; if LCD is disabled, just run all of it
+	ldh a, [rLCDC]
+	bit rLCDC_ENABLE, a
+	jr nz, .lcd_enabled
+
+	ld a, c
+	ldh [rHDMA5], a
+	jr .done
+
+.lcd_enabled
+	push de
+	di
+.loop
+	ld a, c
+	cp 3
+	ld d, c
+	jr c, .got_tilecopy
+	ld d, 2
+.got_tilecopy
+	push bc
+	lb bc, %11, LOW(rSTAT)
+.wait_hblank1
+	ld a, [c]
+	and b
+	jr z, .wait_hblank1
+.wait_hblank2
+	ld a, [c]
+	and b
+	jr nz, .wait_hblank2
+
+	ld a, d
+	ldh [rHDMA5], a
+	pop bc
+	ld a, c
+	sub 3
+	ld c, a
+	jr nc, .loop
+	ei
+	pop de
+.done
+	pop af
+	rst Bankswitch
+	pop af
+	ldh [hBGMapMode], a
+	ret
+
 Request2bpp::
 ; Load 2bpp at b:de to occupy c tiles of hl.
 	ld a, $8
 Request2bppAtRate::
-; Same, serving a tiles per VBlank (6 during mobile link).
+; Same, serving a tiles per VBlank (6 during mobile link) when GDMA can't.
 	push af
+	call CheckGDMA
+	jr nc, .vblank_copy
+	pop af
+	jr SafeHDMATransfer
+
+.vblank_copy
 	ld a, e
 	ld [wRequested2bppSource], a
 	ld a, d
@@ -166,8 +301,10 @@ Request2bppAtRate::
 	ld a, c
 	ld hl, hTilesPerCycle
 	cp [hl]
+	jr z, .last ; exactly one batch left: no empty request after it
 	jr nc, .iterate
 
+.last
 	ld [wRequested2bpp], a
 .wait
 	call DelayFrame
@@ -240,8 +377,10 @@ Request1bpp::
 	ld a, c
 	ld hl, hTilesPerCycle
 	cp [hl]
+	jr z, .last ; exactly one batch left: no empty request after it
 	jr nc, .iterate
 
+.last
 	ld [wRequested1bpp], a
 .wait
 	call DelayFrame

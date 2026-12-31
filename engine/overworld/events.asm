@@ -286,6 +286,99 @@ CheckTrainerBattle_GetPlayerEvent:
 	xor a
 	ret
 
+CheckTrainerBattle:
+; Check if any trainer on the map sees the player and wants to battle.
+; (Moved out of ROM0: it reads the trainer's flag with GetFarHalfword
+; instead of switching to the map scripts bank.)
+
+; Skip the player object.
+	ld a, 1
+	ld de, wMapObjects + OBJECT_LENGTH
+
+.loop
+
+; Start a battle if the object:
+	push af
+	push de
+
+; Has a sprite
+	ld hl, MAPOBJECT_SPRITE
+	add hl, de
+	ld a, [hl]
+	and a
+	jr z, .next
+
+; Is a trainer
+	ld hl, MAPOBJECT_COLOR
+	add hl, de
+	ld a, [hl]
+	and $f
+	cp OBJECTTYPE_TRAINER
+	jr nz, .next
+
+; Is visible on the map
+	ld hl, MAPOBJECT_OBJECT_STRUCT_ID
+	add hl, de
+	ld a, [hl]
+	cp -1
+	jr z, .next
+
+; Is facing the player...
+	call GetObjectStruct
+	call FacingPlayerDistance_bc
+	jr nc, .next
+
+; ...within their sight range
+	ld hl, MAPOBJECT_RANGE
+	add hl, de
+	ld a, [hl]
+	cp b
+	jr c, .next
+
+; And hasn't already been beaten
+	push bc
+	push de
+	ld hl, MAPOBJECT_SCRIPT_POINTER
+	add hl, de
+	ld a, [hli]
+	ld h, [hl]
+	ld l, a
+	call GetMapScriptsBank
+	call GetFarHalfword
+	ld d, h
+	ld e, l
+	ld b, CHECK_FLAG
+	call EventFlagAction
+	ld a, c
+	pop de
+	pop bc
+	and a
+	jr z, .startbattle
+
+.next
+	pop de
+	ld hl, OBJECT_LENGTH
+	add hl, de
+	ld d, h
+	ld e, l
+
+	pop af
+	inc a
+	cp NUM_OBJECTS
+	jr nz, .loop
+	xor a
+	ret
+
+.startbattle
+	pop de
+	pop af
+	ldh [hLastTalked], a
+	ld a, b
+	ld [wSeenTrainerDistance], a
+	ld a, c
+	ld [wSeenTrainerDirection], a
+	jp LoadTrainer_continue
+
 CheckTileEvent:
 ; Check for warps, coord events, or wild battles.
 
