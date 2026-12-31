@@ -17,7 +17,9 @@ test_bag_pictures(_female) open the bag and switch pocket: each 15-tile
 pocket picture (PackGFX / PackFGFX, aligned at the start of their banks)
 must go by GDMA within a frame and match the ROM. test_trainer_card_pages
 does the same for the trainer card's first two pages, and
-FrontpicCopies.test_stats_frontpic for a Pokemon's front pic on its stats."""
+FrontpicCopies.test_stats_frontpic for a Pokemon's front pic on its stats.
+test_run_start(_female) start and stop running: both player sprite swaps
+(the running sprites live in the aligned "Sprites 4") must go by GDMA."""
 
 import unittest
 
@@ -31,6 +33,7 @@ PIXELS = TILES * 16  # walking moves 1 pixel per frame
 # Walking down from here, an NPC comes into view at the end of the 5th tile.
 NPC_X, NPC_Y, NPC_TILES = 23, 20, 5
 MAX_NPC_STALL = 0
+RUNNING_SHOES = 2  # wOptions2 bit: set = always run, B walks (constants/wram_constants.asm)
 MAX_GDMA_FRAMES = 1  # SafeHDMATransfer waits a frame if the copy would reach VBlank
 STARTMENUITEM_STATUS = 3  # the trainer card
 LY_VBLANK = 144
@@ -254,6 +257,45 @@ class WalkSmoothness(CopyHooks):
             self.assertEqual(path, "gdma", f"a {tiles}-tile card page was not copied by GDMA")
             self.assertLessEqual(frames, MAX_GDMA_FRAMES, f"a {tiles}-tile card page took {frames} frames")
         self.check_loop_requests()
+
+    def run_start(self, female):
+        """Start running (B held, auto-run option off), then stop: both sprite
+        swaps go by GDMA within a frame and the running sprite lands in VRAM."""
+        g = self.game
+        self.assertTrue(g.warp(*self.start, START_X, START_Y), "warp failed")
+        self.assertTrue(g.settle(), "the overworld did not become idle")
+        gender = g.read("wPlayerGender")[0]
+        options = g.read("wOptions2")[0]
+        g.write("wPlayerGender", [gender | 1 if female else gender & ~1])
+        g.write("wOptions2", [options & ~(1 << RUNNING_SHOES)])  # off: holding B runs
+        sprite = "KrisRunSpriteGFX" if female else "ChrisRunSpriteGFX"
+        try:
+            self.requests.clear()
+            g.gb.button_press("b")
+            g.gb.button_press("right")
+            g.tick(20)
+            vram = [g.vram(bank, 0x8000, 0x1000) for bank in (0, 1)]
+            g.gb.button_release("right")
+            g.gb.button_release("b")
+            g.tick(30)
+        finally:
+            g.write("wPlayerGender", [gender])
+            g.write("wOptions2", [options])
+        bank, address = g.symbol(sprite)
+        tiles = g.rom_bytes(bank, address, 12 * 16)  # the slot is dynamic: look in both banks
+        self.assertTrue(any(tiles in v for v in vram), f"{sprite} did not land in sprite VRAM")
+        # GetUsedSprite's merged load: one 24-tile request to run, another back to walking
+        run = [r for r in self.requests if r[0] == "2bpp" and r[1] == 24]
+        self.assertGreaterEqual(len(run), 2, f"running did not swap the player's sprite: {self.requests}")
+        self.check_gdma(run, sprite)
+        self.check_loop_requests()
+        self.assertTrue(g.settle(), "the overworld did not become idle")
+
+    def test_run_start(self):
+        self.run_start(female=False)
+
+    def test_run_start_female(self):
+        self.run_start(female=True)
 
     def test_bag_pictures(self):
         self.bag_pictures(female=False)

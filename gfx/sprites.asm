@@ -152,7 +152,7 @@ RoughneckSpriteGFX::           INCBIN "gfx/sprites/roughneck.2bpp"
 MewWalkSpriteGFX::             INCBIN "gfx/sprites/mew.2bpp"
 
 
-SECTION "Sprites 4", ROMX
+SECTION "Sprites 4", ROMX, ALIGN[4] ; aligns the sprites (incl. running) for GDMA
 
 FireSpriteGFX::                INCBIN "gfx/sprites/fire.2bpp"
 SensationalBlondeGFX::         INCBIN "gfx/sprites/sensational_blonde.2bpp"
@@ -162,3 +162,7 @@ RegigigasSpriteGFX::           INCBIN "gfx/sprites/regigigas.2bpp"
 LiftSpriteGFX::                INCBIN "gfx/sprites/lift.2bpp"
 CupSpriteGFX::                 INCBIN "gfx/sprites/cup.2bpp"
 SoldierSpriteGFX::             INCBIN "gfx/sprites/soldier.2bpp"
+
+	assert LOW(ChrisRunSpriteGFX) & $f == 0, "ChrisRunSpriteGFX must be 16-byte aligned for GDMA"
+	assert LOW(KrisRunSpriteGFX) & $f == 0, "KrisRunSpriteGFX must be 16-byte aligned for GDMA"
+	assert LOW(SoldierSpriteGFX) & $f == 0, "Sprites 4 graphics must be 16-byte aligned for GDMA"
