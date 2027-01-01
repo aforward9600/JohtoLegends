@@ -37,6 +37,8 @@ StdScripts::
 	dba GenericSinkScript
 	dba ShinyPasswordCheck
 	dba ShinyGiftPokemon
+	dba BugContestResultsWarpScript
+	dba BugContestResultsScript
 
 PokecenterNurseScript:
 ; EVENT_WELCOMED_TO_POKECOM_CENTER is never set
@@ -546,12 +548,6 @@ NinjaHideoutClear:
 	clearevent EVENT_MART_RIVAL
 	setevent EVENT_UNCOVERED_STAIRCASE_IN_MAHOGANY_MART
 	return
-
-Movement_ContestResults_WalkAfterWarp:
-	step RIGHT
-	step DOWN
-	turn_head UP
-	step_resume
 
 StaticPokemonRefresh:
 	checkevent EVENT_BEAT_FARFETCHD

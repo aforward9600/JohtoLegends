@@ -169,9 +169,6 @@ GetMysteryGiftItem:
 	text_far _ReceiveItemText
 	text_end
 
-BugContestJudging:
-	ret
-
 MapRadio:
 	ld a, [wScriptVar]
 	ld e, a

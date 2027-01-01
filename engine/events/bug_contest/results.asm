@@ -1,0 +1,180 @@
+BugContestResultsWarpScript:
+	special ClearBGPalettes
+	scall BugContestResults_CopyContestantsToResults
+	setevent EVENT_ROUTE_36_NATIONAL_PARK_GATE_OFFICER_CONTEST_DAY
+	clearevent EVENT_ROUTE_36_NATIONAL_PARK_GATE_OFFICER_NOT_CONTEST_DAY
+	setevent EVENT_WARPED_FROM_ROUTE_35_NATIONAL_PARK_GATE
+	warp ROUTE_36_NATIONAL_PARK_GATE, 0, 4
+	applymovement PLAYER, Movement_ContestResults_WalkAfterWarp
+
+BugContestResultsScript:
+	clearflag ENGINE_BUG_CONTEST_TIMER
+	clearevent EVENT_WARPED_FROM_ROUTE_35_NATIONAL_PARK_GATE
+	clearevent EVENT_CONTEST_OFFICER_HAS_SUN_STONE
+	clearevent EVENT_CONTEST_OFFICER_HAS_EVERSTONE
+	clearevent EVENT_CONTEST_OFFICER_HAS_GOLD_BERRY
+	clearevent EVENT_CONTEST_OFFICER_HAS_BERRY
+	opentext
+	farwritetext ContestResults_ReadyToJudgeText
+	waitbutton
+	special BugContestJudging
+	getnum STRING_BUFFER_3
+	ifequal 1, BugContestResults_FirstPlace
+	ifequal 2, BugContestResults_SecondPlace
+	ifequal 3, BugContestResults_ThirdPlace
+	farwritetext ContestResults_ConsolationPrizeText
+	buttonsound
+	waitsfx
+	verbosegiveitem ORAN_BERRY
+	iffalse BugContestResults_NoRoomForBerry
+
+BugContestResults_DidNotWin:
+	farwritetext ContestResults_DidNotWinText
+	buttonsound
+	sjump BugContestResults_FinishUp
+
+BugContestResults_ReturnAfterWinnersPrize:
+	farwritetext ContestResults_JoinUsNextTimeText
+	buttonsound
+
+BugContestResults_FinishUp:
+	checkevent EVENT_LEFT_MONS_WITH_CONTEST_OFFICER
+	iffalse BugContestResults_DidNotLeaveMons
+	farwritetext ContestResults_ReturnPartyText
+	waitbutton
+	special ContestReturnMons
+BugContestResults_DidNotLeaveMons:
+	special CheckPartyFullAfterContest
+	ifequal BUGCONTEST_CAUGHT_MON, BugContestResults_CleanUp
+	ifequal BUGCONTEST_NO_CATCH, BugContestResults_CleanUp
+	; BUGCONTEST_BOXED_MON
+	farwritetext ContestResults_PartyFullText
+	waitbutton
+BugContestResults_CleanUp:
+	closetext
+	setscene SCENE_ROUTE36NATIONALPARKGATE_NOTHING
+	setmapscene ROUTE_35_NATIONAL_PARK_GATE, SCENE_ROUTE35NATIONALPARKGATE_NOTHING
+	setevent EVENT_BUG_CATCHING_CONTESTANT_1A
+	setevent EVENT_BUG_CATCHING_CONTESTANT_2A
+	setevent EVENT_BUG_CATCHING_CONTESTANT_3A
+	setevent EVENT_BUG_CATCHING_CONTESTANT_4A
+	setevent EVENT_BUG_CATCHING_CONTESTANT_5A
+	setevent EVENT_BUG_CATCHING_CONTESTANT_6A
+	setevent EVENT_BUG_CATCHING_CONTESTANT_7A
+	setevent EVENT_BUG_CATCHING_CONTESTANT_8A
+	setevent EVENT_BUG_CATCHING_CONTESTANT_9A
+	setevent EVENT_BUG_CATCHING_CONTESTANT_10A
+	scall BugContestResults_HideGateContestants
+	setflag ENGINE_DAILY_BUG_CONTEST
+	special PlayMapMusic
+	end
+
+BugContestResults_FirstPlace:
+	setevent EVENT_TEMPORARY_UNTIL_MAP_RELOAD_1
+	getitemname STRING_BUFFER_4, SUN_STONE
+	farwritetext ContestResults_PlayerWonAPrizeText
+	waitbutton
+	verbosegiveitem SUN_STONE
+	iffalse BugContestResults_NoRoomForSunStone
+	sjump BugContestResults_ReturnAfterWinnersPrize
+
+BugContestResults_SecondPlace:
+	getitemname STRING_BUFFER_4, EVERSTONE
+	farwritetext ContestResults_PlayerWonAPrizeText
+	waitbutton
+	verbosegiveitem EVERSTONE
+	iffalse BugContestResults_NoRoomForEverstone
+	sjump BugContestResults_ReturnAfterWinnersPrize
+
+BugContestResults_ThirdPlace:
+	getitemname STRING_BUFFER_4, SITRUS_BERRY
+	farwritetext ContestResults_PlayerWonAPrizeText
+	waitbutton
+	verbosegiveitem SITRUS_BERRY
+	iffalse BugContestResults_NoRoomForGoldBerry
+	sjump BugContestResults_ReturnAfterWinnersPrize
+
+BugContestResults_NoRoomForSunStone:
+	setevent EVENT_CONTEST_OFFICER_HAS_SUN_STONE
+	sjump BugContestResults_NoRoomForPrize
+
+BugContestResults_NoRoomForEverstone:
+	setevent EVENT_CONTEST_OFFICER_HAS_EVERSTONE
+	sjump BugContestResults_NoRoomForPrize
+
+BugContestResults_NoRoomForGoldBerry:
+	setevent EVENT_CONTEST_OFFICER_HAS_GOLD_BERRY
+BugContestResults_NoRoomForPrize:
+	farwritetext BugContestPrizeNoRoomText
+	buttonsound
+	sjump BugContestResults_ReturnAfterWinnersPrize
+
+BugContestResults_NoRoomForBerry:
+	farwritetext BugContestPrizeNoRoomText
+	buttonsound
+	setevent EVENT_CONTEST_OFFICER_HAS_BERRY
+	sjump BugContestResults_DidNotWin
+
+BugContestResults_CopyContestantsToResults:
+	checkevent EVENT_BUG_CATCHING_CONTESTANT_1A
+	iftrue .skip1
+	clearevent EVENT_BUG_CATCHING_CONTESTANT_1B
+.skip1
+	checkevent EVENT_BUG_CATCHING_CONTESTANT_2A
+	iftrue .skip2
+	clearevent EVENT_BUG_CATCHING_CONTESTANT_2B
+.skip2
+	checkevent EVENT_BUG_CATCHING_CONTESTANT_3A
+	iftrue .skip3
+	clearevent EVENT_BUG_CATCHING_CONTESTANT_3B
+.skip3
+	checkevent EVENT_BUG_CATCHING_CONTESTANT_4A
+	iftrue .skip4
+	clearevent EVENT_BUG_CATCHING_CONTESTANT_4B
+.skip4
+	checkevent EVENT_BUG_CATCHING_CONTESTANT_5A
+	iftrue .skip5
+	clearevent EVENT_BUG_CATCHING_CONTESTANT_5B
+.skip5
+	checkevent EVENT_BUG_CATCHING_CONTESTANT_6A
+	iftrue .skip6
+	clearevent EVENT_BUG_CATCHING_CONTESTANT_6B
+.skip6
+	checkevent EVENT_BUG_CATCHING_CONTESTANT_7A
+	iftrue .skip7
+	clearevent EVENT_BUG_CATCHING_CONTESTANT_7B
+.skip7
+	checkevent EVENT_BUG_CATCHING_CONTESTANT_8A
+	iftrue .skip8
+	clearevent EVENT_BUG_CATCHING_CONTESTANT_8B
+.skip8
+	checkevent EVENT_BUG_CATCHING_CONTESTANT_9A
+	iftrue .skip9
+	clearevent EVENT_BUG_CATCHING_CONTESTANT_9B
+.skip9
+	checkevent EVENT_BUG_CATCHING_CONTESTANT_10A
+	iftrue .skip10
+	clearevent EVENT_BUG_CATCHING_CONTESTANT_10B
+.skip10
+	end
+
+BugContestResults_HideGateContestants::
+; Saves from before the contest came back never set these flags,
+; so the Route 36 gate also runs this whenever no contest is on.
+	setevent EVENT_BUG_CATCHING_CONTESTANT_1B
+	setevent EVENT_BUG_CATCHING_CONTESTANT_2B
+	setevent EVENT_BUG_CATCHING_CONTESTANT_3B
+	setevent EVENT_BUG_CATCHING_CONTESTANT_4B
+	setevent EVENT_BUG_CATCHING_CONTESTANT_5B
+	setevent EVENT_BUG_CATCHING_CONTESTANT_6B
+	setevent EVENT_BUG_CATCHING_CONTESTANT_7B
+	setevent EVENT_BUG_CATCHING_CONTESTANT_8B
+	setevent EVENT_BUG_CATCHING_CONTESTANT_9B
+	setevent EVENT_BUG_CATCHING_CONTESTANT_10B
+	end
+
+Movement_ContestResults_WalkAfterWarp:
+	step RIGHT
+	step DOWN
+	turn_head UP
+	step_resume

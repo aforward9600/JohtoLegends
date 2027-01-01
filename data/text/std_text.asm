@@ -138,26 +138,11 @@ MartSignText:
 	para "#mon Mart"
 	done
 
-ContestResults_ReadyToJudgeText:
-
-ContestResults_PlayerWonAPrizeText:
-	done
-
 ReceivedItemText:
 	text "<PLAYER> got the"
 	line "@"
 	text_ram wStringBuffer4
 	text "."
-	done
-
-ContestResults_JoinUsNextTimeText:
-
-ContestResults_ConsolationPrizeText:
-
-ContestResults_DidNotWinText:
-ContestResults_ReturnPartyText:
-
-ContestResults_PartyFullText:
 	done
 
 GymStatue_CityGymText:
@@ -237,9 +222,6 @@ CoinVendor_CoinCaseFullText:
 CoinVendor_CancelText:
 	text "No coins for you?"
 	line "Come again!"
-	done
-
-BugContestPrizeNoRoomText:
 	done
 
 HappinessText3:

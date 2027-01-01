@@ -41,7 +41,7 @@ INCLUDE "engine/battle/anim_hp_bar.asm"
 INCLUDE "engine/pokemon/move_mon.asm"
 INCLUDE "engine/pokemon/bills_pc_top.asm"
 INCLUDE "engine/pokemon/breedmon_level_growth.asm"
-INCLUDE "engine/events/bug_contest/caught_mon.asm"
+INCLUDE "engine/events/bug_contest/contest_mon_stats.asm"
 INCLUDE "engine/items/item_effects.asm"
 INCLUDE "engine/battle_anims/pokeball_wobble.asm"
 INCLUDE "engine/pokemon/knows_move.asm"
@@ -62,14 +62,23 @@ INCLUDE "engine/menus/start_menu.asm"
 INCLUDE "engine/pokemon/mon_menu.asm"
 INCLUDE "engine/overworld/select_menu.asm"
 INCLUDE "engine/events/elevator.asm"
-INCLUDE "engine/events/bug_contest/contest.asm"
 INCLUDE "engine/events/misc_scripts_2.asm"
 INCLUDE "engine/events/std_collision.asm"
 INCLUDE "engine/events/pokerus/apply_pokerus_tick.asm"
 
 SECTION "Bug Contest", ROMX
 
+INCLUDE "engine/events/bug_contest/contest.asm"
 INCLUDE "engine/events/bug_contest/contest_2.asm"
+INCLUDE "engine/events/bug_contest/judging.asm"
+INCLUDE "engine/events/bug_contest/caught_mon.asm"
+INCLUDE "engine/events/bug_contest/results.asm"
+
+if !DEF(_FRENCH)
+SECTION "Bug Contest Text", ROMX
+
+INCLUDE "data/text/bug_contest.asm"
+endc
 
 
 SECTION "bank5", ROMX

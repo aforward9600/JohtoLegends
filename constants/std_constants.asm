@@ -38,3 +38,5 @@
 	enum genericsink
 	enum shinypasswordcheck
 	enum shinygiftpokemon
+	enum bugcontestresultswarp
+	enum bugcontestresults
