@@ -147,6 +147,7 @@ ENDM
 	map_const NOWN_ROOM,                                    4, 11 ; 93
 	map_const NOWN_PUZZLE_ROOM,                             4,  5 ; 94
 	map_const SILVER_CAVE_REST_ROOM,                        5,  4 ; 95
+	map_const NATIONAL_PARK_BUG_CONTEST,                   20, 27 ; 96
 
 	newgroup                                                      ;  4
 

@@ -108,6 +108,7 @@ INCLUDE "maps/OlivineLighthouse4F.asm"
 
 SECTION "Map Scripts: NationalPark", ROMX
 INCLUDE "maps/NationalPark.asm"
+INCLUDE "maps/NationalParkBugContest.asm"
 
 SECTION "Map Scripts: RadioTower1F", ROMX
 INCLUDE "maps/RadioTower1F.asm"

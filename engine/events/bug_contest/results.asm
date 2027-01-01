@@ -64,7 +64,6 @@ BugContestResults_CleanUp:
 	setevent EVENT_BUG_CATCHING_CONTESTANT_8A
 	setevent EVENT_BUG_CATCHING_CONTESTANT_9A
 	setevent EVENT_BUG_CATCHING_CONTESTANT_10A
-	scall BugContestResults_HideGateContestants
 	setflag ENGINE_DAILY_BUG_CONTEST
 	special PlayMapMusic
 	end
@@ -159,8 +158,8 @@ BugContestResults_CopyContestantsToResults:
 	end
 
 BugContestResults_HideGateContestants::
-; Saves from before the contest came back never set these flags,
-; so the Route 36 gate also runs this whenever no contest is on.
+; The Route 36 gate runs this on entry unless results are due, so the
+; contestants show only at the results (older saves never set these flags).
 	setevent EVENT_BUG_CATCHING_CONTESTANT_1B
 	setevent EVENT_BUG_CATCHING_CONTESTANT_2B
 	setevent EVENT_BUG_CATCHING_CONTESTANT_3B
