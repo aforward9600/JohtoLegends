@@ -1752,7 +1752,7 @@ wBugContestResults::
 wBugContestWinnersEnd::
 	bugcontestwinner wBugContestTemp
 	ds 4
-wBugContestWinnerName:: ds NAME_LENGTH
+wBugContestWinnerName:: ds TRAINER_CLASS_NAME_LENGTH + NAME_LENGTH - 1 ; "<CLASS> <NAME>"
 
 NEXTU ; d002
 ; mart items
