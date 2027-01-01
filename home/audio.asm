@@ -409,21 +409,14 @@ SpecialMapMusic::
 	jr z, .surf
 	cp PLAYER_SURF_PIKA
 	jr z, .surf
-
-.no
-	and a
-	ret
-
-.bike
-	ld de, MUSIC_BICYCLE
-	scf
+; ROM0 is full, so the contest check lives in its own bank (keeps carry and de).
+	farcall BugContestMapMusic
 	ret
 
 .surf
 	ld a, [wMapTileset]
 	cp TILESET_ICE_PATH
 	jr z, .NoSurfMusic
-	ld a, [wMapTileset]
 	cp TILESET_CAVE
 	jr z, .NoSurfMusic
 	ld de, MUSIC_SURF

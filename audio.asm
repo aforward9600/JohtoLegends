@@ -93,6 +93,12 @@ INCLUDE "audio/music/mainmenu.asm"
 INCLUDE "audio/music/lookkimonogirl.asm"
 
 
+SECTION "Songs Bug Contest", ROMX
+
+INCLUDE "audio/music/bugcatchingcontest.asm"
+INCLUDE "audio/music/contestresults.asm"
+
+
 SECTION "Songs 5", ROMX
 
 INCLUDE "audio/music/battletowertheme.asm"

@@ -133,3 +133,5 @@ Music:
 	dba Music_SilphCo
 	dba Music_OakBattle
 	dba Music_RegiBattle
+	dba Music_BugCatchingContest
+	dba Music_ContestResults

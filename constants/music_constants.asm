@@ -134,6 +134,8 @@
 	const MUSIC_SILPH_CO
 	const MUSIC_OAK_BATTLE
 	const MUSIC_REGI_BATTLE
+	const MUSIC_BUG_CATCHING_CONTEST
+	const MUSIC_BUG_CATCHING_CONTEST_RANKING
 
 ; GetMapMusic picks music for this value (see home/map.asm)
 MUSIC_MAHOGANY_MART EQU $fc
